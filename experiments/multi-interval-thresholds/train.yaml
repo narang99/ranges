@@ -1,0 +1,23 @@
+run_id: qwen3-pairs-seed0-init0
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+thresholds: runs/qwen3-poles/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 100000
+      skip_tokens: 24000
+training:
+  start: 28
+  stop: 36
+  sparsity_weight: 2.0
+  lr: 0.0003
+  epochs: 30
+  schedule: constant
+  pairs: 10
+  pair_start_width: 1.0

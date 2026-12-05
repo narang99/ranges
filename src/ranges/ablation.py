@@ -19,6 +19,7 @@ from .models import ModelAdapter, hooks
 
 Neurons = Float[Tensor, "batch seq neuron"]
 NeuronMask = Bool[Tensor, "batch seq neuron"]
+PairBounds = Float[Tensor, "pair layer neuron"]
 
 
 class Poles(NamedTuple):
@@ -27,6 +28,9 @@ class Poles(NamedTuple):
     high: Float[Tensor, "layer neuron"]
     replacement: Float[Tensor, "layer neuron"]
     writer: Writer = "mlp"
+    pairs_low: PairBounds | None = None
+    pairs_high: PairBounds | None = None
+    """Bounded keep ranges inside the band, from a multi-interval training run. None: a plain two-tail band."""
 
     def row(self, layer: int) -> int:
         if layer not in self.layers:
@@ -40,11 +44,39 @@ def load_poles(path: Path, low: str, high: str, device: str | torch.device, repl
         if stored_writer != writer:
             raise ValueError(f"{path} contains {stored_writer} thresholds, but the run selects {writer}")
         layers = file.get_tensor("layers").tolist()
-        return Poles(layers, file.get_tensor(low), file.get_tensor(high), file.get_tensor(replacement), writer)
+        has_pairs = "pair_lo" in file.keys()
+        pairs_low = file.get_tensor("pair_lo") if has_pairs else None
+        pairs_high = file.get_tensor("pair_hi") if has_pairs else None
+        return Poles(
+            layers, file.get_tensor(low), file.get_tensor(high), file.get_tensor(replacement), writer, pairs_low, pairs_high
+        )
 
 
 def band_mask(a: Neurons, low: Float[Tensor, " neuron"], high: Float[Tensor, " neuron"]) -> NeuronMask:
     return (a > low) & (a < high)
+
+
+def pair_mask(a: Neurons, pair_low: Float[Tensor, " neuron"], pair_high: Float[Tensor, " neuron"]) -> NeuronMask:
+    """Strictly inside one bounded pair. A pair with `pair_low >= pair_high` keeps nothing."""
+    return (a > pair_low) & (a < pair_high)
+
+
+def replaced_mask(
+    a: Neurons,
+    low: Float[Tensor, " neuron"],
+    high: Float[Tensor, " neuron"],
+    pairs_low: Float[Tensor, "pair neuron"] | None = None,
+    pairs_high: Float[Tensor, "pair neuron"] | None = None,
+) -> NeuronMask:
+    """Inside the band and outside every pair: the cells set to the replacement.
+
+    Training (`learned_bands.MultiBandGate`) and evaluation both call this, so a saved gate scores what was trained.
+    """
+    replaced = band_mask(a, low, high)
+    if pairs_low is not None and pairs_high is not None:
+        for pair_low, pair_high in zip(pairs_low, pairs_high):
+            replaced &= ~pair_mask(a, pair_low, pair_high)
+    return replaced
 
 
 class MeanAblation:
@@ -61,10 +93,12 @@ class MeanAblation:
     def replace(self, layer: int):
         row = self.rows[layer]
         low, high, replacement = self.poles.low[row], self.poles.high[row], self.poles.replacement[row]
+        pairs_low = None if self.poles.pairs_low is None else self.poles.pairs_low[:, row]
+        pairs_high = None if self.poles.pairs_high is None else self.poles.pairs_high[:, row]
 
         def hook(_module, args):
             a = args[0]
-            mask = band_mask(a, low, high)
+            mask = replaced_mask(a, low, high, pairs_low, pairs_high)
             self.count(layer, mask)
             return (torch.where(mask, replacement.to(a.dtype), a),)
 

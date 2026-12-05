@@ -101,6 +101,13 @@ class BandTraining(LayerRange):
     epochs: int = Field(1, gt=0)
     schedule: LrSchedule = "constant"
     log_every: int = Field(10, gt=0)
+    micro_batch: int | None = Field(
+        None, gt=0, description="Rows per forward pass. The gradient still covers the whole batch. None: the whole batch."
+    )
+    pairs: int = Field(0, ge=0, description="Bounded keep ranges per neuron besides the two tails. 0: the two-tail gate.")
+    pair_start_width: float = Field(
+        1.0, ge=0, description="Starting width of each pair, in gradient windows (eps times the neuron's start width)."
+    )
 
 
 class BandTrainingRunConfig(RunConfig):
@@ -111,6 +118,9 @@ class BandTrainingRunConfig(RunConfig):
     text: TextSample
     training: BandTraining
     seed: int = 0
+    """Shuffles the training windows once; every epoch repeats that batch order."""
+    init_seed: int = 0
+    """Draws where each pair starts inside its slice of the band. Unused without pairs."""
 
 
 class BandArm(Section):

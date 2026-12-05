@@ -13,6 +13,18 @@
 - Parameters are offsets in units of the start width: `lo = start_low + width * d_lo`, `hi = start_high + width * d_hi`.
 - The replacement `c` is fixed per neuron (the median). `lo >= hi` means the neuron is never ablated.
 - The model has no trainable weights, so the graph starts at the first trained layer.
+
+Bounded pairs (`BandTraining.pairs > 0`, `MultiBandGate`):
+- Each neuron also keeps values strictly inside any of its pairs. Everything inside the band and outside every pair is
+  replaced. The kept set is a union, so a cell kept twice counts once in the active share.
+- A pair is a center and a half-width in units of the start width. The half-width is clamped at 0 after every step.
+  - At 0 the pair keeps nothing, but its kernel still sees the cells around its center, so it can reopen.
+  - With raw endpoints, a pair whose ends crossed by more than half a kernel would get no gradient ever again.
+- Union gradient: with `A = 1 - (1 - T) * prod_q (1 - I_q)`, a threshold only hears cells that nothing else keeps.
+  - A tail threshold hears a cell only if no pair keeps it; a pair endpoint only if neither a tail nor another pair does.
+  - A pair inside an open tail therefore gets no gradient (see docs/multi-interval-handoff.md).
+- Start: pair k of n sits at a uniform random point of slice k of the band [start_low, start_high], drawn from
+  `init_seed`, with a width of `pair_start_width` kernels.
 """
 
 import math
@@ -28,12 +40,14 @@ from safetensors.torch import save_file
 from torch import Tensor, nn
 from transformers import PreTrainedModel
 
-from .ablation import Neurons, Poles, ReadBatch, band_mask, next_token_log_probs
+from .ablation import Neurons, Poles, ReadBatch, band_mask, next_token_log_probs, pair_mask, replaced_mask
 from .config import BandTraining, LrSchedule
 from .models import ModelAdapter, hooks
 
 PerNeuron = Float[Tensor, " neuron"]
 PerLayerNeuron = Float[Tensor, "layer neuron"]
+PerPairNeuron = Float[Tensor, "pair neuron"]
+PerPairLayerNeuron = Float[Tensor, "pair layer neuron"]
 
 MIN_WIDTH = 1e-6
 """A neuron with a constant value has a start width of 0; the kernel divides by the width."""
@@ -61,10 +75,79 @@ class BandGate(torch.autograd.Function):
         return grad_out * active, grad_low, grad_high, None, None
 
 
-class LearnedBands(nn.Module):
-    """The trainable thresholds of `layers`, started at the band of `poles`."""
+def kernel_hits(
+    value: Float[Tensor, "batch seq neuron"], threshold: PerNeuron, kernel_width: PerNeuron
+) -> Bool[Tensor, "batch seq neuron"]:
+    return (value - threshold).abs() < kernel_width / 2
 
-    def __init__(self, poles: Poles, layers: list[int], eps: float):
+
+class MultiBandGate(torch.autograd.Function):
+    """`BandGate` plus bounded keep pairs. (`out`, `active`), with the union gradient of the module docstring."""
+
+    @staticmethod
+    def forward(
+        ctx,
+        a: Neurons,
+        low: PerNeuron,
+        high: PerNeuron,
+        pairs_low: PerPairNeuron,
+        pairs_high: PerPairNeuron,
+        replacement: PerNeuron,
+        kernel_width: PerNeuron,
+    ):
+        replaced = replaced_mask(a, low, high, pairs_low, pairs_high)
+        ctx.save_for_backward(a, low, high, pairs_low, pairs_high, replacement, kernel_width)
+        return torch.where(replaced, replacement.to(a.dtype), a), (~replaced).float()
+
+    @staticmethod
+    def backward(ctx, grad_out: Neurons, grad_active: Neurons):
+        a, low, high, pairs_low, pairs_high, replacement, kernel_width = ctx.saved_tensors
+        value = a.float()
+        in_band = band_mask(a, low, high)
+        inside = [pair_mask(a, pair_low, pair_high) for pair_low, pair_high in zip(pairs_low, pairs_high)]
+        pairs_keeping = torch.zeros_like(a, dtype=torch.uint8)
+        for keeps in inside:
+            pairs_keeping += keeps
+        active = ~(in_band & (pairs_keeping == 0))
+        grad_gate = grad_out.float() * (value - replacement) + grad_active
+
+        no_pair = pairs_keeping == 0
+        near_low = kernel_hits(value, low, kernel_width) & (value < high) & no_pair
+        near_high = kernel_hits(value, high, kernel_width) & (value > low) & no_pair
+        grad_low = (grad_gate * near_low).sum((0, 1)) / kernel_width
+        grad_high = -(grad_gate * near_high).sum((0, 1)) / kernel_width
+
+        grad_pairs_low = torch.zeros_like(pairs_low)
+        grad_pairs_high = torch.zeros_like(pairs_high)
+        for p, keeps in enumerate(inside):
+            alone = in_band & (pairs_keeping - keeps.to(torch.uint8) == 0)
+            near_pair_low = kernel_hits(value, pairs_low[p], kernel_width) & (value < pairs_high[p]) & alone
+            near_pair_high = kernel_hits(value, pairs_high[p], kernel_width) & (value > pairs_low[p]) & alone
+            grad_pairs_low[p] = -(grad_gate * near_pair_low).sum((0, 1)) / kernel_width
+            grad_pairs_high[p] = (grad_gate * near_pair_high).sum((0, 1)) / kernel_width
+        return grad_out * active, grad_low, grad_high, grad_pairs_low, grad_pairs_high, None, None
+
+
+def pair_start_centers(pairs: int, shape: torch.Size, init_seed: int) -> PerPairLayerNeuron:
+    """One center per slice of the band, in units of the start width above `start_low`: (k + U(0, 1)) / pairs."""
+    generator = torch.Generator().manual_seed(init_seed)
+    jitter = torch.rand((pairs, *shape), generator=generator)
+    slices = torch.arange(pairs, dtype=torch.float32).view(pairs, *([1] * len(shape)))
+    return (slices + jitter) / pairs
+
+
+class LearnedBands(nn.Module):
+    """The trainable thresholds of `layers`, started at the band of `poles`, plus `pairs` bounded keep ranges."""
+
+    def __init__(
+        self,
+        poles: Poles,
+        layers: list[int],
+        eps: float,
+        pairs: int = 0,
+        pair_start_width: float = 1.0,
+        init_seed: int = 0,
+    ):
         super().__init__()
         rows = [poles.row(layer) for layer in layers]
         self.layers = layers
@@ -76,6 +159,31 @@ class LearnedBands(nn.Module):
         self.eps = eps
         self.d_lo = nn.Parameter(torch.zeros_like(self.start_low))
         self.d_hi = nn.Parameter(torch.zeros_like(self.start_high))
+        self.pairs = pairs
+        if pairs:
+            self.pair_center = nn.Parameter(pair_start_centers(pairs, self.start_low.shape, init_seed))
+            self.pair_half = nn.Parameter(torch.full_like(self.pair_center, pair_start_width * eps / 2))
+            self.register_buffer("closed_once", torch.zeros_like(self.pair_center, dtype=torch.bool))
+            self.register_buffer("reopened", torch.zeros_like(self.pair_center, dtype=torch.bool))
+
+    def pairs_low(self) -> PerPairLayerNeuron:
+        return self.start_low + self.width * (self.pair_center - self.pair_half)
+
+    def pairs_high(self) -> PerPairLayerNeuron:
+        return self.start_low + self.width * (self.pair_center + self.pair_half)
+
+    @torch.no_grad()
+    def after_step(self) -> None:
+        """Clamp half-widths at 0, and note which pairs closed and which came back afterwards."""
+        if not self.pairs:
+            return
+        self.pair_half.clamp_(min=0)
+        closed = self.pair_half == 0
+        self.reopened |= self.closed_once & ~closed
+        self.closed_once |= closed
+
+    def closed_pair_share(self) -> float | None:
+        return float((self.pair_half == 0).float().mean()) if self.pairs else None
 
     def low(self) -> PerLayerNeuron:
         return self.start_low + self.width * self.d_lo
@@ -84,7 +192,18 @@ class LearnedBands(nn.Module):
         return self.start_high + self.width * self.d_hi
 
     def gate(self, a: Neurons, row: int) -> tuple[Neurons, Neurons]:
-        return BandGate.apply(a, self.low()[row], self.high()[row], self.replacement[row], self.eps * self.width[row])
+        kernel_width = self.eps * self.width[row]
+        if not self.pairs:
+            return BandGate.apply(a, self.low()[row], self.high()[row], self.replacement[row], kernel_width)
+        return MultiBandGate.apply(
+            a,
+            self.low()[row],
+            self.high()[row],
+            self.pairs_low()[:, row],
+            self.pairs_high()[:, row],
+            self.replacement[row],
+            kernel_width,
+        )
 
 
 class ActiveCount:
@@ -127,6 +246,8 @@ class Step(BaseModel):
     kl: float
     active_share: float
     loss: float
+    closed_pairs: float | None = None
+    """Share of pairs at half-width 0 after this step."""
 
 
 def batch_loss(
@@ -140,6 +261,49 @@ def batch_loss(
         ablated = next_token_log_probs(model, batch)
     kl = F.kl_div(ablated, intact, log_target=True, reduction="sum") / len(intact)
     share = count.share()
+    return kl + sparsity_weight * share, kl, share
+
+
+def micro_batches(batch: ReadBatch, size: int) -> list[ReadBatch]:
+    return [ReadBatch(*(t[start : start + size] for t in batch)) for start in range(0, len(batch.input_ids), size)]
+
+
+def backward_batch(
+    model: PreTrainedModel,
+    adapter: ModelAdapter,
+    bands: LearnedBands,
+    batch: ReadBatch,
+    sparsity_weight: float,
+    micro_batch: int | None = None,
+) -> tuple[Float[Tensor, ""], Float[Tensor, ""], Float[Tensor, ""]]:
+    """Accumulate the gradient of `batch_loss` into the thresholds and return (loss, KL, active share), detached.
+
+    With `micro_batch`, the rows run in chunks to save memory. Each chunk's summed KL is divided by the whole batch's
+    read positions and its active cells by the whole batch's cells. Both terms are sums, so the chunks add up to the
+    loss and gradient of the full batch, up to floating-point order.
+    """
+    if micro_batch is None or micro_batch >= len(batch.input_ids):
+        loss, kl, share = batch_loss(model, adapter, bands, batch, sparsity_weight)
+        loss.backward()
+        return loss.detach(), kl.detach(), share.detach()
+
+    positions = int(batch.read.sum())
+    cells = int(batch.attention_mask.sum()) * bands.start_low.shape[-1] * len(bands.layers)
+    kl_total, active_total = 0.0, 0.0
+    for chunk in micro_batches(batch, micro_batch):
+        if not chunk.read.any():
+            continue
+        with torch.no_grad():
+            intact = next_token_log_probs(model, chunk)
+        count = ActiveCount(chunk.attention_mask.bool())
+        with gated(model, adapter, bands, count):
+            ablated = next_token_log_probs(model, chunk)
+        kl_sum = F.kl_div(ablated, intact, log_target=True, reduction="sum")
+        (kl_sum / positions + sparsity_weight * count.active / cells).backward()
+        kl_total += float(kl_sum.detach())
+        active_total += float(count.active.detach()) if torch.is_tensor(count.active) else count.active
+        del intact, ablated
+    kl, share = torch.tensor(kl_total / positions), torch.tensor(active_total / cells)
     return kl + sparsity_weight * share, kl, share
 
 
@@ -172,11 +336,11 @@ def train(
     steps = []
     for epoch in range(cfg.epochs):
         for batch in batches:
-            loss, kl, share = batch_loss(model, adapter, bands, batch, cfg.sparsity_weight)
             optimizer.zero_grad()
-            loss.backward()
+            loss, kl, share = backward_batch(model, adapter, bands, batch, cfg.sparsity_weight, cfg.micro_batch)
             optimizer.step()
             scheduler.step()
+            bands.after_step()
             steps.append(
                 Step(
                     step=len(steps),
@@ -184,12 +348,14 @@ def train(
                     kl=kl.item(),
                     active_share=share.item(),
                     loss=loss.item(),
+                    closed_pairs=bands.closed_pair_share(),
                 )
             )
             if steps[-1].step % cfg.log_every == 0:
                 step = steps[-1]
                 print(
-                    f"[train] epoch {epoch} step {step.step}: kl {step.kl:.4f}, active {step.active_share:.4f}, loss {step.loss:.4f}",
+                    f"[train] epoch {epoch} step {step.step}: kl {step.kl:.4f}, active {step.active_share:.4f}, "
+                    f"loss {step.loss:.4f}, closed pairs {step.closed_pairs}",
                     flush=True,  # long runs log to a file; without a flush nothing shows until the run ends
                 )
     return steps
@@ -204,6 +370,11 @@ class LayerBands(BaseModel):
     low_offset_quantiles: dict[str, float]
     high_offset_quantiles: dict[str, float]
     """Positive `d_lo` narrows the band from below; positive `d_hi` widens it above."""
+    closed_pairs: float | None = None
+    reopened_pairs: float | None = None
+    """Share of pairs that closed at some step and were open at the end."""
+    pair_width_quantiles: dict[str, float] | None = None
+    """Full pair widths in units of the start width."""
 
 
 SUMMARY_QUANTILES = [0.01, 0.1, 0.5, 0.9, 0.99]
@@ -212,6 +383,15 @@ SUMMARY_QUANTILES = [0.01, 0.1, 0.5, 0.9, 0.99]
 def offset_quantiles(offsets: PerNeuron) -> dict[str, float]:
     values = offsets.float().quantile(torch.tensor(SUMMARY_QUANTILES, device=offsets.device))
     return {f"p{round(q * 100):g}": float(v) for q, v in zip(SUMMARY_QUANTILES, values)}
+
+
+def pair_summary(bands: LearnedBands, row: int) -> dict:
+    half = bands.pair_half[:, row]
+    return {
+        "closed_pairs": float((half == 0).float().mean()),
+        "reopened_pairs": float((bands.reopened[:, row] & (half > 0)).float().mean()),
+        "pair_width_quantiles": offset_quantiles((2 * half).flatten()),
+    }
 
 
 @torch.no_grad()
@@ -223,6 +403,7 @@ def summary(bands: LearnedBands) -> list[LayerBands]:
             never_ablated=int(never[row].sum()),
             low_offset_quantiles=offset_quantiles(bands.d_lo[row]),
             high_offset_quantiles=offset_quantiles(bands.d_hi[row]),
+            **(pair_summary(bands, row) if bands.pairs else {}),
         )
         for row, layer in enumerate(bands.layers)
     ]
@@ -230,7 +411,10 @@ def summary(bands: LearnedBands) -> list[LayerBands]:
 
 @torch.no_grad()
 def save_thresholds(bands: LearnedBands, path: Path) -> None:
-    """In the format of a poles run, so `ablation.load_poles` reads `lo`, `hi` and `replacement` from it."""
+    """In the format of a poles run, so `ablation.load_poles` reads `lo`, `hi` and `replacement` from it.
+
+    With pairs, also `pair_lo` and `pair_hi` as [pair, layer, neuron], which `load_poles` picks up on its own.
+    """
     tensors = {
         "layers": torch.tensor(bands.layers),
         "lo": bands.low(),
@@ -239,4 +423,11 @@ def save_thresholds(bands: LearnedBands, path: Path) -> None:
         "start_lo": bands.start_low,
         "start_hi": bands.start_high,
     }
+    if bands.pairs:
+        tensors |= {
+            "pair_lo": bands.pairs_low(),
+            "pair_hi": bands.pairs_high(),
+            "pair_center": bands.pair_center,
+            "pair_half": bands.pair_half,
+        }
     save_file({name: t.detach().cpu().contiguous() for name, t in tensors.items()}, str(path), metadata={"writer": bands.writer})

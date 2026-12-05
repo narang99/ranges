@@ -29,7 +29,9 @@ def main():
     model, tokenizer = adapter.load(cfg.device)
     layers = cfg.training.layers(model.config.num_hidden_layers)
     poles = load_poles(cfg.thresholds, cfg.low, cfg.high, model.device, cfg.replacement, cfg.writer)
-    bands = LearnedBands(poles, layers, cfg.training.eps).to(model.device)
+    bands = LearnedBands(
+        poles, layers, cfg.training.eps, cfg.training.pairs, cfg.training.pair_start_width, cfg.init_seed
+    ).to(model.device)
 
     windows = collect_windows(cfg.text, tokenizer)
     random.Random(cfg.seed).shuffle(windows)
