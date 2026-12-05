@@ -1,0 +1,115 @@
+{
+  "config": {
+    "config": "experiments/learned-thresholds/ablation.yaml",
+    "run_id": "qwen3-text-eval",
+    "model": {
+      "name": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "device": "cuda",
+    "results_dir": "experiments/learned-thresholds",
+    "layers": {
+      "start": 28,
+      "stop": 36
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      },
+      {
+        "name": "learned",
+        "thresholds": "runs/qwen3-trained/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "text": {
+      "corpora": [
+        {
+          "name": "wikitext",
+          "path": "Salesforce/wikitext",
+          "config": "wikitext-2-raw-v1",
+          "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+          "split": "validation",
+          "field": "text",
+          "tokens": 24000,
+          "skip_tokens": 0
+        }
+      ],
+      "window": 256,
+      "min_window": 32,
+      "skip_first": 0,
+      "batch_size": 8,
+      "seed": 0
+    }
+  },
+  "ablations": [
+    {
+      "name": "p5/p95",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9000796750187874,
+      "ablated_fraction_per_layer": {
+        "28": 0.8964638710021973,
+        "29": 0.8962371349334717,
+        "30": 0.897807776927948,
+        "31": 0.898636519908905,
+        "32": 0.8992148637771606,
+        "33": 0.8993746042251587,
+        "34": 0.9040085673332214,
+        "35": 0.9088940620422363
+      },
+      "active_share": 0.09992032498121262,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.794561554225597,
+      "loss_change": 0.04603311500734341,
+      "kl_total": 2933.3943977355957,
+      "kl_per_position": 0.12265405576750275
+    },
+    {
+      "name": "learned",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9199480414390564,
+      "ablated_fraction_per_layer": {
+        "28": 0.9156879782676697,
+        "29": 0.9167333245277405,
+        "30": 0.9168006777763367,
+        "31": 0.9156482219696045,
+        "32": 0.9156198501586914,
+        "33": 0.9168375730514526,
+        "34": 0.9256125092506409,
+        "35": 0.9366441965103149
+      },
+      "active_share": 0.0800519585609436,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.7619256381506823,
+      "loss_change": 0.013397198932428866,
+      "kl_total": 1359.7163410186768,
+      "kl_per_position": 0.056853835968334036
+    }
+  ]
+}

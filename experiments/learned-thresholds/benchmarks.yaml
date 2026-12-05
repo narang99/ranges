@@ -1,0 +1,21 @@
+run_id: qwen3-benchmark-eval
+results_dir: experiments/learned-thresholds
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+layers: {start: 28, stop: 36}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: learned
+    thresholds: runs/qwen3-trained/thresholds.safetensors
+benchmarks:
+  - {kind: mmlu, n_items: 500, batch_size: 32}
+  - {kind: arc, subset: easy, n_items: 500, batch_size: 32}
+  - {kind: arc, subset: challenge, n_items: 500, batch_size: 32}
+  - {kind: hellaswag, n_items: 500, batch_size: 32}
+  - {kind: winogrande, n_items: 500, batch_size: 32}
+  - {kind: gsm8k, n_items: 128, batch_size: 32, shots: 5, max_new_tokens: 256}

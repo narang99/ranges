@@ -1,0 +1,13 @@
+run_id: qwen3-poles
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+layers: {start: 28, stop: 36}
+text:
+  batch_size: 12
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 24000

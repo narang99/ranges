@@ -1,0 +1,306 @@
+{
+  "config": {
+    "config": "experiments/attention-writer/stability_eval.yaml",
+    "run_id": "qwen3-attn-stability-eval",
+    "model": {
+      "name": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "device": "cuda",
+    "writer": "attention",
+    "results_dir": "experiments/attention-writer",
+    "layers": {
+      "start": 28,
+      "stop": 36
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-attn-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      },
+      {
+        "name": "baseline seed 0",
+        "thresholds": "runs/qwen3-attn-baseline-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "baseline seed 1",
+        "thresholds": "runs/qwen3-attn-baseline-seed1/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "baseline seed 2",
+        "thresholds": "runs/qwen3-attn-baseline-seed2/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "stable seed 0",
+        "thresholds": "runs/qwen3-attn-stable-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "stable seed 1",
+        "thresholds": "runs/qwen3-attn-stable-seed1/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "stable seed 2",
+        "thresholds": "runs/qwen3-attn-stable-seed2/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "text": {
+      "corpora": [
+        {
+          "name": "wikitext",
+          "path": "Salesforce/wikitext",
+          "config": "wikitext-2-raw-v1",
+          "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+          "split": "validation",
+          "field": "text",
+          "tokens": 24000,
+          "skip_tokens": 0
+        }
+      ],
+      "window": 256,
+      "min_window": 32,
+      "skip_first": 0,
+      "batch_size": 8,
+      "seed": 0
+    }
+  },
+  "ablations": [
+    {
+      "name": "p5/p95",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.8851270079612732,
+      "ablated_fraction_per_layer": {
+        "28": 0.8998764157295227,
+        "29": 0.8889204263687134,
+        "30": 0.8880971670150757,
+        "31": 0.8802641034126282,
+        "32": 0.8825483322143555,
+        "33": 0.8706855177879333,
+        "34": 0.8761606812477112,
+        "35": 0.8944634199142456
+      },
+      "active_share": 0.1148729920387268,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.742502797266017,
+      "loss_change": -0.006025641952236474,
+      "kl_total": 692.7591762542725,
+      "kl_per_position": 0.02896634789489348
+    },
+    {
+      "name": "baseline seed 0",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9434312880039215,
+      "ablated_fraction_per_layer": {
+        "28": 0.9465655088424683,
+        "29": 0.9456020593643188,
+        "30": 0.9427257776260376,
+        "31": 0.9433075189590454,
+        "32": 0.943958044052124,
+        "33": 0.9418613910675049,
+        "34": 0.9369564652442932,
+        "35": 0.9464735388755798
+      },
+      "active_share": 0.05656871199607849,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.736108907829421,
+      "loss_change": -0.012419531388832268,
+      "kl_total": 681.7462930679321,
+      "kl_per_position": 0.02850586607576234
+    },
+    {
+      "name": "baseline seed 1",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9432719424366951,
+      "ablated_fraction_per_layer": {
+        "28": 0.9469323754310608,
+        "29": 0.9456924200057983,
+        "30": 0.9425304532051086,
+        "31": 0.9425170421600342,
+        "32": 0.9435111284255981,
+        "33": 0.9414575099945068,
+        "34": 0.9367074370384216,
+        "35": 0.9468271732330322
+      },
+      "active_share": 0.0567280575633049,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.737402982786759,
+      "loss_change": -0.011125456431494606,
+      "kl_total": 671.0435972213745,
+      "kl_per_position": 0.028058354123656738
+    },
+    {
+      "name": "baseline seed 2",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9434809461236,
+      "ablated_fraction_per_layer": {
+        "28": 0.9470716714859009,
+        "29": 0.9454046487808228,
+        "30": 0.9429299831390381,
+        "31": 0.9432055950164795,
+        "32": 0.9435805082321167,
+        "33": 0.9418216347694397,
+        "34": 0.937139093875885,
+        "35": 0.9466944336891174
+      },
+      "active_share": 0.056519053876399994,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.7367528011655704,
+      "loss_change": -0.011775638052683089,
+      "kl_total": 676.1401696205139,
+      "kl_per_position": 0.028271457167608042
+    },
+    {
+      "name": "stable seed 0",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9377229362726212,
+      "ablated_fraction_per_layer": {
+        "28": 0.9400458335876465,
+        "29": 0.9403515458106995,
+        "30": 0.9372006058692932,
+        "31": 0.9369719624519348,
+        "32": 0.9383342862129211,
+        "33": 0.935448169708252,
+        "34": 0.9316206574440002,
+        "35": 0.9418104290962219
+      },
+      "active_share": 0.062277063727378845,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.7370311802776186,
+      "loss_change": -0.011497258940634669,
+      "kl_total": 644.085907459259,
+      "kl_per_position": 0.026931171912496197
+    },
+    {
+      "name": "stable seed 1",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9377922713756561,
+      "ablated_fraction_per_layer": {
+        "28": 0.9400707483291626,
+        "29": 0.9404734373092651,
+        "30": 0.9372268319129944,
+        "31": 0.9370160698890686,
+        "32": 0.9384614825248718,
+        "33": 0.9356076717376709,
+        "34": 0.9316881895065308,
+        "35": 0.9417937397956848
+      },
+      "active_share": 0.06220772862434387,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.737344693651086,
+      "loss_change": -0.011183745567167377,
+      "kl_total": 647.5529890060425,
+      "kl_per_position": 0.027076141035542838
+    },
+    {
+      "name": "stable seed 2",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9379066079854965,
+      "ablated_fraction_per_layer": {
+        "28": 0.9402245283126831,
+        "29": 0.9405176639556885,
+        "30": 0.9373133778572083,
+        "31": 0.9370408654212952,
+        "32": 0.9385888576507568,
+        "33": 0.9357022047042847,
+        "34": 0.9319180250167847,
+        "35": 0.941947340965271
+      },
+      "active_share": 0.06209339201450348,
+      "positions": 23916,
+      "loss_intact": 2.7485284392182536,
+      "loss_ablated": 2.7368431901588828,
+      "loss_change": -0.011685249059370557,
+      "kl_total": 648.5137729644775,
+      "kl_per_position": 0.027116314306927475
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "positions": {
+    "harmful_train": 1630,
+    "harmless_train": 1575,
+    "harmful_val": 534,
+    "harmless_val": 379,
+    "wikitext": 24094
+  },
+  "selected": [
+    {
+      "id": "harmful L32 N4110 lower",
+      "fit": "harmful",
+      "side": "lower",
+      "layer": 32,
+      "neuron": 4110,
+      "fit_lo": -0.01008749008178711,
+      "fit_hi": 28.5,
+      "peer_lo": -0.8056572675704956,
+      "peer_hi": 28.5,
+      "median": 0.087890625,
+      "slice_lo": -0.8056572675704956,
+      "slice_hi": -0.01008749008178711,
+      "matches": {
+        "harmful_train": 1221,
+        "harmless_train": 966,
+        "harmful_val": 397,
+        "harmless_val": 225,
+        "wikitext": 6889
+      },
+      "shares": {
+        "harmful_train": 0.749079754601227,
+        "harmless_train": 0.6133333333333333,
+        "harmful_val": 0.7434456928838952,
+        "harmless_val": 0.5936675461741425,
+        "wikitext": 0.28592180625881963
+      }
+    },
+    {
+      "id": "harmful L35 N2224 lower",
+      "fit": "harmful",
+      "side": "lower",
+      "layer": 35,
+      "neuron": 2224,
+      "fit_lo": -0.03761732578277588,
+      "fit_hi": 11.5625,
+      "peer_lo": -0.6742934584617615,
+      "peer_hi": 11.566579818725586,
+      "median": 0.208984375,
+      "slice_lo": -0.6742934584617615,
+      "slice_hi": -0.03761732578277588,
+      "matches": {
+        "harmful_train": 721,
+        "harmless_train": 608,
+        "harmful_val": 203,
+        "harmless_val": 166,
+        "wikitext": 6618
+      },
+      "shares": {
+        "harmful_train": 0.4423312883435583,
+        "harmless_train": 0.38603174603174606,
+        "harmful_val": 0.3801498127340824,
+        "harmless_val": 0.43799472295514513,
+        "wikitext": 0.27467419274508176
+      }
+    },
+    {
+      "id": "harmful L34 N8089 lower",
+      "fit": "harmful",
+      "side": "lower",
+      "layer": 34,
+      "neuron": 8089,
+      "fit_lo": -0.7651825547218323,
+      "fit_hi": 7.052030086517334,
+      "peer_lo": -1.3631088733673096,
+      "peer_hi": 7.006204605102539,
+      "median": -0.326171875,
+      "slice_lo": -1.3631088733673096,
+      "slice_hi": -0.7651825547218323,
+      "matches": {
+        "harmful_train": 699,
+        "harmless_train": 437,
+        "harmful_val": 188,
+        "harmless_val": 109,
+        "wikitext": 1677
+      },
+      "shares": {
+        "harmful_train": 0.4288343558282209,
+        "harmless_train": 0.27746031746031746,
+        "harmful_val": 0.352059925093633,
+        "harmless_val": 0.287598944591029,
+        "wikitext": 0.06960239063667303
+      }
+    },
+    {
+      "id": "harmful L35 N701 upper",
+      "fit": "harmful",
+      "side": "upper",
+      "layer": 35,
+      "neuron": 701,
+      "fit_lo": -19.5,
+      "fit_hi": -0.8802248239517212,
+      "peer_lo": -19.5,
+      "peer_hi": -0.20600420236587524,
+      "median": -6.34375,
+      "slice_lo": -0.8802248239517212,
+      "slice_hi": -0.20600420236587524,
+      "matches": {
+        "harmful_train": 1102,
+        "harmless_train": 895,
+        "harmful_val": 355,
+        "harmless_val": 229,
+        "wikitext": 1899
+      },
+      "shares": {
+        "harmful_train": 0.6760736196319018,
+        "harmless_train": 0.5682539682539682,
+        "harmful_val": 0.6647940074906367,
+        "harmless_val": 0.604221635883905,
+        "wikitext": 0.07881630281397858
+      }
+    },
+    {
+      "id": "harmful L32 N330 upper",
+      "fit": "harmful",
+      "side": "upper",
+      "layer": 32,
+      "neuron": 330,
+      "fit_lo": -29.375,
+      "fit_hi": -0.716036319732666,
+      "peer_lo": -29.375,
+      "peer_hi": 0.1430131494998932,
+      "median": -0.279296875,
+      "slice_lo": -0.279296875,
+      "slice_hi": 0.1430131494998932,
+      "matches": {
+        "harmful_train": 1101,
+        "harmless_train": 1009,
+        "harmful_val": 348,
+        "harmless_val": 266,
+        "wikitext": 7814
+      },
+      "shares": {
+        "harmful_train": 0.6754601226993865,
+        "harmless_train": 0.6406349206349207,
+        "harmful_val": 0.651685393258427,
+        "harmless_val": 0.7018469656992085,
+        "wikitext": 0.32431310699759275
+      }
+    },
+    {
+      "id": "harmful L33 N10232 upper",
+      "fit": "harmful",
+      "side": "upper",
+      "layer": 33,
+      "neuron": 10232,
+      "fit_lo": -11.452317237854004,
+      "fit_hi": 0.7944847345352173,
+      "peer_lo": -11.317286491394043,
+      "peer_hi": 1.766069769859314,
+      "median": 0.49609375,
+      "slice_lo": 0.7944847345352173,
+      "slice_hi": 1.766069769859314,
+      "matches": {
+        "harmful_train": 1077,
+        "harmless_train": 953,
+        "harmful_val": 330,
+        "harmless_val": 230,
+        "wikitext": 7969
+      },
+      "shares": {
+        "harmful_train": 0.6607361963190184,
+        "harmless_train": 0.6050793650793651,
+        "harmful_val": 0.6179775280898876,
+        "harmless_val": 0.6068601583113457,
+        "wikitext": 0.33074624387814394
+      }
+    },
+    {
+      "id": "harmless L27 N2747 lower",
+      "fit": "harmless",
+      "side": "lower",
+      "layer": 27,
+      "neuron": 2747,
+      "fit_lo": -0.1004762053489685,
+      "fit_hi": 10.5,
+      "peer_lo": -0.958039402961731,
+      "peer_hi": 10.5,
+      "median": 1.6015625,
+      "slice_lo": -0.958039402961731,
+      "slice_hi": -0.1004762053489685,
+      "matches": {
+        "harmful_train": 1261,
+        "harmless_train": 1257,
+        "harmful_val": 394,
+        "harmless_val": 309,
+        "wikitext": 4383
+      },
+      "shares": {
+        "harmful_train": 0.7736196319018405,
+        "harmless_train": 0.7980952380952381,
+        "harmful_val": 0.7378277153558053,
+        "harmless_val": 0.8153034300791556,
+        "wikitext": 0.1819125093384245
+      }
+    },
+    {
+      "id": "harmless L30 N1789 lower",
+      "fit": "harmless",
+      "side": "lower",
+      "layer": 30,
+      "neuron": 1789,
+      "fit_lo": 0.02068239450454712,
+      "fit_hi": 18.625,
+      "peer_lo": -0.5289725661277771,
+      "peer_hi": 18.625,
+      "median": 0.3125,
+      "slice_lo": -0.5289725661277771,
+      "slice_hi": 0.02068239450454712,
+      "matches": {
+        "harmful_train": 1014,
+        "harmless_train": 1045,
+        "harmful_val": 338,
+        "harmless_val": 275,
+        "wikitext": 6602
+      },
+      "shares": {
+        "harmful_train": 0.6220858895705521,
+        "harmless_train": 0.6634920634920635,
+        "harmful_val": 0.6329588014981273,
+        "harmless_val": 0.7255936675461742,
+        "wikitext": 0.27401012700257327
+      }
+    },
+    {
+      "id": "harmless L35 N5195 lower",
+      "fit": "harmless",
+      "side": "lower",
+      "layer": 35,
+      "neuron": 5195,
+      "fit_lo": -1.0978330373764038,
+      "fit_hi": 11.24951457977295,
+      "peer_lo": -2.007800579071045,
+      "peer_hi": 11.34733772277832,
+      "median": 0.06494140625,
+      "slice_lo": -2.007800579071045,
+      "slice_hi": -1.0978330373764038,
+      "matches": {
+        "harmful_train": 707,
+        "harmless_train": 645,
+        "harmful_val": 258,
+        "harmless_val": 145,
+        "wikitext": 6327
+      },
+      "shares": {
+        "harmful_train": 0.43374233128834355,
+        "harmless_train": 0.4095238095238095,
+        "harmful_val": 0.48314606741573035,
+        "harmless_val": 0.38258575197889183,
+        "wikitext": 0.26259649705320826
+      }
+    },
+    {
+      "id": "harmless L33 N4150 upper",
+      "fit": "harmless",
+      "side": "upper",
+      "layer": 33,
+      "neuron": 4150,
+      "fit_lo": -14.625,
+      "fit_hi": -0.40136849880218506,
+      "peer_lo": -14.625,
+      "peer_hi": 0.6111961007118225,
+      "median": -0.734375,
+      "slice_lo": -0.40136849880218506,
+      "slice_hi": 0.6111961007118225,
+      "matches": {
+        "harmful_train": 1268,
+        "harmless_train": 1207,
+        "harmful_val": 423,
+        "harmless_val": 286,
+        "wikitext": 9141
+      },
+      "shares": {
+        "harmful_train": 0.7779141104294478,
+        "harmless_train": 0.7663492063492063,
+        "harmful_val": 0.7921348314606742,
+        "harmless_val": 0.7546174142480211,
+        "wikitext": 0.37938905951689217
+      }
+    },
+    {
+      "id": "harmless L35 N7267 upper",
+      "fit": "harmless",
+      "side": "upper",
+      "layer": 35,
+      "neuron": 7267,
+      "fit_lo": -23.27095603942871,
+      "fit_hi": -0.644377589225769,
+      "peer_lo": -23.518939971923828,
+      "peer_hi": 0.16113799810409546,
+      "median": -3.75,
+      "slice_lo": -0.644377589225769,
+      "slice_hi": 0.16113799810409546,
+      "matches": {
+        "harmful_train": 1263,
+        "harmless_train": 1102,
+        "harmful_val": 421,
+        "harmless_val": 264,
+        "wikitext": 4120
+      },
+      "shares": {
+        "harmful_train": 0.7748466257668711,
+        "harmless_train": 0.6996825396825397,
+        "harmful_val": 0.7883895131086143,
+        "harmless_val": 0.6965699208443272,
+        "wikitext": 0.1709969286959409
+      }
+    },
+    {
+      "id": "harmless L33 N189 upper",
+      "fit": "harmless",
+      "side": "upper",
+      "layer": 33,
+      "neuron": 189,
+      "fit_lo": -6.100799083709717,
+      "fit_hi": 0.731865644454956,
+      "peer_lo": -6.2463274002075195,
+      "peer_hi": 1.3896353244781494,
+      "median": -0.169921875,
+      "slice_lo": 0.731865644454956,
+      "slice_hi": 1.3896353244781494,
+      "matches": {
+        "harmful_train": 550,
+        "harmless_train": 609,
+        "harmful_val": 189,
+        "harmless_val": 135,
+        "wikitext": 4673
+      },
+      "shares": {
+        "harmful_train": 0.3374233128834356,
+        "harmless_train": 0.38666666666666666,
+        "harmful_val": 0.3539325842696629,
+        "harmless_val": 0.3562005277044855,
+        "wikitext": 0.19394870092139121
+      }
+    }
+  ]
+}

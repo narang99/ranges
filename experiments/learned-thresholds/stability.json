@@ -1,0 +1,244 @@
+{
+  "baseline": {
+    "learning_rate": 0.01,
+    "schedule": "constant",
+    "epochs": 1,
+    "steps_per_seed": 81,
+    "thresholds": {
+      "median_offset_std": 0.057083021849393845,
+      "median_absolute_mean_offset": 0.07721030712127686,
+      "mean_pairwise_pearson": 0.39574700859110856,
+      "pearson_by_seed_pair": {
+        "0-1": 0.3888023703405641,
+        "0-2": 0.3945667329412259,
+        "1-2": 0.4038719224915358
+      },
+      "unstable_neuron_count": 28241,
+      "unstable_neuron_share": 0.2872823178768158,
+      "layers": [
+        {
+          "layer": 28,
+          "lower_median_offset_std": 0.05547189712524414,
+          "upper_median_offset_std": 0.05540483444929123,
+          "lower_pearson": 0.35206662991176874,
+          "upper_pearson": 0.36459792353800324,
+          "unstable_neuron_share": 0.2958170473575592
+        },
+        {
+          "layer": 29,
+          "lower_median_offset_std": 0.05700426176190376,
+          "upper_median_offset_std": 0.05727292597293854,
+          "lower_pearson": 0.3331009891707719,
+          "upper_pearson": 0.3276188675410484,
+          "unstable_neuron_share": 0.2920735776424408
+        },
+        {
+          "layer": 30,
+          "lower_median_offset_std": 0.05792861431837082,
+          "upper_median_offset_std": 0.057770926505327225,
+          "lower_pearson": 0.33850295146674636,
+          "upper_pearson": 0.3278187906988937,
+          "unstable_neuron_share": 0.295654296875
+        },
+        {
+          "layer": 31,
+          "lower_median_offset_std": 0.05930390954017639,
+          "upper_median_offset_std": 0.05884683132171631,
+          "lower_pearson": 0.31020307118851614,
+          "upper_pearson": 0.31548606776509713,
+          "unstable_neuron_share": 0.314697265625
+        },
+        {
+          "layer": 32,
+          "lower_median_offset_std": 0.06028633937239647,
+          "upper_median_offset_std": 0.06005851551890373,
+          "lower_pearson": 0.31079765240617224,
+          "upper_pearson": 0.3088566273478733,
+          "unstable_neuron_share": 0.3175455629825592
+        },
+        {
+          "layer": 33,
+          "lower_median_offset_std": 0.05887787789106369,
+          "upper_median_offset_std": 0.059182677417993546,
+          "lower_pearson": 0.3711905898947206,
+          "upper_pearson": 0.3732260090389667,
+          "unstable_neuron_share": 0.3055826723575592
+        },
+        {
+          "layer": 34,
+          "lower_median_offset_std": 0.056917283684015274,
+          "upper_median_offset_std": 0.05637700855731964,
+          "lower_pearson": 0.47309559274565166,
+          "upper_pearson": 0.4694506394152038,
+          "unstable_neuron_share": 0.2742513120174408
+        },
+        {
+          "layer": 35,
+          "lower_median_offset_std": 0.052130077034235,
+          "upper_median_offset_std": 0.051718249917030334,
+          "lower_pearson": 0.6800449388906596,
+          "upper_pearson": 0.6758947964376443,
+          "unstable_neuron_share": 0.20263671875
+        }
+      ]
+    },
+    "heldout_by_seed": [
+      {
+        "active_share": 0.0800519585609436,
+        "kl_per_position": 0.056853835968334036,
+        "loss_change": 0.013397198932428866
+      },
+      {
+        "active_share": 0.08014266192913055,
+        "kl_per_position": 0.055791646426568205,
+        "loss_change": 0.011448078120426702
+      },
+      {
+        "active_share": 0.07992483675479889,
+        "kl_per_position": 0.05747263047543232,
+        "loss_change": 0.017915543554458836
+      }
+    ],
+    "heldout_summary": {
+      "active_share": {
+        "mean": 0.08003981908162434,
+        "std": 0.00010941881402099925,
+        "min": 0.07992483675479889,
+        "max": 0.08014266192913055
+      },
+      "kl_per_position": {
+        "mean": 0.05670603762344485,
+        "std": 0.000850182395840967,
+        "min": 0.055791646426568205,
+        "max": 0.05747263047543232
+      },
+      "loss_change": {
+        "mean": 0.0142536068691048,
+        "std": 0.0033176954653194534,
+        "min": 0.011448078120426702,
+        "max": 0.017915543554458836
+      }
+    }
+  },
+  "stable": {
+    "learning_rate": 0.0003,
+    "schedule": "constant",
+    "epochs": 30,
+    "steps_per_seed": 2430,
+    "thresholds": {
+      "median_offset_std": 0.006534071173518896,
+      "median_absolute_mean_offset": 0.06618530303239822,
+      "mean_pairwise_pearson": 0.9646402696087999,
+      "pearson_by_seed_pair": {
+        "0-1": 0.9634668720860362,
+        "0-2": 0.9643508945708149,
+        "1-2": 0.9661030421695488
+      },
+      "unstable_neuron_count": 1,
+      "unstable_neuron_share": 1.0172526344831567e-05,
+      "layers": [
+        {
+          "layer": 28,
+          "lower_median_offset_std": 0.0037776886019855738,
+          "upper_median_offset_std": 0.003738964442163706,
+          "lower_pearson": 0.9723955913646822,
+          "upper_pearson": 0.9716439735244848,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 29,
+          "lower_median_offset_std": 0.005438772030174732,
+          "upper_median_offset_std": 0.00557312835007906,
+          "lower_pearson": 0.9596650267166359,
+          "upper_pearson": 0.9617429030151629,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 30,
+          "lower_median_offset_std": 0.00617010286077857,
+          "upper_median_offset_std": 0.006213188171386719,
+          "lower_pearson": 0.9585155874957839,
+          "upper_pearson": 0.9576764750473711,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 31,
+          "lower_median_offset_std": 0.0067652128636837006,
+          "upper_median_offset_std": 0.006830290425568819,
+          "lower_pearson": 0.9542319833220501,
+          "upper_pearson": 0.9544274900279239,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 32,
+          "lower_median_offset_std": 0.007311373949050903,
+          "upper_median_offset_std": 0.0072610280476510525,
+          "lower_pearson": 0.9535625872800711,
+          "upper_pearson": 0.9539825251745336,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 33,
+          "lower_median_offset_std": 0.007615985348820686,
+          "upper_median_offset_std": 0.007618756964802742,
+          "lower_pearson": 0.9615756436714534,
+          "upper_pearson": 0.9605701997306983,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 34,
+          "lower_median_offset_std": 0.00779377855360508,
+          "upper_median_offset_std": 0.007668498903512955,
+          "lower_pearson": 0.971015975165605,
+          "upper_pearson": 0.9716501360790972,
+          "unstable_neuron_share": 0.0
+        },
+        {
+          "layer": 35,
+          "lower_median_offset_std": 0.0075028506107628345,
+          "upper_median_offset_std": 0.0075209615752100945,
+          "lower_pearson": 0.9857927367258932,
+          "upper_pearson": 0.9857954793993514,
+          "unstable_neuron_share": 8.138021075865254e-05
+        }
+      ]
+    },
+    "heldout_by_seed": [
+      {
+        "active_share": 0.07816791534423828,
+        "kl_per_position": 0.05833928436315026,
+        "loss_change": 0.021080324613523636
+      },
+      {
+        "active_share": 0.07815410196781158,
+        "kl_per_position": 0.058484228822893475,
+        "loss_change": 0.02097543734614118
+      },
+      {
+        "active_share": 0.0780039131641388,
+        "kl_per_position": 0.058405083823630716,
+        "loss_change": 0.020944457844480423
+      }
+    ],
+    "heldout_summary": {
+      "active_share": {
+        "mean": 0.07810864349206288,
+        "std": 9.096171465178295e-05,
+        "min": 0.0780039131641388,
+        "max": 0.07816791534423828
+      },
+      "kl_per_position": {
+        "mean": 0.05840953233655815,
+        "std": 7.257455513478814e-05,
+        "min": 0.05833928436315026,
+        "max": 0.058484228822893475
+      },
+      "loss_change": {
+        "mean": 0.021000073268048414,
+        "std": 7.120492411852472e-05,
+        "min": 0.020944457844480423,
+        "max": 0.021080324613523636
+      }
+    }
+  }
+}

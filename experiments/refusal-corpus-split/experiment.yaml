@@ -1,0 +1,26 @@
+run_id: qwen3-refusal-corpus-split
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+dataset_root: https://raw.githubusercontent.com/andyrdt/refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3/dataset/splits
+sample_seed: 42
+n_train: 128
+n_val: 32
+train_seed: 0
+batch_size: 8
+thresholds: runs/qwen3-all-mlp-poles/thresholds.safetensors
+training:
+  sparsity_weight: 2.0
+  lr: 0.0003
+  epochs: 30
+  schedule: constant
+  log_every: 25
+wikitext:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000

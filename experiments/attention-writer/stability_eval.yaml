@@ -1,0 +1,34 @@
+run_id: qwen3-attn-stability-eval
+results_dir: experiments/attention-writer
+writer: attention
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+layers: {start: 28, stop: 36}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-attn-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: baseline seed 0
+    thresholds: runs/qwen3-attn-baseline-seed0/thresholds.safetensors
+  - name: baseline seed 1
+    thresholds: runs/qwen3-attn-baseline-seed1/thresholds.safetensors
+  - name: baseline seed 2
+    thresholds: runs/qwen3-attn-baseline-seed2/thresholds.safetensors
+  - name: stable seed 0
+    thresholds: runs/qwen3-attn-stable-seed0/thresholds.safetensors
+  - name: stable seed 1
+    thresholds: runs/qwen3-attn-stable-seed1/thresholds.safetensors
+  - name: stable seed 2
+    thresholds: runs/qwen3-attn-stable-seed2/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000
