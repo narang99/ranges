@@ -204,3 +204,21 @@ def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequenc
     known, _ = parser.parse_known_args(argv)
     values = yaml.safe_load(known.config.read_text()) if known.config else {}
     return config_class(_cli_parse_args=list(argv), **(values or {}))
+
+
+class GateComparisonConfig(RunConfig):
+    """Seed agreement and merged ranges of saved gates, on intact activations of held-out text."""
+
+    layers: LayerRange
+    text: TextSample
+    runs: dict[str, Path] = Field(min_length=1, description="Run name to its thresholds.safetensors.")
+    comparisons: list[tuple[str, str]] = Field(default_factory=list, description="Pairs of run names to compare.")
+    two_tail: str | None = Field(None, description="The two-tail run in `runs` for the p75 readout.")
+    min_pair_coverage: float = Field(0.01, ge=0, le=1, description="Share of tokens for 'meaningful' pair coverage.")
+
+    @model_validator(mode="after")
+    def check_names(self) -> "GateComparisonConfig":
+        named = {name for pair in self.comparisons for name in pair} | ({self.two_tail} if self.two_tail else set())
+        if missing := named - set(self.runs):
+            raise ValueError(f"Comparisons name runs that are not in `runs`: {sorted(missing)}")
+        return self
