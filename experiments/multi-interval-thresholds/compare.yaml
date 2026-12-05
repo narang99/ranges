@@ -1,0 +1,26 @@
+run_id: qwen3-pairs-compare
+results_dir: experiments/multi-interval-thresholds
+model:
+  name: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+layers: {start: 28, stop: 36}
+runs:
+  two-tail seed 0: runs/qwen3-stable-seed0/thresholds.safetensors
+  pairs seed 0: runs/qwen3-pairs-seed0-init0/thresholds.safetensors
+  pairs seed 1: runs/qwen3-pairs-seed1-init0/thresholds.safetensors
+  pairs seed 2: runs/qwen3-pairs-seed2-init0/thresholds.safetensors
+comparisons:
+  - [pairs seed 0, pairs seed 1]
+  - [pairs seed 0, pairs seed 2]
+  - [pairs seed 1, pairs seed 2]
+  - [two-tail seed 0, pairs seed 0]
+two_tail: two-tail seed 0
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000
