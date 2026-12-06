@@ -12,6 +12,11 @@
   - First clue at ` return`: setting the replaced set to the median removes +0.85 from the ` number` logit on the
     direct path; the total effect of a similar ablation is +0.3 to +0.6. No sign of large hidden importance there, but
     internal paths were not checked.
+- **Why S hurts the learned model through indirect paths.** S (learned band, in a p5/p95 tail) is optional in intact
+  (KL 0.014 when removed) but hurts the learned model when added back, even at intact values (0.024 -> 0.090); a random
+  undo of equal size does not (0.024-0.036). S's direct push on the output is small (KL 0.0002-0.015 per token) and
+  nothing rebuilds it consistently (`s_compensation_HumanEval-2.md`), so the harm goes through later layers. Kept-neuron
+  drift and attention changes are large and cancel at the output.
 - **Compensation at important downstream components (test 3 of A vs B).** For heads 25.11 and 26.3 and big tail
   neurons such as 974: how much removing S alone in the intact model moves them, against how much they actually moved
   in the learned model. The share that comes back is a compensation ratio per target.
