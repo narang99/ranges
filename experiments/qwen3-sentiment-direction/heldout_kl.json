@@ -1,0 +1,82 @@
+{
+ "wikitext validation": {
+  "p5/p95 both": {
+   "positions": 24023,
+   "kl_per_position": 4.838986010802148,
+   "loss_intact": 3.0661506051004506,
+   "loss_change": 4.699020037031569,
+   "replaced_share": {
+    "mlp": 0.9022665130240577,
+    "attention": 0.8376111473355975
+   }
+  },
+  "learned mlp only": {
+   "positions": 24023,
+   "kl_per_position": 0.5181262612526439,
+   "loss_intact": 3.0661506051004506,
+   "loss_change": 0.45413796560197517,
+   "replaced_share": {
+    "mlp": 0.8841023466416768
+   }
+  },
+  "learned attention only": {
+   "positions": 24023,
+   "kl_per_position": 0.5994937034320788,
+   "loss_intact": 3.0661506051004506,
+   "loss_change": 0.514709221127279,
+   "replaced_share": {
+    "attention": 0.8662184051104954
+   }
+  },
+  "learned both": {
+   "positions": 24023,
+   "kl_per_position": 0.9410482658383372,
+   "loss_intact": 3.0661506051004506,
+   "loss_change": 0.8147655798772271,
+   "replaced_share": {
+    "mlp": 0.8997501049722944,
+    "attention": 0.8877063180719104
+   }
+  }
+ },
+ "imdb test": {
+  "p5/p95 both": {
+   "positions": 10090,
+   "kl_per_position": 4.619780762202676,
+   "loss_intact": 3.4448908069561446,
+   "loss_change": 4.597438096196729,
+   "replaced_share": {
+    "mlp": 0.9013107738324574,
+    "attention": 0.8169484244925636
+   }
+  },
+  "learned mlp only": {
+   "positions": 10090,
+   "kl_per_position": 0.47613066265911486,
+   "loss_intact": 3.4448908069561446,
+   "loss_change": 0.4809826551272919,
+   "replaced_share": {
+    "mlp": 0.8848570968423571
+   }
+  },
+  "learned attention only": {
+   "positions": 10090,
+   "kl_per_position": 0.6093318156610041,
+   "loss_intact": 3.4448908069561446,
+   "loss_change": 0.5626045763906096,
+   "replaced_share": {
+    "attention": 0.8616081433636802
+   }
+  },
+  "learned both": {
+   "positions": 10090,
+   "kl_per_position": 0.9902834450879584,
+   "loss_intact": 3.4448908069561446,
+   "loss_change": 0.9759175719307482,
+   "replaced_share": {
+    "mlp": 0.8984408570187432,
+    "attention": 0.8815297101225171
+   }
+  }
+ }
+}
