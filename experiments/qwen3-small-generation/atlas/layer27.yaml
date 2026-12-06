@@ -1,0 +1,24 @@
+# Atlas of every layer-27 MLP neuron of Qwen3-0.6B-Base (intact): WikiText-2 train (the 100k training tokens) and the
+# first 92 HumanEval prompts with their intact completions. Ranges come from the gate overfit on HumanEval/2.
+run_id: qwen3-0.6b-atlas-l27
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+layer: 27
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 100000
+      skip_tokens: 24000
+problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
+completions: experiments/qwen3-small-generation/qwen3-0.6b-humaneval/humaneval_items.json
+gate:
+  name: overfit-2
+  thresholds: runs/qwen3-0.6b-two-tail-overfit-humaneval2/thresholds.safetensors
+grid: runs/qwen3-0.6b-poles/percentiles.safetensors
+examples: 30
+batch_size: 8

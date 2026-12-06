@@ -227,6 +227,20 @@ class CompletionKlConfig(EvaluationConfig):
     batch_size: int = Field(8, gt=0)
 
 
+class LayerAtlasConfig(RunConfig):
+    """Every neuron of one layer on general text and code, intact model, with examples per range of a gate."""
+
+    layer: int = Field(ge=0)
+    writer: Writer = "mlp"
+    text: TextSample = Field(description="General text, cut into windows.")
+    problems: Path = Field(description="HumanEval JSONL (task_id, prompt).")
+    completions: Path = Field(description="`humaneval_items.json`; each prompt is followed by its intact completion.")
+    gate: BandArm = Field(description="The gate whose ranges split the examples: below low, between, above high.")
+    grid: Path = Field(description="`percentiles.safetensors` of the same writer, to read values as percentiles.")
+    examples: int = Field(30, gt=0, description="Per neuron and range: this many most extreme and this many random tokens.")
+    batch_size: int = Field(8, gt=0)
+
+
 def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequence[str]) -> Config:
     """Use the YAML values as defaults, with explicit command-line flags on top."""
     parser = argparse.ArgumentParser(add_help=False)
