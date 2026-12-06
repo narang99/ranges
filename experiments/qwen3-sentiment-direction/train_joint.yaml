@@ -1,6 +1,7 @@
 # Two-tail thresholds learned jointly for the MLP writer (down_proj input) and the attention writer (o_proj input) of
 # every layer of Qwen3-0.6B-Base, on general text plus sentiment text. One loss: KL + 2 x active share over both writers.
 # Start bands p5/p95, replacement p50 (MLP: runs/qwen3-0.6b-poles; attention: runs/qwen3-0.6b-attention-poles).
+# Adam at 0.003 with cosine decay (start KL is about 5 with attention at p5/p95, so thresholds must move far).
 # Text: 80k WikiText-2 train tokens after the 24k used for calibration, plus 20k IMDB train-review tokens.
 run_id: qwen3-0.6b-joint-seed0
 model:
@@ -25,7 +26,7 @@ training:
   start: 0
   stop: 28
   sparsity_weight: 2.0
-  lr: 0.001
+  lr: 0.003
   epochs: 15
   schedule: cosine
   micro_batch: 2
