@@ -1,0 +1,24 @@
+# Held-out WikiText-2 validation: KL and next-token loss of each arm against the intact model, every layer gated.
+run_id: qwen3-0.6b-heldout
+results_dir: experiments/qwen3-small-generation
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: two-tail
+    thresholds: runs/qwen3-0.6b-two-tail-seed0/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000

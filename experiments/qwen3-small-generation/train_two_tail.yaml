@@ -1,0 +1,24 @@
+# Two-tail learned thresholds (keep below lo, keep above hi, median in between) for every layer of Qwen3-0.6B-Base.
+# Same objective and schedule as experiments/learned-thresholds/train_stable.yaml (8B): KL + 2 x active share,
+# Adam at a constant 0.0003, 30 epochs, batch 8, 100k WikiText-2 train tokens after the 24k used for calibration.
+run_id: qwen3-0.6b-two-tail-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32  # T4 has no bfloat16
+thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 100000
+      skip_tokens: 24000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 2.0
+  lr: 0.0003
+  epochs: 30
+  schedule: constant

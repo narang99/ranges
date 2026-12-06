@@ -1,4 +1,4 @@
-# Per-token KL of the p5/p95 band ablation along each problem's prompt and intact completion.
+# Per-token KL of the p5/p95 band and learned two-tail ablations along each problem's prompt and intact completion.
 run_id: qwen3-0.6b-humaneval
 results_dir: experiments/qwen3-small-generation
 model:
@@ -11,6 +11,8 @@ bands:
     low: p5
     high: p95
     replacement: p50
+  - name: two-tail
+    thresholds: runs/qwen3-0.6b-two-tail-seed0/thresholds.safetensors
 problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
 completions: experiments/qwen3-small-generation/qwen3-0.6b-humaneval/humaneval_items.json
 batch_size: 2  # full-vocab float32 log-probs: batch 8 ran out of memory on a T4

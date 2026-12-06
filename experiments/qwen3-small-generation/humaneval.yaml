@@ -1,4 +1,4 @@
-# Qwen3-0.6B-Base on the first 92 HumanEval problems, greedy: intact and the p5/p95 band ablation of every layer.
+# Qwen3-0.6B-Base on the first 92 HumanEval problems, greedy: intact, the p5/p95 band and learned two-tail thresholds on every layer.
 run_id: qwen3-0.6b-humaneval
 results_dir: experiments/qwen3-small-generation
 model:
@@ -11,6 +11,8 @@ bands:
     low: p5
     high: p95
     replacement: p50
+  - name: two-tail
+    thresholds: runs/qwen3-0.6b-two-tail-seed0/thresholds.safetensors
 benchmarks:
   - kind: humaneval
     problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
