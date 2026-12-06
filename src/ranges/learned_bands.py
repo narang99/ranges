@@ -13,6 +13,8 @@
 - Parameters are offsets in units of the start width: `lo = start_low + width * d_lo`, `hi = start_high + width * d_hi`.
 - The replacement `c` is fixed per neuron (the median). `lo >= hi` means the neuron is never ablated.
 - The model has no trainable weights, so the graph starts at the first trained layer.
+- Several writers can be trained jointly (a list of `LearnedBands`, e.g. MLP and attention). Their hooks run in the
+  same forward pass, and the active share counts every gated cell of every writer once.
 
 Bounded pairs (`BandTraining.pairs > 0`, `MultiBandGate`):
 - Each neuron also keeps values strictly inside any of its pairs. Everything inside the band and outside every pair is
@@ -222,19 +224,33 @@ class ActiveCount:
         return self.active / self.cells
 
 
+BandsOrWriters = LearnedBands | list[LearnedBands]
+
+
+def as_writers(bands: BandsOrWriters) -> list[LearnedBands]:
+    """One `LearnedBands` per gated writer."""
+    return bands if isinstance(bands, list) else [bands]
+
+
+def gated_cells_per_token(bands: BandsOrWriters) -> int:
+    """Cells one token contributes to the active share: every unit of every trained layer of every writer."""
+    return sum(b.start_low.shape[-1] * len(b.layers) for b in as_writers(bands))
+
+
 @contextmanager
-def gated(model: PreTrainedModel, adapter: ModelAdapter, bands: LearnedBands, count: ActiveCount) -> Iterator[None]:
-    def hook(row: int):
+def gated(model: PreTrainedModel, adapter: ModelAdapter, bands: BandsOrWriters, count: ActiveCount) -> Iterator[None]:
+    def hook(writer_bands: LearnedBands, row: int):
         def replace(_module, args):
-            out, active = bands.gate(args[0], row)
+            out, active = writer_bands.gate(args[0], row)
             count.add(active)
             return (out,)
 
         return replace
 
     handles = [
-        adapter.writer_projection(model, layer, bands.writer).register_forward_pre_hook(hook(row))
-        for row, layer in enumerate(bands.layers)
+        adapter.writer_projection(model, layer, b.writer).register_forward_pre_hook(hook(b, row))
+        for b in as_writers(bands)
+        for row, layer in enumerate(b.layers)
     ]
     with hooks(handles):
         yield
@@ -251,7 +267,7 @@ class Step(BaseModel):
 
 
 def batch_loss(
-    model: PreTrainedModel, adapter: ModelAdapter, bands: LearnedBands, batch: ReadBatch, sparsity_weight: float
+    model: PreTrainedModel, adapter: ModelAdapter, bands: BandsOrWriters, batch: ReadBatch, sparsity_weight: float
 ) -> tuple[Float[Tensor, ""], Float[Tensor, ""], Float[Tensor, ""]]:
     """(loss, KL per read position, active share)."""
     with torch.no_grad():
@@ -271,7 +287,7 @@ def micro_batches(batch: ReadBatch, size: int) -> list[ReadBatch]:
 def backward_batch(
     model: PreTrainedModel,
     adapter: ModelAdapter,
-    bands: LearnedBands,
+    bands: BandsOrWriters,
     batch: ReadBatch,
     sparsity_weight: float,
     micro_batch: int | None = None,
@@ -288,7 +304,7 @@ def backward_batch(
         return loss.detach(), kl.detach(), share.detach()
 
     positions = int(batch.read.sum())
-    cells = int(batch.attention_mask.sum()) * bands.start_low.shape[-1] * len(bands.layers)
+    cells = int(batch.attention_mask.sum()) * gated_cells_per_token(bands)
     kl_total, active_total = 0.0, 0.0
     for chunk in micro_batches(batch, micro_batch):
         if not chunk.read.any():
@@ -327,10 +343,11 @@ def lr_factor(schedule: LrSchedule, step: int, total: int) -> float:
 
 
 def train(
-    model: PreTrainedModel, adapter: ModelAdapter, bands: LearnedBands, batches: list[ReadBatch], cfg: BandTraining
+    model: PreTrainedModel, adapter: ModelAdapter, bands: BandsOrWriters, batches: list[ReadBatch], cfg: BandTraining
 ) -> list[Step]:
     model.requires_grad_(False)
-    optimizer = torch.optim.Adam(bands.parameters(), lr=cfg.lr)
+    writers = as_writers(bands)
+    optimizer = torch.optim.Adam([p for b in writers for p in b.parameters()], lr=cfg.lr)
     total = cfg.epochs * len(batches)
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: lr_factor(cfg.schedule, step, total))
     steps = []
@@ -340,7 +357,8 @@ def train(
             loss, kl, share = backward_batch(model, adapter, bands, batch, cfg.sparsity_weight, cfg.micro_batch)
             optimizer.step()
             scheduler.step()
-            bands.after_step()
+            for b in writers:
+                b.after_step()
             steps.append(
                 Step(
                     step=len(steps),
@@ -348,7 +366,7 @@ def train(
                     kl=kl.item(),
                     active_share=share.item(),
                     loss=loss.item(),
-                    closed_pairs=bands.closed_pair_share(),
+                    closed_pairs=writers[0].closed_pair_share(),
                 )
             )
             if steps[-1].step % cfg.log_every == 0:

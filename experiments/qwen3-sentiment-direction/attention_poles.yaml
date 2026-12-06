@@ -1,0 +1,16 @@
+# p5, p50, p95 and the 0.5-point percentile grid per attention-writer channel (input of self_attn.o_proj, 2048 per
+# layer) of every layer of Qwen3-0.6B-Base. Same WikiText-2 train tokens as ../qwen3-small-generation/poles.yaml (MLP).
+run_id: qwen3-0.6b-attention-poles
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+writer: attention
+layers: {start: 0}
+text:
+  batch_size: 12
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 24000

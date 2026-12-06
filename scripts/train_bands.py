@@ -5,6 +5,8 @@
 - See `ranges.learned_bands`. Needs a poles.py run with the start band and the replacement (e.g. `p50`).
 - Writes results/<run_id>/thresholds.safetensors: `lo`, `hi`, `replacement`, `start_lo`, `start_hi` as [layer, neuron]
   and `layers`. `scripts/ablation.py` scores it with `low: lo`, `high: hi`, `replacement: replacement`.
+- With `attention_thresholds`, attention-writer bands are trained in the same passes (one loss, one active share
+  over both writers) and saved to results/<run_id>/attention_thresholds.safetensors.
 - Writes results/<run_id>/training.json: the config, every step, and how the thresholds moved per layer.
 """
 
@@ -32,16 +34,24 @@ def main():
     bands = LearnedBands(
         poles, layers, cfg.training.eps, cfg.training.pairs, cfg.training.pair_start_width, cfg.init_seed
     ).to(model.device)
+    writers = [bands]
+    if cfg.attention_thresholds is not None:
+        if cfg.writer != "mlp":
+            raise ValueError("attention_thresholds adds attention bands to an MLP run; set writer: mlp")
+        attention_poles = load_poles(cfg.attention_thresholds, cfg.low, cfg.high, model.device, cfg.replacement, "attention")
+        writers.append(LearnedBands(attention_poles, layers, cfg.training.eps).to(model.device))
 
     windows = collect_windows(cfg.text, tokenizer)
     random.Random(cfg.seed).shuffle(windows)
     batches = list(text_batches(windows, tokenizer.pad_token_id, cfg.text.batch_size, cfg.text.skip_first, model.device))
     if not batches:
         raise ValueError("Training text has no readable next-token positions")
-    steps = train(model, adapter, bands, batches, cfg.training)
+    steps = train(model, adapter, writers, batches, cfg.training)
 
     cfg.result_dir.mkdir(parents=True, exist_ok=True)
     save_thresholds(bands, cfg.result_dir / "thresholds.safetensors")
+    if len(writers) > 1:
+        save_thresholds(writers[1], cfg.result_dir / "attention_thresholds.safetensors")
     out = {
         "config": cfg.model_dump(mode="json"),
         "thresholds": str(cfg.thresholds),
@@ -52,6 +62,7 @@ def main():
         "seconds": time.time() - t0,
         "peak_memory_gb": torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else None,
         "bands": [b.model_dump() for b in summary(bands)],
+        "attention_bands": [b.model_dump() for b in summary(writers[1])] if len(writers) > 1 else None,
         "steps": [s.model_dump() for s in steps],
     }
     (cfg.result_dir / "training.json").write_text(json.dumps(out, indent=1))

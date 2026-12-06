@@ -125,6 +125,11 @@ class BandTraining(LayerRange):
 
 class BandTrainingRunConfig(RunConfig):
     thresholds: Path
+    attention_thresholds: Path | None = Field(
+        None,
+        description="Also learn attention-writer bands jointly with the `writer` bands, started from this attention "
+        "poles run (same `low`, `high`, `replacement` names). Saved as `attention_thresholds.safetensors`.",
+    )
     low: str = "p5"
     high: str = "p95"
     replacement: str = "p50"

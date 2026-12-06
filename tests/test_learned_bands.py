@@ -166,3 +166,41 @@ def test_pair_start_centers_have_one_per_slice():
     assert torch.equal(slice_of_each, torch.arange(10.0).view(10, 1, 1).expand(10, 3, 7))
     assert torch.equal(centers, pair_start_centers(10, torch.Size([3, 7]), init_seed=0))
     assert not torch.equal(centers, pair_start_centers(10, torch.Size([3, 7]), init_seed=1))
+
+
+class TwoWriterToy(torch.nn.Module):
+    """One layer with an MLP writer (4 units) and an attention writer (3 units), each read by a linear projection."""
+
+    def __init__(self):
+        super().__init__()
+        self.down = torch.nn.Linear(4, 2, bias=False)
+        self.o = torch.nn.Linear(3, 2, bias=False)
+
+    def forward(self, mlp_units, attention_units):
+        return self.down(mlp_units) + self.o(attention_units)
+
+
+class ToyAdapter:
+    def writer_projection(self, model, layer, writer):
+        return model.down if writer == "mlp" else model.o
+
+
+def test_joint_gate_counts_every_writer_once():
+    """Two writers gated in one pass: each is replaced by its own band, and the active share covers both."""
+    from ranges.ablation import Poles
+    from ranges.learned_bands import ActiveCount, LearnedBands, gated, gated_cells_per_token
+
+    model = TwoWriterToy()
+    mlp_poles = Poles([0], torch.full((1, 4), -0.5), torch.full((1, 4), 0.5), torch.zeros(1, 4), "mlp")
+    attention_poles = Poles([0], torch.full((1, 3), -1.0), torch.full((1, 3), 1.0), torch.full((1, 3), 0.25), "attention")
+    writers = [LearnedBands(mlp_poles, [0], 0.05), LearnedBands(attention_poles, [0], 0.05)]
+    mlp_units, attention_units = torch.randn(1, 6, 4), torch.randn(1, 6, 3)
+    count = ActiveCount(torch.ones(1, 6, dtype=torch.bool))
+    with gated(model, ToyAdapter(), writers, count):
+        out = model(mlp_units, attention_units)
+    mlp_kept = ~band_mask(mlp_units, torch.tensor(-0.5), torch.tensor(0.5))
+    attention_kept = ~band_mask(attention_units, torch.tensor(-1.0), torch.tensor(1.0))
+    expected = model.down(torch.where(mlp_kept, mlp_units, 0.0)) + model.o(torch.where(attention_kept, attention_units, 0.25))
+    assert torch.allclose(out, expected, atol=1e-6)
+    assert gated_cells_per_token(writers) == 7 and count.cells == 6 * 7
+    assert float(count.active) == float(mlp_kept.sum() + attention_kept.sum())
