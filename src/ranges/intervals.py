@@ -61,5 +61,5 @@ def disjoint_ranges(low: float, high: float, pairs: list[tuple[float, float]]) -
 
 def percentile_of(sorted_acts: Float[Tensor, "neuron token"], values: Float[Tensor, "neuron k"]) -> Float[Tensor, "neuron k"]:
     """Share of each neuron's tokens strictly below each value: the empirical CDF, in [0, 1]."""
-    below = torch.searchsorted(sorted_acts, values.to(sorted_acts.dtype).contiguous(), side="left")
-    return below.float() / sorted_acts.shape[-1]
+    below = torch.searchsorted(sorted_acts, values.to(sorted_acts.device, sorted_acts.dtype).contiguous(), side="left")
+    return (below.float() / sorted_acts.shape[-1]).to(values.device)

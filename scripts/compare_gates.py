@@ -95,7 +95,7 @@ def main() -> None:
     per_layer = []
     for layer in layers:
         acts = held_out_activations(model, adapter, batches, layer, cfg.writer)
-        sorted_acts = acts.T.float().sort(-1).values.contiguous()
+        sorted_acts = acts.T.float().cpu().sort(-1).values.contiguous()  # on the CPU: next to the model it does not fit an L4
         gates = {name: layer_gate(record, layer, model.device) for name, record in records.items()}
         masks = {name: tuple(m.cpu() for m in keep_masks(acts, gate)) for name, gate in gates.items()}
         runs = {}
