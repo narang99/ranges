@@ -1,0 +1,8696 @@
+{
+ "config": {
+  "config": "experiments/qwen3-small-generation/overfit/train.yaml",
+  "run_id": "qwen3-0.6b-two-tail-overfit-humaneval2",
+  "model": {
+   "name": "Qwen/Qwen3-0.6B-Base",
+   "revision": null,
+   "dtype": "float32"
+  },
+  "device": "cuda",
+  "writer": "mlp",
+  "results_dir": "runs",
+  "thresholds": "runs/qwen3-0.6b-poles/thresholds.safetensors",
+  "low": "p5",
+  "high": "p95",
+  "replacement": "p50",
+  "text": {
+   "corpora": [
+    {
+     "name": "humaneval2",
+     "path": "json",
+     "config": null,
+     "revision": null,
+     "split": "train",
+     "field": "text",
+     "tokens": 1000,
+     "skip_tokens": 0,
+     "data_files": "experiments/qwen3-small-generation/overfit/humaneval2.jsonl"
+    }
+   ],
+   "window": 256,
+   "min_window": 32,
+   "skip_first": 0,
+   "batch_size": 1,
+   "seed": 0
+  },
+  "training": {
+   "start": 0,
+   "stop": 28,
+   "sparsity_weight": 2.0,
+   "eps": 0.05,
+   "lr": 0.003,
+   "epochs": 1000,
+   "schedule": "cosine",
+   "log_every": 50,
+   "micro_batch": null,
+   "pairs": 0,
+   "pair_start_width": 1.0
+  },
+  "seed": 0,
+  "init_seed": 0
+ },
+ "thresholds": "runs/qwen3-0.6b-poles/thresholds.safetensors",
+ "start_band": [
+  "p5",
+  "p95"
+ ],
+ "replacement": "p50",
+ "training": {
+  "start": 0,
+  "stop": 28,
+  "sparsity_weight": 2.0,
+  "eps": 0.05,
+  "lr": 0.003,
+  "epochs": 1000,
+  "schedule": "cosine",
+  "log_every": 50,
+  "micro_batch": null,
+  "pairs": 0,
+  "pair_start_width": 1.0
+ },
+ "layers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27
+ ],
+ "seconds": 216.60992217063904,
+ "peak_memory_gb": 2.7123537063598633,
+ "bands": [
+  {
+   "layer": 0,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.09199828654527664,
+    "p10": -0.040404826402664185,
+    "p50": 0.0,
+    "p90": 0.02857089601457119,
+    "p99": 0.06783541291952133
+   },
+   "high_offset_quantiles": {
+    "p1": -0.06663256138563156,
+    "p10": -0.027137810364365578,
+    "p50": 0.0,
+    "p90": 0.043906617909669876,
+    "p99": 0.09654223173856735
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 1,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.1336553990840912,
+    "p10": -0.07204343378543854,
+    "p50": -0.001117018866352737,
+    "p90": 0.03849019110202789,
+    "p99": 0.09108751267194748
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09151950478553772,
+    "p10": -0.03705282881855965,
+    "p50": 0.005646798759698868,
+    "p90": 0.07320155948400497,
+    "p99": 0.13472554087638855
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 2,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.13231125473976135,
+    "p10": -0.08064783364534378,
+    "p50": -0.012981231324374676,
+    "p90": 0.04596514627337456,
+    "p99": 0.0982515960931778
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09502062201499939,
+    "p10": -0.04181626811623573,
+    "p50": 0.01478797011077404,
+    "p90": 0.07944980263710022,
+    "p99": 0.14215686917304993
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 3,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.1407991498708725,
+    "p10": -0.0831986591219902,
+    "p50": -0.018057746812701225,
+    "p90": 0.040264029055833817,
+    "p99": 0.10054608434438705
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09459120780229568,
+    "p10": -0.04096667468547821,
+    "p50": 0.01666164956986904,
+    "p90": 0.08325087279081345,
+    "p99": 0.14742827415466309
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 4,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.15144073963165283,
+    "p10": -0.08590004593133926,
+    "p50": -0.02047254517674446,
+    "p90": 0.041977230459451675,
+    "p99": 0.09832947701215744
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09108655899763107,
+    "p10": -0.039711132645606995,
+    "p50": 0.019567398354411125,
+    "p90": 0.08669710904359818,
+    "p99": 0.14862126111984253
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 5,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.14035598933696747,
+    "p10": -0.08372905850410461,
+    "p50": -0.02110588178038597,
+    "p90": 0.03940980136394501,
+    "p99": 0.09154948592185974
+   },
+   "high_offset_quantiles": {
+    "p1": -0.10009471327066422,
+    "p10": -0.04115420952439308,
+    "p50": 0.02109929546713829,
+    "p90": 0.0860581174492836,
+    "p99": 0.1404249519109726
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 6,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.14669901132583618,
+    "p10": -0.0884397104382515,
+    "p50": -0.023958101868629456,
+    "p90": 0.03657230734825134,
+    "p99": 0.09219450503587723
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09069667011499405,
+    "p10": -0.03820498660206795,
+    "p50": 0.025062955915927887,
+    "p90": 0.08715261518955231,
+    "p99": 0.13970258831977844
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 7,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.15273483097553253,
+    "p10": -0.09222741425037384,
+    "p50": -0.028327573090791702,
+    "p90": 0.03275633603334427,
+    "p99": 0.0878702700138092
+   },
+   "high_offset_quantiles": {
+    "p1": -0.08479056507349014,
+    "p10": -0.032948922365903854,
+    "p50": 0.026490045711398125,
+    "p90": 0.09230051189661026,
+    "p99": 0.14747615158557892
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 8,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.15978793799877167,
+    "p10": -0.097547747194767,
+    "p50": -0.0316493883728981,
+    "p90": 0.03142266720533371,
+    "p99": 0.08477506041526794
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09140121936798096,
+    "p10": -0.028699900954961777,
+    "p50": 0.03154461830854416,
+    "p90": 0.09537182748317719,
+    "p99": 0.15393178164958954
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 9,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.17047932744026184,
+    "p10": -0.10070887953042984,
+    "p50": -0.03171803802251816,
+    "p90": 0.030345793813467026,
+    "p99": 0.09096869081258774
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09566042572259903,
+    "p10": -0.03068430721759796,
+    "p50": 0.03183992952108383,
+    "p90": 0.10218779742717743,
+    "p99": 0.16769179701805115
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 10,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.17660151422023773,
+    "p10": -0.1027933657169342,
+    "p50": -0.02922631986439228,
+    "p90": 0.03465701639652252,
+    "p99": 0.09930705279111862
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09048178046941757,
+    "p10": -0.03237561509013176,
+    "p50": 0.02770906686782837,
+    "p90": 0.09867163747549057,
+    "p99": 0.1718629151582718
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 11,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.1701192855834961,
+    "p10": -0.10140480101108551,
+    "p50": -0.027221087366342545,
+    "p90": 0.035939376801252365,
+    "p99": 0.09100157767534256
+   },
+   "high_offset_quantiles": {
+    "p1": -0.08992273360490799,
+    "p10": -0.03393026441335678,
+    "p50": 0.030073700472712517,
+    "p90": 0.1024818941950798,
+    "p99": 0.16379405558109283
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 12,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.16703477501869202,
+    "p10": -0.1012912392616272,
+    "p50": -0.03213026002049446,
+    "p90": 0.035030171275138855,
+    "p99": 0.09216997027397156
+   },
+   "high_offset_quantiles": {
+    "p1": -0.08852888643741608,
+    "p10": -0.033181872218847275,
+    "p50": 0.03081730380654335,
+    "p90": 0.09987649321556091,
+    "p99": 0.17083829641342163
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 13,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.17090120911598206,
+    "p10": -0.10954589396715164,
+    "p50": -0.03457444906234741,
+    "p90": 0.033434588462114334,
+    "p99": 0.09815111011266708
+   },
+   "high_offset_quantiles": {
+    "p1": -0.0919940173625946,
+    "p10": -0.03211723640561104,
+    "p50": 0.03660356253385544,
+    "p90": 0.10746283084154129,
+    "p99": 0.18356725573539734
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 14,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.17337000370025635,
+    "p10": -0.1105683222413063,
+    "p50": -0.036150652915239334,
+    "p90": 0.03661652281880379,
+    "p99": 0.10228985548019409
+   },
+   "high_offset_quantiles": {
+    "p1": -0.09771902114152908,
+    "p10": -0.033049214631319046,
+    "p50": 0.03660642355680466,
+    "p90": 0.1103738397359848,
+    "p99": 0.17297780513763428
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 15,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.19270353019237518,
+    "p10": -0.1160370483994484,
+    "p50": -0.03714233636856079,
+    "p90": 0.03917914628982544,
+    "p99": 0.11250072717666626
+   },
+   "high_offset_quantiles": {
+    "p1": -0.11095739156007767,
+    "p10": -0.03882579132914543,
+    "p50": 0.038171857595443726,
+    "p90": 0.11697139590978622,
+    "p99": 0.18735308945178986
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 16,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.19506514072418213,
+    "p10": -0.11812401562929153,
+    "p50": -0.03160165250301361,
+    "p90": 0.04738996922969818,
+    "p99": 0.12741443514823914
+   },
+   "high_offset_quantiles": {
+    "p1": -0.13170327246189117,
+    "p10": -0.04752421751618385,
+    "p50": 0.0329030342400074,
+    "p90": 0.116135373711586,
+    "p99": 0.18635787069797516
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 17,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.21484597027301788,
+    "p10": -0.13362592458724976,
+    "p50": -0.04122219979763031,
+    "p90": 0.03995611518621445,
+    "p99": 0.12361979484558105
+   },
+   "high_offset_quantiles": {
+    "p1": -0.12244988232851028,
+    "p10": -0.04016435891389847,
+    "p50": 0.04056042432785034,
+    "p90": 0.13529403507709503,
+    "p99": 0.21889932453632355
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 18,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.22600461542606354,
+    "p10": -0.1375138908624649,
+    "p50": -0.04064018279314041,
+    "p90": 0.045478735119104385,
+    "p99": 0.13620488345623016
+   },
+   "high_offset_quantiles": {
+    "p1": -0.12463543564081192,
+    "p10": -0.04216007888317108,
+    "p50": 0.03998415172100067,
+    "p90": 0.13807104527950287,
+    "p99": 0.2434569150209427
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 19,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.24813714623451233,
+    "p10": -0.14613127708435059,
+    "p50": -0.03942097723484039,
+    "p90": 0.048796605318784714,
+    "p99": 0.1475764513015747
+   },
+   "high_offset_quantiles": {
+    "p1": -0.1562115103006363,
+    "p10": -0.05321653559803963,
+    "p50": 0.03851592540740967,
+    "p90": 0.14303059875965118,
+    "p99": 0.25256654620170593
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 20,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.26803454756736755,
+    "p10": -0.1601053923368454,
+    "p50": -0.04299497604370117,
+    "p90": 0.042560428380966187,
+    "p99": 0.14625291526317596
+   },
+   "high_offset_quantiles": {
+    "p1": -0.15801852941513062,
+    "p10": -0.04899192973971367,
+    "p50": 0.045080967247486115,
+    "p90": 0.16336262226104736,
+    "p99": 0.27055057883262634
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 21,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.3127652406692505,
+    "p10": -0.1775776892900467,
+    "p50": -0.05310957506299019,
+    "p90": 0.03750232979655266,
+    "p99": 0.1478278934955597
+   },
+   "high_offset_quantiles": {
+    "p1": -0.15835900604724884,
+    "p10": -0.04194244369864464,
+    "p50": 0.05186691880226135,
+    "p90": 0.1770147979259491,
+    "p99": 0.30071011185646057
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 22,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.34342488646507263,
+    "p10": -0.20179931819438934,
+    "p50": -0.06839627027511597,
+    "p90": 0.025819722563028336,
+    "p99": 0.12966986000537872
+   },
+   "high_offset_quantiles": {
+    "p1": -0.1535186767578125,
+    "p10": -0.02369435876607895,
+    "p50": 0.07073971629142761,
+    "p90": 0.20649218559265137,
+    "p99": 0.34530994296073914
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 23,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.3335038423538208,
+    "p10": -0.21225884556770325,
+    "p50": -0.0752362459897995,
+    "p90": 0.02214566059410572,
+    "p99": 0.13508492708206177
+   },
+   "high_offset_quantiles": {
+    "p1": -0.1378643810749054,
+    "p10": -0.02294270135462284,
+    "p50": 0.07243859022855759,
+    "p90": 0.20693308115005493,
+    "p99": 0.3450433015823364
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 24,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.33228033781051636,
+    "p10": -0.19978035986423492,
+    "p50": -0.06173711270093918,
+    "p90": 0.026652144268155098,
+    "p99": 0.13643710315227509
+   },
+   "high_offset_quantiles": {
+    "p1": -0.13112840056419373,
+    "p10": -0.027215801179409027,
+    "p50": 0.06099936366081238,
+    "p90": 0.20086543262004852,
+    "p99": 0.32660776376724243
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 25,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.3214265704154968,
+    "p10": -0.18528948724269867,
+    "p50": -0.04410624876618385,
+    "p90": 0.029848894104361534,
+    "p99": 0.1421831101179123
+   },
+   "high_offset_quantiles": {
+    "p1": -0.13451625406742096,
+    "p10": -0.026368970051407814,
+    "p50": 0.04433165118098259,
+    "p90": 0.18095329403877258,
+    "p99": 0.3148213326931
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 26,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.33275818824768066,
+    "p10": -0.18071138858795166,
+    "p50": -0.033421486616134644,
+    "p90": 0.028710732236504555,
+    "p99": 0.15731115639209747
+   },
+   "high_offset_quantiles": {
+    "p1": -0.15830574929714203,
+    "p10": -0.030872464179992676,
+    "p50": 0.03357008099555969,
+    "p90": 0.17570143938064575,
+    "p99": 0.3222317397594452
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  },
+  {
+   "layer": 27,
+   "never_ablated": 0,
+   "low_offset_quantiles": {
+    "p1": -0.4208420217037201,
+    "p10": -0.23609334230422974,
+    "p50": -0.0666758343577385,
+    "p90": 0.027217399328947067,
+    "p99": 0.15632988512516022
+   },
+   "high_offset_quantiles": {
+    "p1": -0.16919197142124176,
+    "p10": -0.027837641537189484,
+    "p50": 0.06915613263845444,
+    "p90": 0.24545392394065857,
+    "p99": 0.4527464210987091
+   },
+   "closed_pairs": null,
+   "reopened_pairs": null,
+   "pair_width_quantiles": null
+  }
+ ],
+ "steps": [
+  {
+   "step": 0,
+   "positions": 86,
+   "kl": 0.47610563039779663,
+   "active_share": 0.14417418837547302,
+   "loss": 0.7644540071487427,
+   "closed_pairs": null
+  },
+  {
+   "step": 1,
+   "positions": 86,
+   "kl": 0.37592124938964844,
+   "active_share": 0.14433735609054565,
+   "loss": 0.6645959615707397,
+   "closed_pairs": null
+  },
+  {
+   "step": 2,
+   "positions": 86,
+   "kl": 0.3643471598625183,
+   "active_share": 0.1460103988647461,
+   "loss": 0.6563679575920105,
+   "closed_pairs": null
+  },
+  {
+   "step": 3,
+   "positions": 86,
+   "kl": 0.3346973657608032,
+   "active_share": 0.14449650049209595,
+   "loss": 0.6236903667449951,
+   "closed_pairs": null
+  },
+  {
+   "step": 4,
+   "positions": 86,
+   "kl": 0.3002176880836487,
+   "active_share": 0.14372079074382782,
+   "loss": 0.5876592397689819,
+   "closed_pairs": null
+  },
+  {
+   "step": 5,
+   "positions": 86,
+   "kl": 0.29376155138015747,
+   "active_share": 0.14402078092098236,
+   "loss": 0.5818030834197998,
+   "closed_pairs": null
+  },
+  {
+   "step": 6,
+   "positions": 86,
+   "kl": 0.25912466645240784,
+   "active_share": 0.14372894167900085,
+   "loss": 0.5465825796127319,
+   "closed_pairs": null
+  },
+  {
+   "step": 7,
+   "positions": 86,
+   "kl": 0.2441062480211258,
+   "active_share": 0.1445789635181427,
+   "loss": 0.53326416015625,
+   "closed_pairs": null
+  },
+  {
+   "step": 8,
+   "positions": 86,
+   "kl": 0.20643140375614166,
+   "active_share": 0.1440325528383255,
+   "loss": 0.49449652433395386,
+   "closed_pairs": null
+  },
+  {
+   "step": 9,
+   "positions": 86,
+   "kl": 0.21476246416568756,
+   "active_share": 0.14488056302070618,
+   "loss": 0.5045235753059387,
+   "closed_pairs": null
+  },
+  {
+   "step": 10,
+   "positions": 86,
+   "kl": 0.1999295949935913,
+   "active_share": 0.14369593560695648,
+   "loss": 0.4873214662075043,
+   "closed_pairs": null
+  },
+  {
+   "step": 11,
+   "positions": 86,
+   "kl": 0.19381354749202728,
+   "active_share": 0.1448308527469635,
+   "loss": 0.4834752678871155,
+   "closed_pairs": null
+  },
+  {
+   "step": 12,
+   "positions": 86,
+   "kl": 0.1997341364622116,
+   "active_share": 0.14431115984916687,
+   "loss": 0.48835647106170654,
+   "closed_pairs": null
+  },
+  {
+   "step": 13,
+   "positions": 86,
+   "kl": 0.19015192985534668,
+   "active_share": 0.1430157572031021,
+   "loss": 0.4761834442615509,
+   "closed_pairs": null
+  },
+  {
+   "step": 14,
+   "positions": 86,
+   "kl": 0.18423061072826385,
+   "active_share": 0.14395049214363098,
+   "loss": 0.472131609916687,
+   "closed_pairs": null
+  },
+  {
+   "step": 15,
+   "positions": 86,
+   "kl": 0.16964316368103027,
+   "active_share": 0.1443863958120346,
+   "loss": 0.4584159553050995,
+   "closed_pairs": null
+  },
+  {
+   "step": 16,
+   "positions": 86,
+   "kl": 0.18143683671951294,
+   "active_share": 0.14478327333927155,
+   "loss": 0.47100338339805603,
+   "closed_pairs": null
+  },
+  {
+   "step": 17,
+   "positions": 86,
+   "kl": 0.16344618797302246,
+   "active_share": 0.1445658653974533,
+   "loss": 0.4525779187679291,
+   "closed_pairs": null
+  },
+  {
+   "step": 18,
+   "positions": 86,
+   "kl": 0.16212421655654907,
+   "active_share": 0.14563943445682526,
+   "loss": 0.4534030854701996,
+   "closed_pairs": null
+  },
+  {
+   "step": 19,
+   "positions": 86,
+   "kl": 0.1510307937860489,
+   "active_share": 0.14260351657867432,
+   "loss": 0.43623781204223633,
+   "closed_pairs": null
+  },
+  {
+   "step": 20,
+   "positions": 86,
+   "kl": 0.15501925349235535,
+   "active_share": 0.14421187341213226,
+   "loss": 0.4434430003166199,
+   "closed_pairs": null
+  },
+  {
+   "step": 21,
+   "positions": 86,
+   "kl": 0.13568750023841858,
+   "active_share": 0.1441395878791809,
+   "loss": 0.4239666759967804,
+   "closed_pairs": null
+  },
+  {
+   "step": 22,
+   "positions": 86,
+   "kl": 0.14717020094394684,
+   "active_share": 0.143253356218338,
+   "loss": 0.43367689847946167,
+   "closed_pairs": null
+  },
+  {
+   "step": 23,
+   "positions": 86,
+   "kl": 0.13332824409008026,
+   "active_share": 0.14264120161533356,
+   "loss": 0.4186106324195862,
+   "closed_pairs": null
+  },
+  {
+   "step": 24,
+   "positions": 86,
+   "kl": 0.12722007930278778,
+   "active_share": 0.1427036076784134,
+   "loss": 0.41262727975845337,
+   "closed_pairs": null
+  },
+  {
+   "step": 25,
+   "positions": 86,
+   "kl": 0.1301824003458023,
+   "active_share": 0.14256370067596436,
+   "loss": 0.4153097867965698,
+   "closed_pairs": null
+  },
+  {
+   "step": 26,
+   "positions": 86,
+   "kl": 0.13218674063682556,
+   "active_share": 0.14139723777770996,
+   "loss": 0.4149812161922455,
+   "closed_pairs": null
+  },
+  {
+   "step": 27,
+   "positions": 86,
+   "kl": 0.13075269758701324,
+   "active_share": 0.1404804140329361,
+   "loss": 0.41171354055404663,
+   "closed_pairs": null
+  },
+  {
+   "step": 28,
+   "positions": 86,
+   "kl": 0.12585508823394775,
+   "active_share": 0.14044727385044098,
+   "loss": 0.4067496359348297,
+   "closed_pairs": null
+  },
+  {
+   "step": 29,
+   "positions": 86,
+   "kl": 0.12797054648399353,
+   "active_share": 0.13999387621879578,
+   "loss": 0.4079582989215851,
+   "closed_pairs": null
+  },
+  {
+   "step": 30,
+   "positions": 86,
+   "kl": 0.11885827779769897,
+   "active_share": 0.13980332016944885,
+   "loss": 0.3984649181365967,
+   "closed_pairs": null
+  },
+  {
+   "step": 31,
+   "positions": 86,
+   "kl": 0.12208378314971924,
+   "active_share": 0.13865850865840912,
+   "loss": 0.3994008004665375,
+   "closed_pairs": null
+  },
+  {
+   "step": 32,
+   "positions": 86,
+   "kl": 0.12287654727697372,
+   "active_share": 0.13831494748592377,
+   "loss": 0.39950644969940186,
+   "closed_pairs": null
+  },
+  {
+   "step": 33,
+   "positions": 86,
+   "kl": 0.11097726225852966,
+   "active_share": 0.13875766098499298,
+   "loss": 0.3884925842285156,
+   "closed_pairs": null
+  },
+  {
+   "step": 34,
+   "positions": 86,
+   "kl": 0.11228848248720169,
+   "active_share": 0.13768021762371063,
+   "loss": 0.38764891028404236,
+   "closed_pairs": null
+  },
+  {
+   "step": 35,
+   "positions": 86,
+   "kl": 0.11393878608942032,
+   "active_share": 0.13882167637348175,
+   "loss": 0.3915821313858032,
+   "closed_pairs": null
+  },
+  {
+   "step": 36,
+   "positions": 86,
+   "kl": 0.10316450893878937,
+   "active_share": 0.13906528055667877,
+   "loss": 0.3812950849533081,
+   "closed_pairs": null
+  },
+  {
+   "step": 37,
+   "positions": 86,
+   "kl": 0.10846710205078125,
+   "active_share": 0.13823263347148895,
+   "loss": 0.38493236899375916,
+   "closed_pairs": null
+  },
+  {
+   "step": 38,
+   "positions": 86,
+   "kl": 0.10053364932537079,
+   "active_share": 0.13783575594425201,
+   "loss": 0.3762051463127136,
+   "closed_pairs": null
+  },
+  {
+   "step": 39,
+   "positions": 86,
+   "kl": 0.10451559722423553,
+   "active_share": 0.1382083147764206,
+   "loss": 0.3809322118759155,
+   "closed_pairs": null
+  },
+  {
+   "step": 40,
+   "positions": 86,
+   "kl": 0.10727538913488388,
+   "active_share": 0.13798248767852783,
+   "loss": 0.38324037194252014,
+   "closed_pairs": null
+  },
+  {
+   "step": 41,
+   "positions": 86,
+   "kl": 0.10719601064920425,
+   "active_share": 0.13789162039756775,
+   "loss": 0.38297924399375916,
+   "closed_pairs": null
+  },
+  {
+   "step": 42,
+   "positions": 86,
+   "kl": 0.1006932482123375,
+   "active_share": 0.13808457553386688,
+   "loss": 0.37686240673065186,
+   "closed_pairs": null
+  },
+  {
+   "step": 43,
+   "positions": 86,
+   "kl": 0.10000188648700714,
+   "active_share": 0.13765068352222443,
+   "loss": 0.3753032684326172,
+   "closed_pairs": null
+  },
+  {
+   "step": 44,
+   "positions": 86,
+   "kl": 0.09428112953901291,
+   "active_share": 0.1381147801876068,
+   "loss": 0.37051069736480713,
+   "closed_pairs": null
+  },
+  {
+   "step": 45,
+   "positions": 86,
+   "kl": 0.10545465350151062,
+   "active_share": 0.13674306869506836,
+   "loss": 0.37894079089164734,
+   "closed_pairs": null
+  },
+  {
+   "step": 46,
+   "positions": 86,
+   "kl": 0.09607764333486557,
+   "active_share": 0.13835209608078003,
+   "loss": 0.3727818429470062,
+   "closed_pairs": null
+  },
+  {
+   "step": 47,
+   "positions": 86,
+   "kl": 0.09635777026414871,
+   "active_share": 0.1380455493927002,
+   "loss": 0.3724488615989685,
+   "closed_pairs": null
+  },
+  {
+   "step": 48,
+   "positions": 86,
+   "kl": 0.10559795796871185,
+   "active_share": 0.13810983300209045,
+   "loss": 0.38181763887405396,
+   "closed_pairs": null
+  },
+  {
+   "step": 49,
+   "positions": 86,
+   "kl": 0.08754251897335052,
+   "active_share": 0.138014554977417,
+   "loss": 0.3635716438293457,
+   "closed_pairs": null
+  },
+  {
+   "step": 50,
+   "positions": 86,
+   "kl": 0.09323762357234955,
+   "active_share": 0.1376231461763382,
+   "loss": 0.36848390102386475,
+   "closed_pairs": null
+  },
+  {
+   "step": 51,
+   "positions": 86,
+   "kl": 0.09030046314001083,
+   "active_share": 0.13708890974521637,
+   "loss": 0.36447829008102417,
+   "closed_pairs": null
+  },
+  {
+   "step": 52,
+   "positions": 86,
+   "kl": 0.09088157117366791,
+   "active_share": 0.1370859593153,
+   "loss": 0.3650534749031067,
+   "closed_pairs": null
+  },
+  {
+   "step": 53,
+   "positions": 86,
+   "kl": 0.09540198743343353,
+   "active_share": 0.13704921305179596,
+   "loss": 0.36950039863586426,
+   "closed_pairs": null
+  },
+  {
+   "step": 54,
+   "positions": 86,
+   "kl": 0.1009000614285469,
+   "active_share": 0.13641862571239471,
+   "loss": 0.37373730540275574,
+   "closed_pairs": null
+  },
+  {
+   "step": 55,
+   "positions": 86,
+   "kl": 0.09508205950260162,
+   "active_share": 0.13709545135498047,
+   "loss": 0.36927294731140137,
+   "closed_pairs": null
+  },
+  {
+   "step": 56,
+   "positions": 86,
+   "kl": 0.09033211320638657,
+   "active_share": 0.13583119213581085,
+   "loss": 0.36199450492858887,
+   "closed_pairs": null
+  },
+  {
+   "step": 57,
+   "positions": 86,
+   "kl": 0.09224416315555573,
+   "active_share": 0.13611622154712677,
+   "loss": 0.36447662115097046,
+   "closed_pairs": null
+  },
+  {
+   "step": 58,
+   "positions": 86,
+   "kl": 0.08398543298244476,
+   "active_share": 0.13586953282356262,
+   "loss": 0.3557245135307312,
+   "closed_pairs": null
+  },
+  {
+   "step": 59,
+   "positions": 86,
+   "kl": 0.08206715434789658,
+   "active_share": 0.13581621646881104,
+   "loss": 0.35369959473609924,
+   "closed_pairs": null
+  },
+  {
+   "step": 60,
+   "positions": 86,
+   "kl": 0.08933155238628387,
+   "active_share": 0.13621336221694946,
+   "loss": 0.361758291721344,
+   "closed_pairs": null
+  },
+  {
+   "step": 61,
+   "positions": 86,
+   "kl": 0.08721881359815598,
+   "active_share": 0.13589037954807281,
+   "loss": 0.3589995801448822,
+   "closed_pairs": null
+  },
+  {
+   "step": 62,
+   "positions": 86,
+   "kl": 0.08459705859422684,
+   "active_share": 0.1358426809310913,
+   "loss": 0.35628241300582886,
+   "closed_pairs": null
+  },
+  {
+   "step": 63,
+   "positions": 86,
+   "kl": 0.08327174931764603,
+   "active_share": 0.13592486083507538,
+   "loss": 0.3551214635372162,
+   "closed_pairs": null
+  },
+  {
+   "step": 64,
+   "positions": 86,
+   "kl": 0.08217363804578781,
+   "active_share": 0.13563047349452972,
+   "loss": 0.35343459248542786,
+   "closed_pairs": null
+  },
+  {
+   "step": 65,
+   "positions": 86,
+   "kl": 0.08400864899158478,
+   "active_share": 0.1356053501367569,
+   "loss": 0.35521936416625977,
+   "closed_pairs": null
+  },
+  {
+   "step": 66,
+   "positions": 86,
+   "kl": 0.07926348596811295,
+   "active_share": 0.1351218819618225,
+   "loss": 0.34950724244117737,
+   "closed_pairs": null
+  },
+  {
+   "step": 67,
+   "positions": 86,
+   "kl": 0.08649767190217972,
+   "active_share": 0.13482162356376648,
+   "loss": 0.3561409115791321,
+   "closed_pairs": null
+  },
+  {
+   "step": 68,
+   "positions": 86,
+   "kl": 0.07636357098817825,
+   "active_share": 0.13495217263698578,
+   "loss": 0.3462679088115692,
+   "closed_pairs": null
+  },
+  {
+   "step": 69,
+   "positions": 86,
+   "kl": 0.08791019767522812,
+   "active_share": 0.13457372784614563,
+   "loss": 0.3570576608181,
+   "closed_pairs": null
+  },
+  {
+   "step": 70,
+   "positions": 86,
+   "kl": 0.07683687657117844,
+   "active_share": 0.1357964426279068,
+   "loss": 0.34842976927757263,
+   "closed_pairs": null
+  },
+  {
+   "step": 71,
+   "positions": 86,
+   "kl": 0.08592388778924942,
+   "active_share": 0.1364128738641739,
+   "loss": 0.3587496280670166,
+   "closed_pairs": null
+  },
+  {
+   "step": 72,
+   "positions": 86,
+   "kl": 0.07914656400680542,
+   "active_share": 0.13585002720355988,
+   "loss": 0.35084661841392517,
+   "closed_pairs": null
+  },
+  {
+   "step": 73,
+   "positions": 86,
+   "kl": 0.07565788179636002,
+   "active_share": 0.13506200909614563,
+   "loss": 0.3457818925380707,
+   "closed_pairs": null
+  },
+  {
+   "step": 74,
+   "positions": 86,
+   "kl": 0.07908271253108978,
+   "active_share": 0.13529333472251892,
+   "loss": 0.3496693968772888,
+   "closed_pairs": null
+  },
+  {
+   "step": 75,
+   "positions": 86,
+   "kl": 0.0830984115600586,
+   "active_share": 0.13517947494983673,
+   "loss": 0.35345736145973206,
+   "closed_pairs": null
+  },
+  {
+   "step": 76,
+   "positions": 86,
+   "kl": 0.07750757783651352,
+   "active_share": 0.13499252498149872,
+   "loss": 0.34749263525009155,
+   "closed_pairs": null
+  },
+  {
+   "step": 77,
+   "positions": 86,
+   "kl": 0.0795537456870079,
+   "active_share": 0.1347685605287552,
+   "loss": 0.3490908741950989,
+   "closed_pairs": null
+  },
+  {
+   "step": 78,
+   "positions": 86,
+   "kl": 0.07736247032880783,
+   "active_share": 0.13581247627735138,
+   "loss": 0.3489874303340912,
+   "closed_pairs": null
+  },
+  {
+   "step": 79,
+   "positions": 86,
+   "kl": 0.07827229052782059,
+   "active_share": 0.13548722863197327,
+   "loss": 0.3492467403411865,
+   "closed_pairs": null
+  },
+  {
+   "step": 80,
+   "positions": 86,
+   "kl": 0.08376998454332352,
+   "active_share": 0.13467088341712952,
+   "loss": 0.35311174392700195,
+   "closed_pairs": null
+  },
+  {
+   "step": 81,
+   "positions": 86,
+   "kl": 0.0734478011727333,
+   "active_share": 0.13500335812568665,
+   "loss": 0.343454509973526,
+   "closed_pairs": null
+  },
+  {
+   "step": 82,
+   "positions": 86,
+   "kl": 0.07111237943172455,
+   "active_share": 0.13511787354946136,
+   "loss": 0.3413481116294861,
+   "closed_pairs": null
+  },
+  {
+   "step": 83,
+   "positions": 86,
+   "kl": 0.06851126253604889,
+   "active_share": 0.13559719920158386,
+   "loss": 0.3397056460380554,
+   "closed_pairs": null
+  },
+  {
+   "step": 84,
+   "positions": 86,
+   "kl": 0.07687798142433167,
+   "active_share": 0.13436941802501678,
+   "loss": 0.34561681747436523,
+   "closed_pairs": null
+  },
+  {
+   "step": 85,
+   "positions": 86,
+   "kl": 0.07508475333452225,
+   "active_share": 0.13447244465351105,
+   "loss": 0.34402963519096375,
+   "closed_pairs": null
+  },
+  {
+   "step": 86,
+   "positions": 86,
+   "kl": 0.0748317763209343,
+   "active_share": 0.13400861620903015,
+   "loss": 0.3428490161895752,
+   "closed_pairs": null
+  },
+  {
+   "step": 87,
+   "positions": 86,
+   "kl": 0.07267022877931595,
+   "active_share": 0.13482201099395752,
+   "loss": 0.3423142433166504,
+   "closed_pairs": null
+  },
+  {
+   "step": 88,
+   "positions": 86,
+   "kl": 0.0661206990480423,
+   "active_share": 0.13441257178783417,
+   "loss": 0.3349458575248718,
+   "closed_pairs": null
+  },
+  {
+   "step": 89,
+   "positions": 86,
+   "kl": 0.07359075546264648,
+   "active_share": 0.1340123564004898,
+   "loss": 0.3416154682636261,
+   "closed_pairs": null
+  },
+  {
+   "step": 90,
+   "positions": 86,
+   "kl": 0.06726433336734772,
+   "active_share": 0.13448326289653778,
+   "loss": 0.3362308740615845,
+   "closed_pairs": null
+  },
+  {
+   "step": 91,
+   "positions": 86,
+   "kl": 0.07375040650367737,
+   "active_share": 0.1341020166873932,
+   "loss": 0.34195443987846375,
+   "closed_pairs": null
+  },
+  {
+   "step": 92,
+   "positions": 86,
+   "kl": 0.07093393057584763,
+   "active_share": 0.13307508826255798,
+   "loss": 0.3370841145515442,
+   "closed_pairs": null
+  },
+  {
+   "step": 93,
+   "positions": 86,
+   "kl": 0.07308746129274368,
+   "active_share": 0.13356095552444458,
+   "loss": 0.34020936489105225,
+   "closed_pairs": null
+  },
+  {
+   "step": 94,
+   "positions": 86,
+   "kl": 0.07131252437829971,
+   "active_share": 0.13405725359916687,
+   "loss": 0.33942702412605286,
+   "closed_pairs": null
+  },
+  {
+   "step": 95,
+   "positions": 86,
+   "kl": 0.0683799684047699,
+   "active_share": 0.13315793871879578,
+   "loss": 0.33469584584236145,
+   "closed_pairs": null
+  },
+  {
+   "step": 96,
+   "positions": 86,
+   "kl": 0.06772401928901672,
+   "active_share": 0.13375712931156158,
+   "loss": 0.3352382779121399,
+   "closed_pairs": null
+  },
+  {
+   "step": 97,
+   "positions": 86,
+   "kl": 0.07045285403728485,
+   "active_share": 0.1333901733160019,
+   "loss": 0.33723318576812744,
+   "closed_pairs": null
+  },
+  {
+   "step": 98,
+   "positions": 86,
+   "kl": 0.07087326794862747,
+   "active_share": 0.13307081162929535,
+   "loss": 0.3370148837566376,
+   "closed_pairs": null
+  },
+  {
+   "step": 99,
+   "positions": 86,
+   "kl": 0.07805086672306061,
+   "active_share": 0.1329224705696106,
+   "loss": 0.3438957929611206,
+   "closed_pairs": null
+  },
+  {
+   "step": 100,
+   "positions": 86,
+   "kl": 0.07074719667434692,
+   "active_share": 0.1331920027732849,
+   "loss": 0.33713120222091675,
+   "closed_pairs": null
+  },
+  {
+   "step": 101,
+   "positions": 86,
+   "kl": 0.06984104961156845,
+   "active_share": 0.13237231969833374,
+   "loss": 0.33458569645881653,
+   "closed_pairs": null
+  },
+  {
+   "step": 102,
+   "positions": 86,
+   "kl": 0.07069119065999985,
+   "active_share": 0.13320991396903992,
+   "loss": 0.3371110260486603,
+   "closed_pairs": null
+  },
+  {
+   "step": 103,
+   "positions": 86,
+   "kl": 0.06859123706817627,
+   "active_share": 0.13309606909751892,
+   "loss": 0.3347833752632141,
+   "closed_pairs": null
+  },
+  {
+   "step": 104,
+   "positions": 86,
+   "kl": 0.06760009378194809,
+   "active_share": 0.13327191770076752,
+   "loss": 0.3341439366340637,
+   "closed_pairs": null
+  },
+  {
+   "step": 105,
+   "positions": 86,
+   "kl": 0.0674353837966919,
+   "active_share": 0.13314349949359894,
+   "loss": 0.33372238278388977,
+   "closed_pairs": null
+  },
+  {
+   "step": 106,
+   "positions": 86,
+   "kl": 0.06504315882921219,
+   "active_share": 0.1329794079065323,
+   "loss": 0.33100196719169617,
+   "closed_pairs": null
+  },
+  {
+   "step": 107,
+   "positions": 86,
+   "kl": 0.07194555550813675,
+   "active_share": 0.13217855989933014,
+   "loss": 0.33630266785621643,
+   "closed_pairs": null
+  },
+  {
+   "step": 108,
+   "positions": 86,
+   "kl": 0.06846550852060318,
+   "active_share": 0.1325388252735138,
+   "loss": 0.33354315161705017,
+   "closed_pairs": null
+  },
+  {
+   "step": 109,
+   "positions": 86,
+   "kl": 0.06689492613077164,
+   "active_share": 0.13357098400592804,
+   "loss": 0.3340368866920471,
+   "closed_pairs": null
+  },
+  {
+   "step": 110,
+   "positions": 86,
+   "kl": 0.06793119013309479,
+   "active_share": 0.13274675607681274,
+   "loss": 0.3334246873855591,
+   "closed_pairs": null
+  },
+  {
+   "step": 111,
+   "positions": 86,
+   "kl": 0.06453896313905716,
+   "active_share": 0.1321861743927002,
+   "loss": 0.32891130447387695,
+   "closed_pairs": null
+  },
+  {
+   "step": 112,
+   "positions": 86,
+   "kl": 0.06793523579835892,
+   "active_share": 0.13311289250850677,
+   "loss": 0.33416101336479187,
+   "closed_pairs": null
+  },
+  {
+   "step": 113,
+   "positions": 86,
+   "kl": 0.06315844506025314,
+   "active_share": 0.13238409161567688,
+   "loss": 0.3279266357421875,
+   "closed_pairs": null
+  },
+  {
+   "step": 114,
+   "positions": 86,
+   "kl": 0.06300223618745804,
+   "active_share": 0.1327037215232849,
+   "loss": 0.32840967178344727,
+   "closed_pairs": null
+  },
+  {
+   "step": 115,
+   "positions": 86,
+   "kl": 0.07263210415840149,
+   "active_share": 0.13234253227710724,
+   "loss": 0.33731716871261597,
+   "closed_pairs": null
+  },
+  {
+   "step": 116,
+   "positions": 86,
+   "kl": 0.06070590019226074,
+   "active_share": 0.1328050196170807,
+   "loss": 0.3263159394264221,
+   "closed_pairs": null
+  },
+  {
+   "step": 117,
+   "positions": 86,
+   "kl": 0.06586334109306335,
+   "active_share": 0.1319647580385208,
+   "loss": 0.329792857170105,
+   "closed_pairs": null
+  },
+  {
+   "step": 118,
+   "positions": 86,
+   "kl": 0.0630592554807663,
+   "active_share": 0.13149866461753845,
+   "loss": 0.3260565996170044,
+   "closed_pairs": null
+  },
+  {
+   "step": 119,
+   "positions": 86,
+   "kl": 0.06879055500030518,
+   "active_share": 0.13151028752326965,
+   "loss": 0.3318111300468445,
+   "closed_pairs": null
+  },
+  {
+   "step": 120,
+   "positions": 86,
+   "kl": 0.06713810563087463,
+   "active_share": 0.13106182217597961,
+   "loss": 0.32926174998283386,
+   "closed_pairs": null
+  },
+  {
+   "step": 121,
+   "positions": 86,
+   "kl": 0.056001584976911545,
+   "active_share": 0.1323283612728119,
+   "loss": 0.32065829634666443,
+   "closed_pairs": null
+  },
+  {
+   "step": 122,
+   "positions": 86,
+   "kl": 0.060320038348436356,
+   "active_share": 0.13165339827537537,
+   "loss": 0.323626846075058,
+   "closed_pairs": null
+  },
+  {
+   "step": 123,
+   "positions": 86,
+   "kl": 0.06068941205739975,
+   "active_share": 0.13168226182460785,
+   "loss": 0.32405394315719604,
+   "closed_pairs": null
+  },
+  {
+   "step": 124,
+   "positions": 86,
+   "kl": 0.062273308634757996,
+   "active_share": 0.13214008510112762,
+   "loss": 0.32655346393585205,
+   "closed_pairs": null
+  },
+  {
+   "step": 125,
+   "positions": 86,
+   "kl": 0.06830258667469025,
+   "active_share": 0.13224096596240997,
+   "loss": 0.3327845335006714,
+   "closed_pairs": null
+  },
+  {
+   "step": 126,
+   "positions": 86,
+   "kl": 0.06968414038419724,
+   "active_share": 0.13235028088092804,
+   "loss": 0.3343847095966339,
+   "closed_pairs": null
+  },
+  {
+   "step": 127,
+   "positions": 86,
+   "kl": 0.05868487060070038,
+   "active_share": 0.13207300007343292,
+   "loss": 0.32283085584640503,
+   "closed_pairs": null
+  },
+  {
+   "step": 128,
+   "positions": 86,
+   "kl": 0.05789615213871002,
+   "active_share": 0.13196222484111786,
+   "loss": 0.32182061672210693,
+   "closed_pairs": null
+  },
+  {
+   "step": 129,
+   "positions": 86,
+   "kl": 0.06384176760911942,
+   "active_share": 0.13095785677433014,
+   "loss": 0.3257574737071991,
+   "closed_pairs": null
+  },
+  {
+   "step": 130,
+   "positions": 86,
+   "kl": 0.06652991473674774,
+   "active_share": 0.13118542730808258,
+   "loss": 0.3289007544517517,
+   "closed_pairs": null
+  },
+  {
+   "step": 131,
+   "positions": 86,
+   "kl": 0.0598563551902771,
+   "active_share": 0.13165420293807983,
+   "loss": 0.32316476106643677,
+   "closed_pairs": null
+  },
+  {
+   "step": 132,
+   "positions": 86,
+   "kl": 0.06570922583341599,
+   "active_share": 0.13143290579319,
+   "loss": 0.3285750448703766,
+   "closed_pairs": null
+  },
+  {
+   "step": 133,
+   "positions": 86,
+   "kl": 0.05408457666635513,
+   "active_share": 0.1316320151090622,
+   "loss": 0.3173485994338989,
+   "closed_pairs": null
+  },
+  {
+   "step": 134,
+   "positions": 86,
+   "kl": 0.06845434755086899,
+   "active_share": 0.13283281028270721,
+   "loss": 0.334119975566864,
+   "closed_pairs": null
+  },
+  {
+   "step": 135,
+   "positions": 86,
+   "kl": 0.06195373833179474,
+   "active_share": 0.13234253227710724,
+   "loss": 0.3266388177871704,
+   "closed_pairs": null
+  },
+  {
+   "step": 136,
+   "positions": 86,
+   "kl": 0.06065493822097778,
+   "active_share": 0.13139615952968597,
+   "loss": 0.32344725728034973,
+   "closed_pairs": null
+  },
+  {
+   "step": 137,
+   "positions": 86,
+   "kl": 0.06505849957466125,
+   "active_share": 0.13149398565292358,
+   "loss": 0.3280464708805084,
+   "closed_pairs": null
+  },
+  {
+   "step": 138,
+   "positions": 86,
+   "kl": 0.05926721543073654,
+   "active_share": 0.131666898727417,
+   "loss": 0.3226010203361511,
+   "closed_pairs": null
+  },
+  {
+   "step": 139,
+   "positions": 86,
+   "kl": 0.0632876604795456,
+   "active_share": 0.13118502497673035,
+   "loss": 0.3256577253341675,
+   "closed_pairs": null
+  },
+  {
+   "step": 140,
+   "positions": 86,
+   "kl": 0.06107166036963463,
+   "active_share": 0.1310686320066452,
+   "loss": 0.32320892810821533,
+   "closed_pairs": null
+  },
+  {
+   "step": 141,
+   "positions": 86,
+   "kl": 0.05886201560497284,
+   "active_share": 0.1310972422361374,
+   "loss": 0.3210564851760864,
+   "closed_pairs": null
+  },
+  {
+   "step": 142,
+   "positions": 86,
+   "kl": 0.056326113641262054,
+   "active_share": 0.1304820030927658,
+   "loss": 0.31729012727737427,
+   "closed_pairs": null
+  },
+  {
+   "step": 143,
+   "positions": 86,
+   "kl": 0.05501681566238403,
+   "active_share": 0.1312740296125412,
+   "loss": 0.31756487488746643,
+   "closed_pairs": null
+  },
+  {
+   "step": 144,
+   "positions": 86,
+   "kl": 0.05240767076611519,
+   "active_share": 0.13129407167434692,
+   "loss": 0.31499582529067993,
+   "closed_pairs": null
+  },
+  {
+   "step": 145,
+   "positions": 86,
+   "kl": 0.058846455067396164,
+   "active_share": 0.13035786151885986,
+   "loss": 0.319562166929245,
+   "closed_pairs": null
+  },
+  {
+   "step": 146,
+   "positions": 86,
+   "kl": 0.05767589434981346,
+   "active_share": 0.13007256388664246,
+   "loss": 0.31782102584838867,
+   "closed_pairs": null
+  },
+  {
+   "step": 147,
+   "positions": 86,
+   "kl": 0.05517515912652016,
+   "active_share": 0.1302778273820877,
+   "loss": 0.3157308101654053,
+   "closed_pairs": null
+  },
+  {
+   "step": 148,
+   "positions": 86,
+   "kl": 0.058815788477659225,
+   "active_share": 0.1299540400505066,
+   "loss": 0.3187238574028015,
+   "closed_pairs": null
+  },
+  {
+   "step": 149,
+   "positions": 86,
+   "kl": 0.06380844861268997,
+   "active_share": 0.1297713667154312,
+   "loss": 0.3233511745929718,
+   "closed_pairs": null
+  },
+  {
+   "step": 150,
+   "positions": 86,
+   "kl": 0.05837736651301384,
+   "active_share": 0.12948967516422272,
+   "loss": 0.3173567056655884,
+   "closed_pairs": null
+  },
+  {
+   "step": 151,
+   "positions": 86,
+   "kl": 0.0568559505045414,
+   "active_share": 0.12987719476222992,
+   "loss": 0.31661033630371094,
+   "closed_pairs": null
+  },
+  {
+   "step": 152,
+   "positions": 86,
+   "kl": 0.061007775366306305,
+   "active_share": 0.12983845174312592,
+   "loss": 0.32068467140197754,
+   "closed_pairs": null
+  },
+  {
+   "step": 153,
+   "positions": 86,
+   "kl": 0.052159830927848816,
+   "active_share": 0.13062231242656708,
+   "loss": 0.3134044408798218,
+   "closed_pairs": null
+  },
+  {
+   "step": 154,
+   "positions": 86,
+   "kl": 0.060775984078645706,
+   "active_share": 0.1297614723443985,
+   "loss": 0.3202989399433136,
+   "closed_pairs": null
+  },
+  {
+   "step": 155,
+   "positions": 86,
+   "kl": 0.05557442829012871,
+   "active_share": 0.12991127371788025,
+   "loss": 0.3153969645500183,
+   "closed_pairs": null
+  },
+  {
+   "step": 156,
+   "positions": 86,
+   "kl": 0.05398285761475563,
+   "active_share": 0.13045407831668854,
+   "loss": 0.3148910105228424,
+   "closed_pairs": null
+  },
+  {
+   "step": 157,
+   "positions": 86,
+   "kl": 0.05469923093914986,
+   "active_share": 0.13038712739944458,
+   "loss": 0.3154734969139099,
+   "closed_pairs": null
+  },
+  {
+   "step": 158,
+   "positions": 86,
+   "kl": 0.05655592679977417,
+   "active_share": 0.12980584800243378,
+   "loss": 0.3161676228046417,
+   "closed_pairs": null
+  },
+  {
+   "step": 159,
+   "positions": 86,
+   "kl": 0.05136866867542267,
+   "active_share": 0.13014352321624756,
+   "loss": 0.3116557002067566,
+   "closed_pairs": null
+  },
+  {
+   "step": 160,
+   "positions": 86,
+   "kl": 0.054143473505973816,
+   "active_share": 0.1297626793384552,
+   "loss": 0.3136688470840454,
+   "closed_pairs": null
+  },
+  {
+   "step": 161,
+   "positions": 86,
+   "kl": 0.054708126932382584,
+   "active_share": 0.12927907705307007,
+   "loss": 0.3132662773132324,
+   "closed_pairs": null
+  },
+  {
+   "step": 162,
+   "positions": 86,
+   "kl": 0.05954247713088989,
+   "active_share": 0.12887591123580933,
+   "loss": 0.31729429960250854,
+   "closed_pairs": null
+  },
+  {
+   "step": 163,
+   "positions": 86,
+   "kl": 0.05552809685468674,
+   "active_share": 0.12900379300117493,
+   "loss": 0.3135356903076172,
+   "closed_pairs": null
+  },
+  {
+   "step": 164,
+   "positions": 86,
+   "kl": 0.055233635008335114,
+   "active_share": 0.1285598874092102,
+   "loss": 0.3123534023761749,
+   "closed_pairs": null
+  },
+  {
+   "step": 165,
+   "positions": 86,
+   "kl": 0.05715026333928108,
+   "active_share": 0.12864045798778534,
+   "loss": 0.31443119049072266,
+   "closed_pairs": null
+  },
+  {
+   "step": 166,
+   "positions": 86,
+   "kl": 0.05405670031905174,
+   "active_share": 0.1290028691291809,
+   "loss": 0.31206244230270386,
+   "closed_pairs": null
+  },
+  {
+   "step": 167,
+   "positions": 86,
+   "kl": 0.05769732967019081,
+   "active_share": 0.12960152328014374,
+   "loss": 0.316900372505188,
+   "closed_pairs": null
+  },
+  {
+   "step": 168,
+   "positions": 86,
+   "kl": 0.05324671044945717,
+   "active_share": 0.12892763316631317,
+   "loss": 0.3111019730567932,
+   "closed_pairs": null
+  },
+  {
+   "step": 169,
+   "positions": 86,
+   "kl": 0.0549994632601738,
+   "active_share": 0.1302085965871811,
+   "loss": 0.3154166638851166,
+   "closed_pairs": null
+  },
+  {
+   "step": 170,
+   "positions": 86,
+   "kl": 0.055894363671541214,
+   "active_share": 0.12974196672439575,
+   "loss": 0.3153783082962036,
+   "closed_pairs": null
+  },
+  {
+   "step": 171,
+   "positions": 86,
+   "kl": 0.05475771054625511,
+   "active_share": 0.12977363169193268,
+   "loss": 0.31430497765541077,
+   "closed_pairs": null
+  },
+  {
+   "step": 172,
+   "positions": 86,
+   "kl": 0.05171873793005943,
+   "active_share": 0.12940055131912231,
+   "loss": 0.31051984429359436,
+   "closed_pairs": null
+  },
+  {
+   "step": 173,
+   "positions": 86,
+   "kl": 0.049848832190036774,
+   "active_share": 0.13043858110904694,
+   "loss": 0.31072598695755005,
+   "closed_pairs": null
+  },
+  {
+   "step": 174,
+   "positions": 86,
+   "kl": 0.056536417454481125,
+   "active_share": 0.1294180452823639,
+   "loss": 0.315372496843338,
+   "closed_pairs": null
+  },
+  {
+   "step": 175,
+   "positions": 86,
+   "kl": 0.05437995120882988,
+   "active_share": 0.12878036499023438,
+   "loss": 0.31194067001342773,
+   "closed_pairs": null
+  },
+  {
+   "step": 176,
+   "positions": 86,
+   "kl": 0.05345921218395233,
+   "active_share": 0.12894660234451294,
+   "loss": 0.3113524317741394,
+   "closed_pairs": null
+  },
+  {
+   "step": 177,
+   "positions": 86,
+   "kl": 0.05840398371219635,
+   "active_share": 0.12868589162826538,
+   "loss": 0.3157757520675659,
+   "closed_pairs": null
+  },
+  {
+   "step": 178,
+   "positions": 86,
+   "kl": 0.052456654608249664,
+   "active_share": 0.12831561267375946,
+   "loss": 0.309087872505188,
+   "closed_pairs": null
+  },
+  {
+   "step": 179,
+   "positions": 86,
+   "kl": 0.04795609042048454,
+   "active_share": 0.12861667573451996,
+   "loss": 0.30518943071365356,
+   "closed_pairs": null
+  },
+  {
+   "step": 180,
+   "positions": 86,
+   "kl": 0.05231308192014694,
+   "active_share": 0.12796135246753693,
+   "loss": 0.3082357943058014,
+   "closed_pairs": null
+  },
+  {
+   "step": 181,
+   "positions": 86,
+   "kl": 0.05396551266312599,
+   "active_share": 0.12833377718925476,
+   "loss": 0.3106330633163452,
+   "closed_pairs": null
+  },
+  {
+   "step": 182,
+   "positions": 86,
+   "kl": 0.05456168204545975,
+   "active_share": 0.12834393978118896,
+   "loss": 0.3112495541572571,
+   "closed_pairs": null
+  },
+  {
+   "step": 183,
+   "positions": 86,
+   "kl": 0.05355900898575783,
+   "active_share": 0.12779954075813293,
+   "loss": 0.3091580867767334,
+   "closed_pairs": null
+  },
+  {
+   "step": 184,
+   "positions": 86,
+   "kl": 0.054638274013996124,
+   "active_share": 0.12836572527885437,
+   "loss": 0.31136971712112427,
+   "closed_pairs": null
+  },
+  {
+   "step": 185,
+   "positions": 86,
+   "kl": 0.053700197488069534,
+   "active_share": 0.127986878156662,
+   "loss": 0.3096739649772644,
+   "closed_pairs": null
+  },
+  {
+   "step": 186,
+   "positions": 86,
+   "kl": 0.056309692561626434,
+   "active_share": 0.1286272257566452,
+   "loss": 0.31356415152549744,
+   "closed_pairs": null
+  },
+  {
+   "step": 187,
+   "positions": 86,
+   "kl": 0.0538274310529232,
+   "active_share": 0.12862856686115265,
+   "loss": 0.3110845685005188,
+   "closed_pairs": null
+  },
+  {
+   "step": 188,
+   "positions": 86,
+   "kl": 0.050617896020412445,
+   "active_share": 0.12762488424777985,
+   "loss": 0.30586767196655273,
+   "closed_pairs": null
+  },
+  {
+   "step": 189,
+   "positions": 86,
+   "kl": 0.054497130215168,
+   "active_share": 0.12785713374614716,
+   "loss": 0.3102113902568817,
+   "closed_pairs": null
+  },
+  {
+   "step": 190,
+   "positions": 86,
+   "kl": 0.05451942980289459,
+   "active_share": 0.12805289030075073,
+   "loss": 0.31062519550323486,
+   "closed_pairs": null
+  },
+  {
+   "step": 191,
+   "positions": 86,
+   "kl": 0.05564732849597931,
+   "active_share": 0.1271829754114151,
+   "loss": 0.3100132942199707,
+   "closed_pairs": null
+  },
+  {
+   "step": 192,
+   "positions": 86,
+   "kl": 0.05820659175515175,
+   "active_share": 0.1267170011997223,
+   "loss": 0.31164059042930603,
+   "closed_pairs": null
+  },
+  {
+   "step": 193,
+   "positions": 86,
+   "kl": 0.05139387398958206,
+   "active_share": 0.1269966959953308,
+   "loss": 0.3053872585296631,
+   "closed_pairs": null
+  },
+  {
+   "step": 194,
+   "positions": 86,
+   "kl": 0.052184637635946274,
+   "active_share": 0.12701112031936646,
+   "loss": 0.3062068819999695,
+   "closed_pairs": null
+  },
+  {
+   "step": 195,
+   "positions": 86,
+   "kl": 0.048955194652080536,
+   "active_share": 0.12793850898742676,
+   "loss": 0.30483222007751465,
+   "closed_pairs": null
+  },
+  {
+   "step": 196,
+   "positions": 86,
+   "kl": 0.04967278242111206,
+   "active_share": 0.12805116176605225,
+   "loss": 0.30577510595321655,
+   "closed_pairs": null
+  },
+  {
+   "step": 197,
+   "positions": 86,
+   "kl": 0.04899603873491287,
+   "active_share": 0.1281142234802246,
+   "loss": 0.3052244782447815,
+   "closed_pairs": null
+  },
+  {
+   "step": 198,
+   "positions": 86,
+   "kl": 0.05086455121636391,
+   "active_share": 0.1284048706293106,
+   "loss": 0.3076742887496948,
+   "closed_pairs": null
+  },
+  {
+   "step": 199,
+   "positions": 86,
+   "kl": 0.052003927528858185,
+   "active_share": 0.128070667386055,
+   "loss": 0.3081452548503876,
+   "closed_pairs": null
+  },
+  {
+   "step": 200,
+   "positions": 86,
+   "kl": 0.05334681272506714,
+   "active_share": 0.12776105105876923,
+   "loss": 0.3088689148426056,
+   "closed_pairs": null
+  },
+  {
+   "step": 201,
+   "positions": 86,
+   "kl": 0.04884655401110649,
+   "active_share": 0.12790590524673462,
+   "loss": 0.30465835332870483,
+   "closed_pairs": null
+  },
+  {
+   "step": 202,
+   "positions": 86,
+   "kl": 0.04685232415795326,
+   "active_share": 0.12761259078979492,
+   "loss": 0.3020775020122528,
+   "closed_pairs": null
+  },
+  {
+   "step": 203,
+   "positions": 86,
+   "kl": 0.048232872039079666,
+   "active_share": 0.12748630344867706,
+   "loss": 0.3032054901123047,
+   "closed_pairs": null
+  },
+  {
+   "step": 204,
+   "positions": 86,
+   "kl": 0.0480911023914814,
+   "active_share": 0.1273973137140274,
+   "loss": 0.3028857409954071,
+   "closed_pairs": null
+  },
+  {
+   "step": 205,
+   "positions": 86,
+   "kl": 0.048160653561353683,
+   "active_share": 0.12771989405155182,
+   "loss": 0.3036004304885864,
+   "closed_pairs": null
+  },
+  {
+   "step": 206,
+   "positions": 86,
+   "kl": 0.04921319708228111,
+   "active_share": 0.12703971564769745,
+   "loss": 0.3032926321029663,
+   "closed_pairs": null
+  },
+  {
+   "step": 207,
+   "positions": 86,
+   "kl": 0.04870230704545975,
+   "active_share": 0.12734666466712952,
+   "loss": 0.3033956289291382,
+   "closed_pairs": null
+  },
+  {
+   "step": 208,
+   "positions": 86,
+   "kl": 0.050684552639722824,
+   "active_share": 0.12686465680599213,
+   "loss": 0.3044138550758362,
+   "closed_pairs": null
+  },
+  {
+   "step": 209,
+   "positions": 86,
+   "kl": 0.05050695687532425,
+   "active_share": 0.12673918902873993,
+   "loss": 0.3039853274822235,
+   "closed_pairs": null
+  },
+  {
+   "step": 210,
+   "positions": 86,
+   "kl": 0.0542413704097271,
+   "active_share": 0.1264723241329193,
+   "loss": 0.3071860074996948,
+   "closed_pairs": null
+  },
+  {
+   "step": 211,
+   "positions": 86,
+   "kl": 0.05030394718050957,
+   "active_share": 0.12655945122241974,
+   "loss": 0.30342283844947815,
+   "closed_pairs": null
+  },
+  {
+   "step": 212,
+   "positions": 86,
+   "kl": 0.04888051748275757,
+   "active_share": 0.12638933956623077,
+   "loss": 0.3016591966152191,
+   "closed_pairs": null
+  },
+  {
+   "step": 213,
+   "positions": 86,
+   "kl": 0.049013253301382065,
+   "active_share": 0.12633562088012695,
+   "loss": 0.30168449878692627,
+   "closed_pairs": null
+  },
+  {
+   "step": 214,
+   "positions": 86,
+   "kl": 0.04633987322449684,
+   "active_share": 0.12675629556179047,
+   "loss": 0.2998524606227875,
+   "closed_pairs": null
+  },
+  {
+   "step": 215,
+   "positions": 86,
+   "kl": 0.05176107957959175,
+   "active_share": 0.12636329233646393,
+   "loss": 0.3044876754283905,
+   "closed_pairs": null
+  },
+  {
+   "step": 216,
+   "positions": 86,
+   "kl": 0.04613393917679787,
+   "active_share": 0.12624342739582062,
+   "loss": 0.2986207902431488,
+   "closed_pairs": null
+  },
+  {
+   "step": 217,
+   "positions": 86,
+   "kl": 0.04732256010174751,
+   "active_share": 0.12643183767795563,
+   "loss": 0.30018624663352966,
+   "closed_pairs": null
+  },
+  {
+   "step": 218,
+   "positions": 86,
+   "kl": 0.04704684019088745,
+   "active_share": 0.12607651948928833,
+   "loss": 0.2991998791694641,
+   "closed_pairs": null
+  },
+  {
+   "step": 219,
+   "positions": 86,
+   "kl": 0.04621213302016258,
+   "active_share": 0.12600542604923248,
+   "loss": 0.29822298884391785,
+   "closed_pairs": null
+  },
+  {
+   "step": 220,
+   "positions": 86,
+   "kl": 0.044615067541599274,
+   "active_share": 0.12541384994983673,
+   "loss": 0.29544275999069214,
+   "closed_pairs": null
+  },
+  {
+   "step": 221,
+   "positions": 86,
+   "kl": 0.05009586736559868,
+   "active_share": 0.12525616586208344,
+   "loss": 0.30060818791389465,
+   "closed_pairs": null
+  },
+  {
+   "step": 222,
+   "positions": 86,
+   "kl": 0.05174320191144943,
+   "active_share": 0.12573949992656708,
+   "loss": 0.3032222092151642,
+   "closed_pairs": null
+  },
+  {
+   "step": 223,
+   "positions": 86,
+   "kl": 0.05092325434088707,
+   "active_share": 0.1254987120628357,
+   "loss": 0.30192068219184875,
+   "closed_pairs": null
+  },
+  {
+   "step": 224,
+   "positions": 86,
+   "kl": 0.04674043133854866,
+   "active_share": 0.12605661153793335,
+   "loss": 0.29885366559028625,
+   "closed_pairs": null
+  },
+  {
+   "step": 225,
+   "positions": 86,
+   "kl": 0.046573322266340256,
+   "active_share": 0.12645696103572845,
+   "loss": 0.29948723316192627,
+   "closed_pairs": null
+  },
+  {
+   "step": 226,
+   "positions": 86,
+   "kl": 0.04829214885830879,
+   "active_share": 0.12645187973976135,
+   "loss": 0.3011959195137024,
+   "closed_pairs": null
+  },
+  {
+   "step": 227,
+   "positions": 86,
+   "kl": 0.04872795566916466,
+   "active_share": 0.12586751580238342,
+   "loss": 0.3004629909992218,
+   "closed_pairs": null
+  },
+  {
+   "step": 228,
+   "positions": 86,
+   "kl": 0.04761314392089844,
+   "active_share": 0.12648221850395203,
+   "loss": 0.3005775809288025,
+   "closed_pairs": null
+  },
+  {
+   "step": 229,
+   "positions": 86,
+   "kl": 0.048448339104652405,
+   "active_share": 0.12620359659194946,
+   "loss": 0.30085551738739014,
+   "closed_pairs": null
+  },
+  {
+   "step": 230,
+   "positions": 86,
+   "kl": 0.04769236594438553,
+   "active_share": 0.12604030966758728,
+   "loss": 0.2997729778289795,
+   "closed_pairs": null
+  },
+  {
+   "step": 231,
+   "positions": 86,
+   "kl": 0.04771467670798302,
+   "active_share": 0.12496192008256912,
+   "loss": 0.29763850569725037,
+   "closed_pairs": null
+  },
+  {
+   "step": 232,
+   "positions": 86,
+   "kl": 0.049839381128549576,
+   "active_share": 0.1255616396665573,
+   "loss": 0.3009626567363739,
+   "closed_pairs": null
+  },
+  {
+   "step": 233,
+   "positions": 86,
+   "kl": 0.05282328650355339,
+   "active_share": 0.12529705464839935,
+   "loss": 0.3034173846244812,
+   "closed_pairs": null
+  },
+  {
+   "step": 234,
+   "positions": 86,
+   "kl": 0.04877271130681038,
+   "active_share": 0.12525804340839386,
+   "loss": 0.299288809299469,
+   "closed_pairs": null
+  },
+  {
+   "step": 235,
+   "positions": 86,
+   "kl": 0.04721716791391373,
+   "active_share": 0.12470988929271698,
+   "loss": 0.2966369390487671,
+   "closed_pairs": null
+  },
+  {
+   "step": 236,
+   "positions": 86,
+   "kl": 0.05110912397503853,
+   "active_share": 0.12455274164676666,
+   "loss": 0.30021461844444275,
+   "closed_pairs": null
+  },
+  {
+   "step": 237,
+   "positions": 86,
+   "kl": 0.04574058577418327,
+   "active_share": 0.12494975328445435,
+   "loss": 0.29564008116722107,
+   "closed_pairs": null
+  },
+  {
+   "step": 238,
+   "positions": 86,
+   "kl": 0.04938121140003204,
+   "active_share": 0.12472312152385712,
+   "loss": 0.29882746934890747,
+   "closed_pairs": null
+  },
+  {
+   "step": 239,
+   "positions": 86,
+   "kl": 0.04342980682849884,
+   "active_share": 0.12428722530603409,
+   "loss": 0.292004257440567,
+   "closed_pairs": null
+  },
+  {
+   "step": 240,
+   "positions": 86,
+   "kl": 0.047208141535520554,
+   "active_share": 0.12485046684741974,
+   "loss": 0.29690906405448914,
+   "closed_pairs": null
+  },
+  {
+   "step": 241,
+   "positions": 86,
+   "kl": 0.05227327346801758,
+   "active_share": 0.12486917525529861,
+   "loss": 0.3020116090774536,
+   "closed_pairs": null
+  },
+  {
+   "step": 242,
+   "positions": 86,
+   "kl": 0.04211944714188576,
+   "active_share": 0.12419474869966507,
+   "loss": 0.2905089557170868,
+   "closed_pairs": null
+  },
+  {
+   "step": 243,
+   "positions": 86,
+   "kl": 0.0500502735376358,
+   "active_share": 0.12375470995903015,
+   "loss": 0.2975596785545349,
+   "closed_pairs": null
+  },
+  {
+   "step": 244,
+   "positions": 86,
+   "kl": 0.04947494715452194,
+   "active_share": 0.12450464069843292,
+   "loss": 0.2984842360019684,
+   "closed_pairs": null
+  },
+  {
+   "step": 245,
+   "positions": 86,
+   "kl": 0.045418545603752136,
+   "active_share": 0.12474744021892548,
+   "loss": 0.2949134111404419,
+   "closed_pairs": null
+  },
+  {
+   "step": 246,
+   "positions": 86,
+   "kl": 0.04641802981495857,
+   "active_share": 0.12457479536533356,
+   "loss": 0.2955676317214966,
+   "closed_pairs": null
+  },
+  {
+   "step": 247,
+   "positions": 86,
+   "kl": 0.046215228736400604,
+   "active_share": 0.12488988786935806,
+   "loss": 0.29599499702453613,
+   "closed_pairs": null
+  },
+  {
+   "step": 248,
+   "positions": 86,
+   "kl": 0.04882008582353592,
+   "active_share": 0.12459350377321243,
+   "loss": 0.2980071008205414,
+   "closed_pairs": null
+  },
+  {
+   "step": 249,
+   "positions": 86,
+   "kl": 0.049786295741796494,
+   "active_share": 0.12502405047416687,
+   "loss": 0.29983440041542053,
+   "closed_pairs": null
+  },
+  {
+   "step": 250,
+   "positions": 86,
+   "kl": 0.046589285135269165,
+   "active_share": 0.12455181032419205,
+   "loss": 0.29569292068481445,
+   "closed_pairs": null
+  },
+  {
+   "step": 251,
+   "positions": 86,
+   "kl": 0.04562961682677269,
+   "active_share": 0.12421666830778122,
+   "loss": 0.29406294226646423,
+   "closed_pairs": null
+  },
+  {
+   "step": 252,
+   "positions": 86,
+   "kl": 0.049379613250494,
+   "active_share": 0.12384263426065445,
+   "loss": 0.297064870595932,
+   "closed_pairs": null
+  },
+  {
+   "step": 253,
+   "positions": 86,
+   "kl": 0.046097151935100555,
+   "active_share": 0.12445265799760818,
+   "loss": 0.29500246047973633,
+   "closed_pairs": null
+  },
+  {
+   "step": 254,
+   "positions": 86,
+   "kl": 0.04960710555315018,
+   "active_share": 0.12381631135940552,
+   "loss": 0.2972397208213806,
+   "closed_pairs": null
+  },
+  {
+   "step": 255,
+   "positions": 86,
+   "kl": 0.04722746089100838,
+   "active_share": 0.12402129918336868,
+   "loss": 0.29527005553245544,
+   "closed_pairs": null
+  },
+  {
+   "step": 256,
+   "positions": 86,
+   "kl": 0.046858854591846466,
+   "active_share": 0.12352807819843292,
+   "loss": 0.2939150035381317,
+   "closed_pairs": null
+  },
+  {
+   "step": 257,
+   "positions": 86,
+   "kl": 0.044376108795404434,
+   "active_share": 0.12297137826681137,
+   "loss": 0.29031887650489807,
+   "closed_pairs": null
+  },
+  {
+   "step": 258,
+   "positions": 86,
+   "kl": 0.047212518751621246,
+   "active_share": 0.12311529368162155,
+   "loss": 0.29344311356544495,
+   "closed_pairs": null
+  },
+  {
+   "step": 259,
+   "positions": 86,
+   "kl": 0.045804157853126526,
+   "active_share": 0.1240118145942688,
+   "loss": 0.29382777214050293,
+   "closed_pairs": null
+  },
+  {
+   "step": 260,
+   "positions": 86,
+   "kl": 0.043084993958473206,
+   "active_share": 0.12397132068872452,
+   "loss": 0.29102763533592224,
+   "closed_pairs": null
+  },
+  {
+   "step": 261,
+   "positions": 86,
+   "kl": 0.04622287675738335,
+   "active_share": 0.1231076791882515,
+   "loss": 0.29243823885917664,
+   "closed_pairs": null
+  },
+  {
+   "step": 262,
+   "positions": 86,
+   "kl": 0.04458020254969597,
+   "active_share": 0.12333966046571732,
+   "loss": 0.2912595272064209,
+   "closed_pairs": null
+  },
+  {
+   "step": 263,
+   "positions": 86,
+   "kl": 0.04485037922859192,
+   "active_share": 0.12310460209846497,
+   "loss": 0.29105958342552185,
+   "closed_pairs": null
+  },
+  {
+   "step": 264,
+   "positions": 86,
+   "kl": 0.04735632240772247,
+   "active_share": 0.12375979125499725,
+   "loss": 0.2948759198188782,
+   "closed_pairs": null
+  },
+  {
+   "step": 265,
+   "positions": 86,
+   "kl": 0.04326954856514931,
+   "active_share": 0.12375925481319427,
+   "loss": 0.29078805446624756,
+   "closed_pairs": null
+  },
+  {
+   "step": 266,
+   "positions": 86,
+   "kl": 0.04444456472992897,
+   "active_share": 0.1239548847079277,
+   "loss": 0.2923543453216553,
+   "closed_pairs": null
+  },
+  {
+   "step": 267,
+   "positions": 86,
+   "kl": 0.04570838809013367,
+   "active_share": 0.12402357161045074,
+   "loss": 0.29375553131103516,
+   "closed_pairs": null
+  },
+  {
+   "step": 268,
+   "positions": 86,
+   "kl": 0.04275180399417877,
+   "active_share": 0.12459256500005722,
+   "loss": 0.2919369339942932,
+   "closed_pairs": null
+  },
+  {
+   "step": 269,
+   "positions": 86,
+   "kl": 0.044206712394952774,
+   "active_share": 0.12339270859956741,
+   "loss": 0.2909921407699585,
+   "closed_pairs": null
+  },
+  {
+   "step": 270,
+   "positions": 86,
+   "kl": 0.04199899733066559,
+   "active_share": 0.12369324266910553,
+   "loss": 0.28938549757003784,
+   "closed_pairs": null
+  },
+  {
+   "step": 271,
+   "positions": 86,
+   "kl": 0.042829159647226334,
+   "active_share": 0.12406125664710999,
+   "loss": 0.290951669216156,
+   "closed_pairs": null
+  },
+  {
+   "step": 272,
+   "positions": 86,
+   "kl": 0.04302992299199104,
+   "active_share": 0.12356322258710861,
+   "loss": 0.29015636444091797,
+   "closed_pairs": null
+  },
+  {
+   "step": 273,
+   "positions": 86,
+   "kl": 0.040257614105939865,
+   "active_share": 0.12390664964914322,
+   "loss": 0.2880709171295166,
+   "closed_pairs": null
+  },
+  {
+   "step": 274,
+   "positions": 86,
+   "kl": 0.04456209018826485,
+   "active_share": 0.12375965714454651,
+   "loss": 0.29208141565322876,
+   "closed_pairs": null
+  },
+  {
+   "step": 275,
+   "positions": 86,
+   "kl": 0.042387090623378754,
+   "active_share": 0.12320095300674438,
+   "loss": 0.2887890040874481,
+   "closed_pairs": null
+  },
+  {
+   "step": 276,
+   "positions": 86,
+   "kl": 0.042408306151628494,
+   "active_share": 0.12360010296106339,
+   "loss": 0.28960850834846497,
+   "closed_pairs": null
+  },
+  {
+   "step": 277,
+   "positions": 86,
+   "kl": 0.043533481657505035,
+   "active_share": 0.12400393187999725,
+   "loss": 0.29154133796691895,
+   "closed_pairs": null
+  },
+  {
+   "step": 278,
+   "positions": 86,
+   "kl": 0.044079579412937164,
+   "active_share": 0.12319132685661316,
+   "loss": 0.2904622256755829,
+   "closed_pairs": null
+  },
+  {
+   "step": 279,
+   "positions": 86,
+   "kl": 0.04407992959022522,
+   "active_share": 0.12407983094453812,
+   "loss": 0.29223960638046265,
+   "closed_pairs": null
+  },
+  {
+   "step": 280,
+   "positions": 86,
+   "kl": 0.04617459326982498,
+   "active_share": 0.12401341646909714,
+   "loss": 0.29420143365859985,
+   "closed_pairs": null
+  },
+  {
+   "step": 281,
+   "positions": 86,
+   "kl": 0.04355844110250473,
+   "active_share": 0.12345791608095169,
+   "loss": 0.2904742658138275,
+   "closed_pairs": null
+  },
+  {
+   "step": 282,
+   "positions": 86,
+   "kl": 0.04315218701958656,
+   "active_share": 0.12318865954875946,
+   "loss": 0.2895295023918152,
+   "closed_pairs": null
+  },
+  {
+   "step": 283,
+   "positions": 86,
+   "kl": 0.04383021220564842,
+   "active_share": 0.12319280207157135,
+   "loss": 0.2902158200740814,
+   "closed_pairs": null
+  },
+  {
+   "step": 284,
+   "positions": 86,
+   "kl": 0.04182426631450653,
+   "active_share": 0.12304313480854034,
+   "loss": 0.287910521030426,
+   "closed_pairs": null
+  },
+  {
+   "step": 285,
+   "positions": 86,
+   "kl": 0.0433499701321125,
+   "active_share": 0.12363658100366592,
+   "loss": 0.29062312841415405,
+   "closed_pairs": null
+  },
+  {
+   "step": 286,
+   "positions": 86,
+   "kl": 0.043868206441402435,
+   "active_share": 0.12374455481767654,
+   "loss": 0.2913573086261749,
+   "closed_pairs": null
+  },
+  {
+   "step": 287,
+   "positions": 86,
+   "kl": 0.04252798482775688,
+   "active_share": 0.1227383241057396,
+   "loss": 0.28800463676452637,
+   "closed_pairs": null
+  },
+  {
+   "step": 288,
+   "positions": 86,
+   "kl": 0.04508879780769348,
+   "active_share": 0.12327177077531815,
+   "loss": 0.29163235425949097,
+   "closed_pairs": null
+  },
+  {
+   "step": 289,
+   "positions": 86,
+   "kl": 0.04463156312704086,
+   "active_share": 0.12329662591218948,
+   "loss": 0.29122480750083923,
+   "closed_pairs": null
+  },
+  {
+   "step": 290,
+   "positions": 86,
+   "kl": 0.04469132423400879,
+   "active_share": 0.1228170320391655,
+   "loss": 0.290325403213501,
+   "closed_pairs": null
+  },
+  {
+   "step": 291,
+   "positions": 86,
+   "kl": 0.038969844579696655,
+   "active_share": 0.12277373671531677,
+   "loss": 0.2845173180103302,
+   "closed_pairs": null
+  },
+  {
+   "step": 292,
+   "positions": 86,
+   "kl": 0.043322525918483734,
+   "active_share": 0.12229374051094055,
+   "loss": 0.28791001439094543,
+   "closed_pairs": null
+  },
+  {
+   "step": 293,
+   "positions": 86,
+   "kl": 0.04252452403306961,
+   "active_share": 0.12217628210783005,
+   "loss": 0.2868770956993103,
+   "closed_pairs": null
+  },
+  {
+   "step": 294,
+   "positions": 86,
+   "kl": 0.046992428600788116,
+   "active_share": 0.12263195961713791,
+   "loss": 0.29225635528564453,
+   "closed_pairs": null
+  },
+  {
+   "step": 295,
+   "positions": 86,
+   "kl": 0.0453486442565918,
+   "active_share": 0.1232004165649414,
+   "loss": 0.2917494773864746,
+   "closed_pairs": null
+  },
+  {
+   "step": 296,
+   "positions": 86,
+   "kl": 0.041451338678598404,
+   "active_share": 0.12175815552473068,
+   "loss": 0.28496766090393066,
+   "closed_pairs": null
+  },
+  {
+   "step": 297,
+   "positions": 86,
+   "kl": 0.043037354946136475,
+   "active_share": 0.12199761718511581,
+   "loss": 0.2870326042175293,
+   "closed_pairs": null
+  },
+  {
+   "step": 298,
+   "positions": 86,
+   "kl": 0.04365076124668121,
+   "active_share": 0.12176911532878876,
+   "loss": 0.2871890068054199,
+   "closed_pairs": null
+  },
+  {
+   "step": 299,
+   "positions": 86,
+   "kl": 0.040838614106178284,
+   "active_share": 0.1228593960404396,
+   "loss": 0.2865574061870575,
+   "closed_pairs": null
+  },
+  {
+   "step": 300,
+   "positions": 86,
+   "kl": 0.042773280292749405,
+   "active_share": 0.12144091725349426,
+   "loss": 0.28565511107444763,
+   "closed_pairs": null
+  },
+  {
+   "step": 301,
+   "positions": 86,
+   "kl": 0.04556182026863098,
+   "active_share": 0.1228352040052414,
+   "loss": 0.29123222827911377,
+   "closed_pairs": null
+  },
+  {
+   "step": 302,
+   "positions": 86,
+   "kl": 0.04192996397614479,
+   "active_share": 0.12205655127763748,
+   "loss": 0.28604307770729065,
+   "closed_pairs": null
+  },
+  {
+   "step": 303,
+   "positions": 86,
+   "kl": 0.0435212142765522,
+   "active_share": 0.12258344888687134,
+   "loss": 0.28868812322616577,
+   "closed_pairs": null
+  },
+  {
+   "step": 304,
+   "positions": 86,
+   "kl": 0.0403040312230587,
+   "active_share": 0.12237057834863663,
+   "loss": 0.28504517674446106,
+   "closed_pairs": null
+  },
+  {
+   "step": 305,
+   "positions": 86,
+   "kl": 0.044010426849126816,
+   "active_share": 0.12312518060207367,
+   "loss": 0.29026079177856445,
+   "closed_pairs": null
+  },
+  {
+   "step": 306,
+   "positions": 86,
+   "kl": 0.041093792766332626,
+   "active_share": 0.12220180779695511,
+   "loss": 0.28549739718437195,
+   "closed_pairs": null
+  },
+  {
+   "step": 307,
+   "positions": 86,
+   "kl": 0.04219388589262962,
+   "active_share": 0.12270117551088333,
+   "loss": 0.2875962257385254,
+   "closed_pairs": null
+  },
+  {
+   "step": 308,
+   "positions": 86,
+   "kl": 0.04186762124300003,
+   "active_share": 0.12243298441171646,
+   "loss": 0.28673359751701355,
+   "closed_pairs": null
+  },
+  {
+   "step": 309,
+   "positions": 86,
+   "kl": 0.040946926921606064,
+   "active_share": 0.12162679433822632,
+   "loss": 0.284200519323349,
+   "closed_pairs": null
+  },
+  {
+   "step": 310,
+   "positions": 86,
+   "kl": 0.0398750863969326,
+   "active_share": 0.12202046811580658,
+   "loss": 0.28391602635383606,
+   "closed_pairs": null
+  },
+  {
+   "step": 311,
+   "positions": 86,
+   "kl": 0.04194354638457298,
+   "active_share": 0.12200362980365753,
+   "loss": 0.28595080971717834,
+   "closed_pairs": null
+  },
+  {
+   "step": 312,
+   "positions": 86,
+   "kl": 0.03916046395897865,
+   "active_share": 0.12246973067522049,
+   "loss": 0.2840999364852905,
+   "closed_pairs": null
+  },
+  {
+   "step": 313,
+   "positions": 86,
+   "kl": 0.04011344164609909,
+   "active_share": 0.12239610403776169,
+   "loss": 0.28490564227104187,
+   "closed_pairs": null
+  },
+  {
+   "step": 314,
+   "positions": 86,
+   "kl": 0.04291314259171486,
+   "active_share": 0.12197303026914597,
+   "loss": 0.2868592143058777,
+   "closed_pairs": null
+  },
+  {
+   "step": 315,
+   "positions": 86,
+   "kl": 0.04285398870706558,
+   "active_share": 0.12270117551088333,
+   "loss": 0.28825634717941284,
+   "closed_pairs": null
+  },
+  {
+   "step": 316,
+   "positions": 86,
+   "kl": 0.04075974225997925,
+   "active_share": 0.12242429703474045,
+   "loss": 0.28560835123062134,
+   "closed_pairs": null
+  },
+  {
+   "step": 317,
+   "positions": 86,
+   "kl": 0.039455000311136246,
+   "active_share": 0.12236977368593216,
+   "loss": 0.28419455885887146,
+   "closed_pairs": null
+  },
+  {
+   "step": 318,
+   "positions": 86,
+   "kl": 0.04089238867163658,
+   "active_share": 0.12223213911056519,
+   "loss": 0.28535667061805725,
+   "closed_pairs": null
+  },
+  {
+   "step": 319,
+   "positions": 86,
+   "kl": 0.04467698186635971,
+   "active_share": 0.12120319157838821,
+   "loss": 0.28708335757255554,
+   "closed_pairs": null
+  },
+  {
+   "step": 320,
+   "positions": 86,
+   "kl": 0.04203085973858833,
+   "active_share": 0.12134777754545212,
+   "loss": 0.28472641110420227,
+   "closed_pairs": null
+  },
+  {
+   "step": 321,
+   "positions": 86,
+   "kl": 0.040481843054294586,
+   "active_share": 0.12155276536941528,
+   "loss": 0.28358736634254456,
+   "closed_pairs": null
+  },
+  {
+   "step": 322,
+   "positions": 86,
+   "kl": 0.04126564785838127,
+   "active_share": 0.12100889533758163,
+   "loss": 0.28328344225883484,
+   "closed_pairs": null
+  },
+  {
+   "step": 323,
+   "positions": 86,
+   "kl": 0.04520350694656372,
+   "active_share": 0.12139441817998886,
+   "loss": 0.28799235820770264,
+   "closed_pairs": null
+  },
+  {
+   "step": 324,
+   "positions": 86,
+   "kl": 0.04302173852920532,
+   "active_share": 0.12180478870868683,
+   "loss": 0.286631315946579,
+   "closed_pairs": null
+  },
+  {
+   "step": 325,
+   "positions": 86,
+   "kl": 0.04132721200585365,
+   "active_share": 0.12143958359956741,
+   "loss": 0.2842063903808594,
+   "closed_pairs": null
+  },
+  {
+   "step": 326,
+   "positions": 86,
+   "kl": 0.039050232619047165,
+   "active_share": 0.12120426446199417,
+   "loss": 0.2814587652683258,
+   "closed_pairs": null
+  },
+  {
+   "step": 327,
+   "positions": 86,
+   "kl": 0.04006021469831467,
+   "active_share": 0.12185249477624893,
+   "loss": 0.28376519680023193,
+   "closed_pairs": null
+  },
+  {
+   "step": 328,
+   "positions": 86,
+   "kl": 0.037345949560403824,
+   "active_share": 0.12150239199399948,
+   "loss": 0.2803507447242737,
+   "closed_pairs": null
+  },
+  {
+   "step": 329,
+   "positions": 86,
+   "kl": 0.04052671790122986,
+   "active_share": 0.1214255541563034,
+   "loss": 0.28337782621383667,
+   "closed_pairs": null
+  },
+  {
+   "step": 330,
+   "positions": 86,
+   "kl": 0.040167637169361115,
+   "active_share": 0.12087513506412506,
+   "loss": 0.28191789984703064,
+   "closed_pairs": null
+  },
+  {
+   "step": 331,
+   "positions": 86,
+   "kl": 0.04096598923206329,
+   "active_share": 0.12072453647851944,
+   "loss": 0.2824150621891022,
+   "closed_pairs": null
+  },
+  {
+   "step": 332,
+   "positions": 86,
+   "kl": 0.03824465349316597,
+   "active_share": 0.1202734038233757,
+   "loss": 0.2787914574146271,
+   "closed_pairs": null
+  },
+  {
+   "step": 333,
+   "positions": 86,
+   "kl": 0.0417221300303936,
+   "active_share": 0.12030480057001114,
+   "loss": 0.2823317348957062,
+   "closed_pairs": null
+  },
+  {
+   "step": 334,
+   "positions": 86,
+   "kl": 0.04167893901467323,
+   "active_share": 0.12003260105848312,
+   "loss": 0.2817441523075104,
+   "closed_pairs": null
+  },
+  {
+   "step": 335,
+   "positions": 86,
+   "kl": 0.04174555465579033,
+   "active_share": 0.12027313560247421,
+   "loss": 0.28229182958602905,
+   "closed_pairs": null
+  },
+  {
+   "step": 336,
+   "positions": 86,
+   "kl": 0.042422156780958176,
+   "active_share": 0.12106020748615265,
+   "loss": 0.2845425605773926,
+   "closed_pairs": null
+  },
+  {
+   "step": 337,
+   "positions": 86,
+   "kl": 0.03849601000547409,
+   "active_share": 0.12049669772386551,
+   "loss": 0.2794893980026245,
+   "closed_pairs": null
+  },
+  {
+   "step": 338,
+   "positions": 86,
+   "kl": 0.04349326342344284,
+   "active_share": 0.1208043098449707,
+   "loss": 0.28510189056396484,
+   "closed_pairs": null
+  },
+  {
+   "step": 339,
+   "positions": 86,
+   "kl": 0.044591013342142105,
+   "active_share": 0.12056244164705276,
+   "loss": 0.28571590781211853,
+   "closed_pairs": null
+  },
+  {
+   "step": 340,
+   "positions": 86,
+   "kl": 0.043507032096385956,
+   "active_share": 0.12058369070291519,
+   "loss": 0.28467440605163574,
+   "closed_pairs": null
+  },
+  {
+   "step": 341,
+   "positions": 86,
+   "kl": 0.03884388133883476,
+   "active_share": 0.12031415849924088,
+   "loss": 0.2794722020626068,
+   "closed_pairs": null
+  },
+  {
+   "step": 342,
+   "positions": 86,
+   "kl": 0.041317667812108994,
+   "active_share": 0.1203756257891655,
+   "loss": 0.2820689082145691,
+   "closed_pairs": null
+  },
+  {
+   "step": 343,
+   "positions": 86,
+   "kl": 0.03891345113515854,
+   "active_share": 0.12089036405086517,
+   "loss": 0.2806941866874695,
+   "closed_pairs": null
+  },
+  {
+   "step": 344,
+   "positions": 86,
+   "kl": 0.040491342544555664,
+   "active_share": 0.12062712013721466,
+   "loss": 0.281745582818985,
+   "closed_pairs": null
+  },
+  {
+   "step": 345,
+   "positions": 86,
+   "kl": 0.04136185720562935,
+   "active_share": 0.12047223746776581,
+   "loss": 0.28230634331703186,
+   "closed_pairs": null
+  },
+  {
+   "step": 346,
+   "positions": 86,
+   "kl": 0.04082748666405678,
+   "active_share": 0.12033567577600479,
+   "loss": 0.28149884939193726,
+   "closed_pairs": null
+  },
+  {
+   "step": 347,
+   "positions": 86,
+   "kl": 0.04541723057627678,
+   "active_share": 0.12093245983123779,
+   "loss": 0.28728213906288147,
+   "closed_pairs": null
+  },
+  {
+   "step": 348,
+   "positions": 86,
+   "kl": 0.04085889086127281,
+   "active_share": 0.1204904168844223,
+   "loss": 0.2818397283554077,
+   "closed_pairs": null
+  },
+  {
+   "step": 349,
+   "positions": 86,
+   "kl": 0.04185017943382263,
+   "active_share": 0.12053398042917252,
+   "loss": 0.28291815519332886,
+   "closed_pairs": null
+  },
+  {
+   "step": 350,
+   "positions": 86,
+   "kl": 0.04195668548345566,
+   "active_share": 0.12030106037855148,
+   "loss": 0.282558798789978,
+   "closed_pairs": null
+  },
+  {
+   "step": 351,
+   "positions": 86,
+   "kl": 0.03875552862882614,
+   "active_share": 0.12000560760498047,
+   "loss": 0.2787667512893677,
+   "closed_pairs": null
+  },
+  {
+   "step": 352,
+   "positions": 86,
+   "kl": 0.03810958191752434,
+   "active_share": 0.12005104124546051,
+   "loss": 0.27821165323257446,
+   "closed_pairs": null
+  },
+  {
+   "step": 353,
+   "positions": 86,
+   "kl": 0.03998994827270508,
+   "active_share": 0.12055829912424088,
+   "loss": 0.28110653162002563,
+   "closed_pairs": null
+  },
+  {
+   "step": 354,
+   "positions": 86,
+   "kl": 0.04123397916555405,
+   "active_share": 0.11975625902414322,
+   "loss": 0.2807464897632599,
+   "closed_pairs": null
+  },
+  {
+   "step": 355,
+   "positions": 86,
+   "kl": 0.040587667375802994,
+   "active_share": 0.12002792209386826,
+   "loss": 0.2806435227394104,
+   "closed_pairs": null
+  },
+  {
+   "step": 356,
+   "positions": 86,
+   "kl": 0.038209766149520874,
+   "active_share": 0.1194440945982933,
+   "loss": 0.2770979404449463,
+   "closed_pairs": null
+  },
+  {
+   "step": 357,
+   "positions": 86,
+   "kl": 0.038563624024391174,
+   "active_share": 0.11971055716276169,
+   "loss": 0.27798473834991455,
+   "closed_pairs": null
+  },
+  {
+   "step": 358,
+   "positions": 86,
+   "kl": 0.039395637810230255,
+   "active_share": 0.1194247230887413,
+   "loss": 0.27824509143829346,
+   "closed_pairs": null
+  },
+  {
+   "step": 359,
+   "positions": 86,
+   "kl": 0.04076595604419708,
+   "active_share": 0.11948619037866592,
+   "loss": 0.27973833680152893,
+   "closed_pairs": null
+  },
+  {
+   "step": 360,
+   "positions": 86,
+   "kl": 0.04119225591421127,
+   "active_share": 0.11888205260038376,
+   "loss": 0.2789563536643982,
+   "closed_pairs": null
+  },
+  {
+   "step": 361,
+   "positions": 86,
+   "kl": 0.0390511117875576,
+   "active_share": 0.11862147599458694,
+   "loss": 0.2762940526008606,
+   "closed_pairs": null
+  },
+  {
+   "step": 362,
+   "positions": 86,
+   "kl": 0.03672299161553383,
+   "active_share": 0.11900245398283005,
+   "loss": 0.2747279107570648,
+   "closed_pairs": null
+  },
+  {
+   "step": 363,
+   "positions": 86,
+   "kl": 0.03869001567363739,
+   "active_share": 0.11961942166090012,
+   "loss": 0.2779288589954376,
+   "closed_pairs": null
+  },
+  {
+   "step": 364,
+   "positions": 86,
+   "kl": 0.04169803857803345,
+   "active_share": 0.11930499225854874,
+   "loss": 0.2803080081939697,
+   "closed_pairs": null
+  },
+  {
+   "step": 365,
+   "positions": 86,
+   "kl": 0.037483204156160355,
+   "active_share": 0.11908075958490372,
+   "loss": 0.2756447196006775,
+   "closed_pairs": null
+  },
+  {
+   "step": 366,
+   "positions": 86,
+   "kl": 0.03832823410630226,
+   "active_share": 0.11966819316148758,
+   "loss": 0.2776646316051483,
+   "closed_pairs": null
+  },
+  {
+   "step": 367,
+   "positions": 86,
+   "kl": 0.03720995783805847,
+   "active_share": 0.11947977542877197,
+   "loss": 0.2761695086956024,
+   "closed_pairs": null
+  },
+  {
+   "step": 368,
+   "positions": 86,
+   "kl": 0.03854946792125702,
+   "active_share": 0.11944931000471115,
+   "loss": 0.2774480879306793,
+   "closed_pairs": null
+  },
+  {
+   "step": 369,
+   "positions": 86,
+   "kl": 0.03914131969213486,
+   "active_share": 0.1200486347079277,
+   "loss": 0.27923858165740967,
+   "closed_pairs": null
+  },
+  {
+   "step": 370,
+   "positions": 86,
+   "kl": 0.03813815861940384,
+   "active_share": 0.11990191042423248,
+   "loss": 0.2779419720172882,
+   "closed_pairs": null
+  },
+  {
+   "step": 371,
+   "positions": 86,
+   "kl": 0.03496053069829941,
+   "active_share": 0.11973541229963303,
+   "loss": 0.27443134784698486,
+   "closed_pairs": null
+  },
+  {
+   "step": 372,
+   "positions": 86,
+   "kl": 0.03751559183001518,
+   "active_share": 0.12000146508216858,
+   "loss": 0.27751851081848145,
+   "closed_pairs": null
+  },
+  {
+   "step": 373,
+   "positions": 86,
+   "kl": 0.04131660982966423,
+   "active_share": 0.11927773058414459,
+   "loss": 0.2798720598220825,
+   "closed_pairs": null
+  },
+  {
+   "step": 374,
+   "positions": 86,
+   "kl": 0.039505619555711746,
+   "active_share": 0.12011585384607315,
+   "loss": 0.27973732352256775,
+   "closed_pairs": null
+  },
+  {
+   "step": 375,
+   "positions": 86,
+   "kl": 0.0424964539706707,
+   "active_share": 0.11934761703014374,
+   "loss": 0.2811916768550873,
+   "closed_pairs": null
+  },
+  {
+   "step": 376,
+   "positions": 86,
+   "kl": 0.04176636412739754,
+   "active_share": 0.11960792541503906,
+   "loss": 0.28098222613334656,
+   "closed_pairs": null
+  },
+  {
+   "step": 377,
+   "positions": 86,
+   "kl": 0.04669784754514694,
+   "active_share": 0.1195034310221672,
+   "loss": 0.28570470213890076,
+   "closed_pairs": null
+  },
+  {
+   "step": 378,
+   "positions": 86,
+   "kl": 0.037224482744932175,
+   "active_share": 0.11917871236801147,
+   "loss": 0.27558189630508423,
+   "closed_pairs": null
+  },
+  {
+   "step": 379,
+   "positions": 86,
+   "kl": 0.03958248347043991,
+   "active_share": 0.11884891241788864,
+   "loss": 0.2772803008556366,
+   "closed_pairs": null
+  },
+  {
+   "step": 380,
+   "positions": 86,
+   "kl": 0.03654489293694496,
+   "active_share": 0.11836103349924088,
+   "loss": 0.2732669711112976,
+   "closed_pairs": null
+  },
+  {
+   "step": 381,
+   "positions": 86,
+   "kl": 0.03663337603211403,
+   "active_share": 0.11818103492259979,
+   "loss": 0.2729954421520233,
+   "closed_pairs": null
+  },
+  {
+   "step": 382,
+   "positions": 86,
+   "kl": 0.03969241678714752,
+   "active_share": 0.11845096200704575,
+   "loss": 0.276594340801239,
+   "closed_pairs": null
+  },
+  {
+   "step": 383,
+   "positions": 86,
+   "kl": 0.038030512630939484,
+   "active_share": 0.11929777264595032,
+   "loss": 0.2766260504722595,
+   "closed_pairs": null
+  },
+  {
+   "step": 384,
+   "positions": 86,
+   "kl": 0.04044860973954201,
+   "active_share": 0.1189301609992981,
+   "loss": 0.2783089280128479,
+   "closed_pairs": null
+  },
+  {
+   "step": 385,
+   "positions": 86,
+   "kl": 0.03725610300898552,
+   "active_share": 0.11876272410154343,
+   "loss": 0.27478155493736267,
+   "closed_pairs": null
+  },
+  {
+   "step": 386,
+   "positions": 86,
+   "kl": 0.040124718099832535,
+   "active_share": 0.11877982318401337,
+   "loss": 0.27768436074256897,
+   "closed_pairs": null
+  },
+  {
+   "step": 387,
+   "positions": 86,
+   "kl": 0.039612188935279846,
+   "active_share": 0.11870820075273514,
+   "loss": 0.2770285904407501,
+   "closed_pairs": null
+  },
+  {
+   "step": 388,
+   "positions": 86,
+   "kl": 0.0389755442738533,
+   "active_share": 0.11864980310201645,
+   "loss": 0.2762751579284668,
+   "closed_pairs": null
+  },
+  {
+   "step": 389,
+   "positions": 86,
+   "kl": 0.039263319224119186,
+   "active_share": 0.1182078942656517,
+   "loss": 0.2756791114807129,
+   "closed_pairs": null
+  },
+  {
+   "step": 390,
+   "positions": 86,
+   "kl": 0.040707312524318695,
+   "active_share": 0.11850521713495255,
+   "loss": 0.2777177393436432,
+   "closed_pairs": null
+  },
+  {
+   "step": 391,
+   "positions": 86,
+   "kl": 0.03885459899902344,
+   "active_share": 0.11747293174266815,
+   "loss": 0.27380046248435974,
+   "closed_pairs": null
+  },
+  {
+   "step": 392,
+   "positions": 86,
+   "kl": 0.036636363714933395,
+   "active_share": 0.11848477274179459,
+   "loss": 0.27360591292381287,
+   "closed_pairs": null
+  },
+  {
+   "step": 393,
+   "positions": 86,
+   "kl": 0.038504552096128464,
+   "active_share": 0.11866089701652527,
+   "loss": 0.2758263349533081,
+   "closed_pairs": null
+  },
+  {
+   "step": 394,
+   "positions": 86,
+   "kl": 0.038688693195581436,
+   "active_share": 0.11691369116306305,
+   "loss": 0.27251607179641724,
+   "closed_pairs": null
+  },
+  {
+   "step": 395,
+   "positions": 86,
+   "kl": 0.036127738654613495,
+   "active_share": 0.11772295087575912,
+   "loss": 0.27157363295555115,
+   "closed_pairs": null
+  },
+  {
+   "step": 396,
+   "positions": 86,
+   "kl": 0.03698508068919182,
+   "active_share": 0.1172197088599205,
+   "loss": 0.2714245021343231,
+   "closed_pairs": null
+  },
+  {
+   "step": 397,
+   "positions": 86,
+   "kl": 0.03766421601176262,
+   "active_share": 0.11788558214902878,
+   "loss": 0.2734353840351105,
+   "closed_pairs": null
+  },
+  {
+   "step": 398,
+   "positions": 86,
+   "kl": 0.03590753301978111,
+   "active_share": 0.11834727227687836,
+   "loss": 0.2726020812988281,
+   "closed_pairs": null
+  },
+  {
+   "step": 399,
+   "positions": 86,
+   "kl": 0.040413156151771545,
+   "active_share": 0.11832762509584427,
+   "loss": 0.2770684063434601,
+   "closed_pairs": null
+  },
+  {
+   "step": 400,
+   "positions": 86,
+   "kl": 0.03727222979068756,
+   "active_share": 0.11814936250448227,
+   "loss": 0.2735709547996521,
+   "closed_pairs": null
+  },
+  {
+   "step": 401,
+   "positions": 86,
+   "kl": 0.04177689179778099,
+   "active_share": 0.11765266209840775,
+   "loss": 0.2770822048187256,
+   "closed_pairs": null
+  },
+  {
+   "step": 402,
+   "positions": 86,
+   "kl": 0.03698287159204483,
+   "active_share": 0.11734291166067123,
+   "loss": 0.2716687023639679,
+   "closed_pairs": null
+  },
+  {
+   "step": 403,
+   "positions": 86,
+   "kl": 0.040330640971660614,
+   "active_share": 0.1173759177327156,
+   "loss": 0.27508246898651123,
+   "closed_pairs": null
+  },
+  {
+   "step": 404,
+   "positions": 86,
+   "kl": 0.03866272047162056,
+   "active_share": 0.1175234466791153,
+   "loss": 0.27370962500572205,
+   "closed_pairs": null
+  },
+  {
+   "step": 405,
+   "positions": 86,
+   "kl": 0.037155091762542725,
+   "active_share": 0.11719458550214767,
+   "loss": 0.27154427766799927,
+   "closed_pairs": null
+  },
+  {
+   "step": 406,
+   "positions": 86,
+   "kl": 0.03689877316355705,
+   "active_share": 0.11731244623661041,
+   "loss": 0.271523654460907,
+   "closed_pairs": null
+  },
+  {
+   "step": 407,
+   "positions": 86,
+   "kl": 0.03651214763522148,
+   "active_share": 0.11748669296503067,
+   "loss": 0.2714855372905731,
+   "closed_pairs": null
+  },
+  {
+   "step": 408,
+   "positions": 86,
+   "kl": 0.038163602352142334,
+   "active_share": 0.11707137525081635,
+   "loss": 0.272306352853775,
+   "closed_pairs": null
+  },
+  {
+   "step": 409,
+   "positions": 86,
+   "kl": 0.037252027541399,
+   "active_share": 0.1168450117111206,
+   "loss": 0.2709420621395111,
+   "closed_pairs": null
+  },
+  {
+   "step": 410,
+   "positions": 86,
+   "kl": 0.03640392795205116,
+   "active_share": 0.11752410978078842,
+   "loss": 0.2714521586894989,
+   "closed_pairs": null
+  },
+  {
+   "step": 411,
+   "positions": 86,
+   "kl": 0.037248801440000534,
+   "active_share": 0.11765453219413757,
+   "loss": 0.2725578546524048,
+   "closed_pairs": null
+  },
+  {
+   "step": 412,
+   "positions": 86,
+   "kl": 0.036547474563121796,
+   "active_share": 0.11698732525110245,
+   "loss": 0.2705221176147461,
+   "closed_pairs": null
+  },
+  {
+   "step": 413,
+   "positions": 86,
+   "kl": 0.039681706577539444,
+   "active_share": 0.11779564619064331,
+   "loss": 0.27527299523353577,
+   "closed_pairs": null
+  },
+  {
+   "step": 414,
+   "positions": 86,
+   "kl": 0.03879362344741821,
+   "active_share": 0.1176200583577156,
+   "loss": 0.27403372526168823,
+   "closed_pairs": null
+  },
+  {
+   "step": 415,
+   "positions": 86,
+   "kl": 0.03667845204472542,
+   "active_share": 0.11793435364961624,
+   "loss": 0.2725471556186676,
+   "closed_pairs": null
+  },
+  {
+   "step": 416,
+   "positions": 86,
+   "kl": 0.04140130430459976,
+   "active_share": 0.1174045130610466,
+   "loss": 0.27621033787727356,
+   "closed_pairs": null
+  },
+  {
+   "step": 417,
+   "positions": 86,
+   "kl": 0.036329545080661774,
+   "active_share": 0.11704171448945999,
+   "loss": 0.27041298151016235,
+   "closed_pairs": null
+  },
+  {
+   "step": 418,
+   "positions": 86,
+   "kl": 0.03932037577033043,
+   "active_share": 0.11743578314781189,
+   "loss": 0.2741919457912445,
+   "closed_pairs": null
+  },
+  {
+   "step": 419,
+   "positions": 86,
+   "kl": 0.0340103954076767,
+   "active_share": 0.11738473922014236,
+   "loss": 0.2687798738479614,
+   "closed_pairs": null
+  },
+  {
+   "step": 420,
+   "positions": 86,
+   "kl": 0.03813878446817398,
+   "active_share": 0.1176474541425705,
+   "loss": 0.2734336853027344,
+   "closed_pairs": null
+  },
+  {
+   "step": 421,
+   "positions": 86,
+   "kl": 0.037292007356882095,
+   "active_share": 0.11727609485387802,
+   "loss": 0.27184420824050903,
+   "closed_pairs": null
+  },
+  {
+   "step": 422,
+   "positions": 86,
+   "kl": 0.035942960530519485,
+   "active_share": 0.11661463230848312,
+   "loss": 0.26917222142219543,
+   "closed_pairs": null
+  },
+  {
+   "step": 423,
+   "positions": 86,
+   "kl": 0.03618302568793297,
+   "active_share": 0.11656104773283005,
+   "loss": 0.26930510997772217,
+   "closed_pairs": null
+  },
+  {
+   "step": 424,
+   "positions": 86,
+   "kl": 0.03646106645464897,
+   "active_share": 0.11656586080789566,
+   "loss": 0.2695927917957306,
+   "closed_pairs": null
+  },
+  {
+   "step": 425,
+   "positions": 86,
+   "kl": 0.037787459790706635,
+   "active_share": 0.11715248972177505,
+   "loss": 0.27209243178367615,
+   "closed_pairs": null
+  },
+  {
+   "step": 426,
+   "positions": 86,
+   "kl": 0.03640558943152428,
+   "active_share": 0.1174224242568016,
+   "loss": 0.2712504267692566,
+   "closed_pairs": null
+  },
+  {
+   "step": 427,
+   "positions": 86,
+   "kl": 0.035512831062078476,
+   "active_share": 0.11716678738594055,
+   "loss": 0.2698464095592499,
+   "closed_pairs": null
+  },
+  {
+   "step": 428,
+   "positions": 86,
+   "kl": 0.03856920078396797,
+   "active_share": 0.11773444712162018,
+   "loss": 0.2740381062030792,
+   "closed_pairs": null
+  },
+  {
+   "step": 429,
+   "positions": 86,
+   "kl": 0.03682877868413925,
+   "active_share": 0.11723921447992325,
+   "loss": 0.27130720019340515,
+   "closed_pairs": null
+  },
+  {
+   "step": 430,
+   "positions": 86,
+   "kl": 0.03873073309659958,
+   "active_share": 0.11726821213960648,
+   "loss": 0.27326714992523193,
+   "closed_pairs": null
+  },
+  {
+   "step": 431,
+   "positions": 86,
+   "kl": 0.03567073866724968,
+   "active_share": 0.11667436361312866,
+   "loss": 0.2690194547176361,
+   "closed_pairs": null
+  },
+  {
+   "step": 432,
+   "positions": 86,
+   "kl": 0.03784039244055748,
+   "active_share": 0.11637409776449203,
+   "loss": 0.27058857679367065,
+   "closed_pairs": null
+  },
+  {
+   "step": 433,
+   "positions": 86,
+   "kl": 0.03712863475084305,
+   "active_share": 0.11750072985887527,
+   "loss": 0.2721301019191742,
+   "closed_pairs": null
+  },
+  {
+   "step": 434,
+   "positions": 86,
+   "kl": 0.0353909470140934,
+   "active_share": 0.11667503416538239,
+   "loss": 0.26874101161956787,
+   "closed_pairs": null
+  },
+  {
+   "step": 435,
+   "positions": 86,
+   "kl": 0.03674299642443657,
+   "active_share": 0.11686772853136063,
+   "loss": 0.2704784572124481,
+   "closed_pairs": null
+  },
+  {
+   "step": 436,
+   "positions": 86,
+   "kl": 0.037275899201631546,
+   "active_share": 0.11625971645116806,
+   "loss": 0.26979532837867737,
+   "closed_pairs": null
+  },
+  {
+   "step": 437,
+   "positions": 86,
+   "kl": 0.035821180790662766,
+   "active_share": 0.11698505282402039,
+   "loss": 0.26979127526283264,
+   "closed_pairs": null
+  },
+  {
+   "step": 438,
+   "positions": 86,
+   "kl": 0.03609909489750862,
+   "active_share": 0.11672206968069077,
+   "loss": 0.26954323053359985,
+   "closed_pairs": null
+  },
+  {
+   "step": 439,
+   "positions": 86,
+   "kl": 0.03494080528616905,
+   "active_share": 0.11686211079359055,
+   "loss": 0.26866501569747925,
+   "closed_pairs": null
+  },
+  {
+   "step": 440,
+   "positions": 86,
+   "kl": 0.035583559423685074,
+   "active_share": 0.11684848368167877,
+   "loss": 0.2692805230617523,
+   "closed_pairs": null
+  },
+  {
+   "step": 441,
+   "positions": 86,
+   "kl": 0.03521980345249176,
+   "active_share": 0.11620505899190903,
+   "loss": 0.2676299214363098,
+   "closed_pairs": null
+  },
+  {
+   "step": 442,
+   "positions": 86,
+   "kl": 0.03559029847383499,
+   "active_share": 0.11669360846281052,
+   "loss": 0.2689775228500366,
+   "closed_pairs": null
+  },
+  {
+   "step": 443,
+   "positions": 86,
+   "kl": 0.03674403578042984,
+   "active_share": 0.11706509441137314,
+   "loss": 0.2708742320537567,
+   "closed_pairs": null
+  },
+  {
+   "step": 444,
+   "positions": 86,
+   "kl": 0.03583735227584839,
+   "active_share": 0.11768780648708344,
+   "loss": 0.27121296525001526,
+   "closed_pairs": null
+  },
+  {
+   "step": 445,
+   "positions": 86,
+   "kl": 0.03733785077929497,
+   "active_share": 0.11648968607187271,
+   "loss": 0.2703172266483307,
+   "closed_pairs": null
+  },
+  {
+   "step": 446,
+   "positions": 86,
+   "kl": 0.03513003885746002,
+   "active_share": 0.11638866364955902,
+   "loss": 0.26790738105773926,
+   "closed_pairs": null
+  },
+  {
+   "step": 447,
+   "positions": 86,
+   "kl": 0.035823121666908264,
+   "active_share": 0.11629779636859894,
+   "loss": 0.26841872930526733,
+   "closed_pairs": null
+  },
+  {
+   "step": 448,
+   "positions": 86,
+   "kl": 0.03402908891439438,
+   "active_share": 0.11621227115392685,
+   "loss": 0.2664536237716675,
+   "closed_pairs": null
+  },
+  {
+   "step": 449,
+   "positions": 86,
+   "kl": 0.036563578993082047,
+   "active_share": 0.11601477116346359,
+   "loss": 0.2685931324958801,
+   "closed_pairs": null
+  },
+  {
+   "step": 450,
+   "positions": 86,
+   "kl": 0.03723502531647682,
+   "active_share": 0.11578720062971115,
+   "loss": 0.26880943775177,
+   "closed_pairs": null
+  },
+  {
+   "step": 451,
+   "positions": 86,
+   "kl": 0.037189237773418427,
+   "active_share": 0.11607236415147781,
+   "loss": 0.26933395862579346,
+   "closed_pairs": null
+  },
+  {
+   "step": 452,
+   "positions": 86,
+   "kl": 0.03677220270037651,
+   "active_share": 0.11635205149650574,
+   "loss": 0.2694762945175171,
+   "closed_pairs": null
+  },
+  {
+   "step": 453,
+   "positions": 86,
+   "kl": 0.035006288439035416,
+   "active_share": 0.11596706509590149,
+   "loss": 0.2669404149055481,
+   "closed_pairs": null
+  },
+  {
+   "step": 454,
+   "positions": 86,
+   "kl": 0.03757424280047417,
+   "active_share": 0.116013303399086,
+   "loss": 0.26960083842277527,
+   "closed_pairs": null
+  },
+  {
+   "step": 455,
+   "positions": 86,
+   "kl": 0.03681403771042824,
+   "active_share": 0.11598269641399384,
+   "loss": 0.2687794268131256,
+   "closed_pairs": null
+  },
+  {
+   "step": 456,
+   "positions": 86,
+   "kl": 0.03699209913611412,
+   "active_share": 0.11606234312057495,
+   "loss": 0.2691167891025543,
+   "closed_pairs": null
+  },
+  {
+   "step": 457,
+   "positions": 86,
+   "kl": 0.037041712552309036,
+   "active_share": 0.1163376197218895,
+   "loss": 0.26971694827079773,
+   "closed_pairs": null
+  },
+  {
+   "step": 458,
+   "positions": 86,
+   "kl": 0.037728436291217804,
+   "active_share": 0.115478515625,
+   "loss": 0.2686854600906372,
+   "closed_pairs": null
+  },
+  {
+   "step": 459,
+   "positions": 86,
+   "kl": 0.03605736047029495,
+   "active_share": 0.11602506041526794,
+   "loss": 0.26810747385025024,
+   "closed_pairs": null
+  },
+  {
+   "step": 460,
+   "positions": 86,
+   "kl": 0.03713197633624077,
+   "active_share": 0.11640964448451996,
+   "loss": 0.2699512541294098,
+   "closed_pairs": null
+  },
+  {
+   "step": 461,
+   "positions": 86,
+   "kl": 0.03521416336297989,
+   "active_share": 0.1161268875002861,
+   "loss": 0.2674679458141327,
+   "closed_pairs": null
+  },
+  {
+   "step": 462,
+   "positions": 86,
+   "kl": 0.03644048422574997,
+   "active_share": 0.11567802727222443,
+   "loss": 0.2677965462207794,
+   "closed_pairs": null
+  },
+  {
+   "step": 463,
+   "positions": 86,
+   "kl": 0.03729710355401039,
+   "active_share": 0.11564408242702484,
+   "loss": 0.2685852646827698,
+   "closed_pairs": null
+  },
+  {
+   "step": 464,
+   "positions": 86,
+   "kl": 0.03701525554060936,
+   "active_share": 0.11601182818412781,
+   "loss": 0.2690389156341553,
+   "closed_pairs": null
+  },
+  {
+   "step": 465,
+   "positions": 86,
+   "kl": 0.03594750165939331,
+   "active_share": 0.11573602259159088,
+   "loss": 0.2674195468425751,
+   "closed_pairs": null
+  },
+  {
+   "step": 466,
+   "positions": 86,
+   "kl": 0.038387250155210495,
+   "active_share": 0.11658550053834915,
+   "loss": 0.2715582549571991,
+   "closed_pairs": null
+  },
+  {
+   "step": 467,
+   "positions": 86,
+   "kl": 0.03635137155652046,
+   "active_share": 0.1159101352095604,
+   "loss": 0.26817163825035095,
+   "closed_pairs": null
+  },
+  {
+   "step": 468,
+   "positions": 86,
+   "kl": 0.03775188699364662,
+   "active_share": 0.11622149497270584,
+   "loss": 0.2701948881149292,
+   "closed_pairs": null
+  },
+  {
+   "step": 469,
+   "positions": 86,
+   "kl": 0.03988722711801529,
+   "active_share": 0.11597548425197601,
+   "loss": 0.2718381881713867,
+   "closed_pairs": null
+  },
+  {
+   "step": 470,
+   "positions": 86,
+   "kl": 0.037828776985406876,
+   "active_share": 0.11630728840827942,
+   "loss": 0.2704433500766754,
+   "closed_pairs": null
+  },
+  {
+   "step": 471,
+   "positions": 86,
+   "kl": 0.033512674272060394,
+   "active_share": 0.11579134315252304,
+   "loss": 0.2650953531265259,
+   "closed_pairs": null
+  },
+  {
+   "step": 472,
+   "positions": 86,
+   "kl": 0.0352315790951252,
+   "active_share": 0.11606261134147644,
+   "loss": 0.267356812953949,
+   "closed_pairs": null
+  },
+  {
+   "step": 473,
+   "positions": 86,
+   "kl": 0.03591049090027809,
+   "active_share": 0.11587779968976974,
+   "loss": 0.2676661014556885,
+   "closed_pairs": null
+  },
+  {
+   "step": 474,
+   "positions": 86,
+   "kl": 0.036363933235406876,
+   "active_share": 0.11635752767324448,
+   "loss": 0.2690789997577667,
+   "closed_pairs": null
+  },
+  {
+   "step": 475,
+   "positions": 86,
+   "kl": 0.03489350154995918,
+   "active_share": 0.1158222109079361,
+   "loss": 0.26653793454170227,
+   "closed_pairs": null
+  },
+  {
+   "step": 476,
+   "positions": 86,
+   "kl": 0.03460969030857086,
+   "active_share": 0.11613396555185318,
+   "loss": 0.2668776214122772,
+   "closed_pairs": null
+  },
+  {
+   "step": 477,
+   "positions": 86,
+   "kl": 0.03555438295006752,
+   "active_share": 0.11604884266853333,
+   "loss": 0.26765206456184387,
+   "closed_pairs": null
+  },
+  {
+   "step": 478,
+   "positions": 86,
+   "kl": 0.036349106580019,
+   "active_share": 0.1158803403377533,
+   "loss": 0.2681097984313965,
+   "closed_pairs": null
+  },
+  {
+   "step": 479,
+   "positions": 86,
+   "kl": 0.03634493798017502,
+   "active_share": 0.1154513880610466,
+   "loss": 0.2672477066516876,
+   "closed_pairs": null
+  },
+  {
+   "step": 480,
+   "positions": 86,
+   "kl": 0.03573711961507797,
+   "active_share": 0.11548412591218948,
+   "loss": 0.26670536398887634,
+   "closed_pairs": null
+  },
+  {
+   "step": 481,
+   "positions": 86,
+   "kl": 0.03538919612765312,
+   "active_share": 0.1146751344203949,
+   "loss": 0.264739453792572,
+   "closed_pairs": null
+  },
+  {
+   "step": 482,
+   "positions": 86,
+   "kl": 0.03427780419588089,
+   "active_share": 0.11481959372758865,
+   "loss": 0.2639169991016388,
+   "closed_pairs": null
+  },
+  {
+   "step": 483,
+   "positions": 86,
+   "kl": 0.03775041177868843,
+   "active_share": 0.115036740899086,
+   "loss": 0.2678239047527313,
+   "closed_pairs": null
+  },
+  {
+   "step": 484,
+   "positions": 86,
+   "kl": 0.034959882497787476,
+   "active_share": 0.11472444981336594,
+   "loss": 0.26440876722335815,
+   "closed_pairs": null
+  },
+  {
+   "step": 485,
+   "positions": 86,
+   "kl": 0.035502415150403976,
+   "active_share": 0.11465896666049957,
+   "loss": 0.2648203372955322,
+   "closed_pairs": null
+  },
+  {
+   "step": 486,
+   "positions": 86,
+   "kl": 0.03501741588115692,
+   "active_share": 0.11461780965328217,
+   "loss": 0.26425302028656006,
+   "closed_pairs": null
+  },
+  {
+   "step": 487,
+   "positions": 86,
+   "kl": 0.03540528193116188,
+   "active_share": 0.11469932645559311,
+   "loss": 0.264803946018219,
+   "closed_pairs": null
+  },
+  {
+   "step": 488,
+   "positions": 86,
+   "kl": 0.03552110493183136,
+   "active_share": 0.11464453488588333,
+   "loss": 0.264810174703598,
+   "closed_pairs": null
+  },
+  {
+   "step": 489,
+   "positions": 86,
+   "kl": 0.03587324544787407,
+   "active_share": 0.1148519292473793,
+   "loss": 0.265577107667923,
+   "closed_pairs": null
+  },
+  {
+   "step": 490,
+   "positions": 86,
+   "kl": 0.03947079926729202,
+   "active_share": 0.11438102275133133,
+   "loss": 0.2682328522205353,
+   "closed_pairs": null
+  },
+  {
+   "step": 491,
+   "positions": 86,
+   "kl": 0.033318012952804565,
+   "active_share": 0.11439090967178345,
+   "loss": 0.26209983229637146,
+   "closed_pairs": null
+  },
+  {
+   "step": 492,
+   "positions": 86,
+   "kl": 0.03573949635028839,
+   "active_share": 0.11516141146421432,
+   "loss": 0.26606231927871704,
+   "closed_pairs": null
+  },
+  {
+   "step": 493,
+   "positions": 86,
+   "kl": 0.0352960005402565,
+   "active_share": 0.11505892127752304,
+   "loss": 0.2654138505458832,
+   "closed_pairs": null
+  },
+  {
+   "step": 494,
+   "positions": 86,
+   "kl": 0.034256841987371445,
+   "active_share": 0.11530078947544098,
+   "loss": 0.2648584246635437,
+   "closed_pairs": null
+  },
+  {
+   "step": 495,
+   "positions": 86,
+   "kl": 0.03628095984458923,
+   "active_share": 0.11508377641439438,
+   "loss": 0.2664484977722168,
+   "closed_pairs": null
+  },
+  {
+   "step": 496,
+   "positions": 86,
+   "kl": 0.036980271339416504,
+   "active_share": 0.11492034792900085,
+   "loss": 0.2668209671974182,
+   "closed_pairs": null
+  },
+  {
+   "step": 497,
+   "positions": 86,
+   "kl": 0.03542986139655113,
+   "active_share": 0.11468368768692017,
+   "loss": 0.26479724049568176,
+   "closed_pairs": null
+  },
+  {
+   "step": 498,
+   "positions": 86,
+   "kl": 0.03401588276028633,
+   "active_share": 0.1146867647767067,
+   "loss": 0.2633894085884094,
+   "closed_pairs": null
+  },
+  {
+   "step": 499,
+   "positions": 86,
+   "kl": 0.03430434316396713,
+   "active_share": 0.11423041671514511,
+   "loss": 0.26276516914367676,
+   "closed_pairs": null
+  },
+  {
+   "step": 500,
+   "positions": 86,
+   "kl": 0.03619419038295746,
+   "active_share": 0.11513014137744904,
+   "loss": 0.26645445823669434,
+   "closed_pairs": null
+  },
+  {
+   "step": 501,
+   "positions": 86,
+   "kl": 0.03631157800555229,
+   "active_share": 0.11519161611795425,
+   "loss": 0.2666948139667511,
+   "closed_pairs": null
+  },
+  {
+   "step": 502,
+   "positions": 86,
+   "kl": 0.03311159461736679,
+   "active_share": 0.11491098999977112,
+   "loss": 0.2629335820674896,
+   "closed_pairs": null
+  },
+  {
+   "step": 503,
+   "positions": 86,
+   "kl": 0.03415186330676079,
+   "active_share": 0.1147487685084343,
+   "loss": 0.2636494040489197,
+   "closed_pairs": null
+  },
+  {
+   "step": 504,
+   "positions": 86,
+   "kl": 0.03591446578502655,
+   "active_share": 0.11452293395996094,
+   "loss": 0.2649603486061096,
+   "closed_pairs": null
+  },
+  {
+   "step": 505,
+   "positions": 86,
+   "kl": 0.034388478845357895,
+   "active_share": 0.1141701489686966,
+   "loss": 0.2627287805080414,
+   "closed_pairs": null
+  },
+  {
+   "step": 506,
+   "positions": 86,
+   "kl": 0.035057637840509415,
+   "active_share": 0.11431968212127686,
+   "loss": 0.2636969983577728,
+   "closed_pairs": null
+  },
+  {
+   "step": 507,
+   "positions": 86,
+   "kl": 0.03395112231373787,
+   "active_share": 0.11438716948032379,
+   "loss": 0.26272547245025635,
+   "closed_pairs": null
+  },
+  {
+   "step": 508,
+   "positions": 86,
+   "kl": 0.035791464149951935,
+   "active_share": 0.1142333596944809,
+   "loss": 0.26425817608833313,
+   "closed_pairs": null
+  },
+  {
+   "step": 509,
+   "positions": 86,
+   "kl": 0.03452933207154274,
+   "active_share": 0.11459963768720627,
+   "loss": 0.26372861862182617,
+   "closed_pairs": null
+  },
+  {
+   "step": 510,
+   "positions": 86,
+   "kl": 0.03421173617243767,
+   "active_share": 0.1152665838599205,
+   "loss": 0.26474490761756897,
+   "closed_pairs": null
+  },
+  {
+   "step": 511,
+   "positions": 86,
+   "kl": 0.0339861698448658,
+   "active_share": 0.11411496251821518,
+   "loss": 0.26221609115600586,
+   "closed_pairs": null
+  },
+  {
+   "step": 512,
+   "positions": 86,
+   "kl": 0.03391307592391968,
+   "active_share": 0.11509793996810913,
+   "loss": 0.26410895586013794,
+   "closed_pairs": null
+  },
+  {
+   "step": 513,
+   "positions": 86,
+   "kl": 0.034095510840415955,
+   "active_share": 0.11497553437948227,
+   "loss": 0.2640465795993805,
+   "closed_pairs": null
+  },
+  {
+   "step": 514,
+   "positions": 86,
+   "kl": 0.04009182006120682,
+   "active_share": 0.11429830640554428,
+   "loss": 0.268688440322876,
+   "closed_pairs": null
+  },
+  {
+   "step": 515,
+   "positions": 86,
+   "kl": 0.03712907433509827,
+   "active_share": 0.11440493911504745,
+   "loss": 0.265938937664032,
+   "closed_pairs": null
+  },
+  {
+   "step": 516,
+   "positions": 86,
+   "kl": 0.0382094606757164,
+   "active_share": 0.11495041102170944,
+   "loss": 0.2681102752685547,
+   "closed_pairs": null
+  },
+  {
+   "step": 517,
+   "positions": 86,
+   "kl": 0.032700277864933014,
+   "active_share": 0.11476574093103409,
+   "loss": 0.2622317671775818,
+   "closed_pairs": null
+  },
+  {
+   "step": 518,
+   "positions": 86,
+   "kl": 0.033269766718149185,
+   "active_share": 0.11499183624982834,
+   "loss": 0.26325345039367676,
+   "closed_pairs": null
+  },
+  {
+   "step": 519,
+   "positions": 86,
+   "kl": 0.035172682255506516,
+   "active_share": 0.11401581019163132,
+   "loss": 0.26320430636405945,
+   "closed_pairs": null
+  },
+  {
+   "step": 520,
+   "positions": 86,
+   "kl": 0.035220835357904434,
+   "active_share": 0.11434493958950043,
+   "loss": 0.263910710811615,
+   "closed_pairs": null
+  },
+  {
+   "step": 521,
+   "positions": 86,
+   "kl": 0.032999128103256226,
+   "active_share": 0.11431073397397995,
+   "loss": 0.26162058115005493,
+   "closed_pairs": null
+  },
+  {
+   "step": 522,
+   "positions": 86,
+   "kl": 0.03388716280460358,
+   "active_share": 0.11385785788297653,
+   "loss": 0.26160287857055664,
+   "closed_pairs": null
+  },
+  {
+   "step": 523,
+   "positions": 86,
+   "kl": 0.03325441852211952,
+   "active_share": 0.11415719240903854,
+   "loss": 0.2615688145160675,
+   "closed_pairs": null
+  },
+  {
+   "step": 524,
+   "positions": 86,
+   "kl": 0.035268861800432205,
+   "active_share": 0.11357469856739044,
+   "loss": 0.262418270111084,
+   "closed_pairs": null
+  },
+  {
+   "step": 525,
+   "positions": 86,
+   "kl": 0.032837893813848495,
+   "active_share": 0.11370164901018143,
+   "loss": 0.26024118065834045,
+   "closed_pairs": null
+  },
+  {
+   "step": 526,
+   "positions": 86,
+   "kl": 0.036881208419799805,
+   "active_share": 0.1142590194940567,
+   "loss": 0.2653992474079132,
+   "closed_pairs": null
+  },
+  {
+   "step": 527,
+   "positions": 86,
+   "kl": 0.036686647683382034,
+   "active_share": 0.1142163872718811,
+   "loss": 0.26511943340301514,
+   "closed_pairs": null
+  },
+  {
+   "step": 528,
+   "positions": 86,
+   "kl": 0.03385838866233826,
+   "active_share": 0.11428213119506836,
+   "loss": 0.262422651052475,
+   "closed_pairs": null
+  },
+  {
+   "step": 529,
+   "positions": 86,
+   "kl": 0.03749663755297661,
+   "active_share": 0.11380467563867569,
+   "loss": 0.2651059925556183,
+   "closed_pairs": null
+  },
+  {
+   "step": 530,
+   "positions": 86,
+   "kl": 0.03178727254271507,
+   "active_share": 0.11395621299743652,
+   "loss": 0.2596997022628784,
+   "closed_pairs": null
+  },
+  {
+   "step": 531,
+   "positions": 86,
+   "kl": 0.03590090200304985,
+   "active_share": 0.11416574567556381,
+   "loss": 0.2642323970794678,
+   "closed_pairs": null
+  },
+  {
+   "step": 532,
+   "positions": 86,
+   "kl": 0.03341677039861679,
+   "active_share": 0.11381883919239044,
+   "loss": 0.26105445623397827,
+   "closed_pairs": null
+  },
+  {
+   "step": 533,
+   "positions": 86,
+   "kl": 0.03343437612056732,
+   "active_share": 0.1138509139418602,
+   "loss": 0.2611362040042877,
+   "closed_pairs": null
+  },
+  {
+   "step": 534,
+   "positions": 86,
+   "kl": 0.03398006036877632,
+   "active_share": 0.11343572288751602,
+   "loss": 0.26085150241851807,
+   "closed_pairs": null
+  },
+  {
+   "step": 535,
+   "positions": 86,
+   "kl": 0.032564349472522736,
+   "active_share": 0.11411590129137039,
+   "loss": 0.2607961595058441,
+   "closed_pairs": null
+  },
+  {
+   "step": 536,
+   "positions": 86,
+   "kl": 0.03462767228484154,
+   "active_share": 0.11398427188396454,
+   "loss": 0.2625962197780609,
+   "closed_pairs": null
+  },
+  {
+   "step": 537,
+   "positions": 86,
+   "kl": 0.03481241315603256,
+   "active_share": 0.11432048678398132,
+   "loss": 0.2634533941745758,
+   "closed_pairs": null
+  },
+  {
+   "step": 538,
+   "positions": 86,
+   "kl": 0.03154255077242851,
+   "active_share": 0.1137632504105568,
+   "loss": 0.2590690553188324,
+   "closed_pairs": null
+  },
+  {
+   "step": 539,
+   "positions": 86,
+   "kl": 0.03538459911942482,
+   "active_share": 0.11409291625022888,
+   "loss": 0.2635704278945923,
+   "closed_pairs": null
+  },
+  {
+   "step": 540,
+   "positions": 86,
+   "kl": 0.030645785853266716,
+   "active_share": 0.11357136070728302,
+   "loss": 0.2577885091304779,
+   "closed_pairs": null
+  },
+  {
+   "step": 541,
+   "positions": 86,
+   "kl": 0.03734400123357773,
+   "active_share": 0.11376432329416275,
+   "loss": 0.26487264037132263,
+   "closed_pairs": null
+  },
+  {
+   "step": 542,
+   "positions": 86,
+   "kl": 0.03815096616744995,
+   "active_share": 0.11431513726711273,
+   "loss": 0.2667812407016754,
+   "closed_pairs": null
+  },
+  {
+   "step": 543,
+   "positions": 86,
+   "kl": 0.032721079885959625,
+   "active_share": 0.11424698680639267,
+   "loss": 0.26121506094932556,
+   "closed_pairs": null
+  },
+  {
+   "step": 544,
+   "positions": 86,
+   "kl": 0.03400080278515816,
+   "active_share": 0.11419928073883057,
+   "loss": 0.2623993754386902,
+   "closed_pairs": null
+  },
+  {
+   "step": 545,
+   "positions": 86,
+   "kl": 0.03280368074774742,
+   "active_share": 0.11394592374563217,
+   "loss": 0.26069551706314087,
+   "closed_pairs": null
+  },
+  {
+   "step": 546,
+   "positions": 86,
+   "kl": 0.0367346853017807,
+   "active_share": 0.11534208059310913,
+   "loss": 0.26741886138916016,
+   "closed_pairs": null
+  },
+  {
+   "step": 547,
+   "positions": 86,
+   "kl": 0.03537900000810623,
+   "active_share": 0.11495495587587357,
+   "loss": 0.26528891921043396,
+   "closed_pairs": null
+  },
+  {
+   "step": 548,
+   "positions": 86,
+   "kl": 0.03172257915139198,
+   "active_share": 0.11482106149196625,
+   "loss": 0.2613646984100342,
+   "closed_pairs": null
+  },
+  {
+   "step": 549,
+   "positions": 86,
+   "kl": 0.03457633778452873,
+   "active_share": 0.11458052694797516,
+   "loss": 0.26373738050460815,
+   "closed_pairs": null
+  },
+  {
+   "step": 550,
+   "positions": 86,
+   "kl": 0.035052355378866196,
+   "active_share": 0.11425914615392685,
+   "loss": 0.263570636510849,
+   "closed_pairs": null
+  },
+  {
+   "step": 551,
+   "positions": 86,
+   "kl": 0.03346062824130058,
+   "active_share": 0.11386828124523163,
+   "loss": 0.26119717955589294,
+   "closed_pairs": null
+  },
+  {
+   "step": 552,
+   "positions": 86,
+   "kl": 0.03314543142914772,
+   "active_share": 0.1138070821762085,
+   "loss": 0.2607595920562744,
+   "closed_pairs": null
+  },
+  {
+   "step": 553,
+   "positions": 86,
+   "kl": 0.03281216695904732,
+   "active_share": 0.11421211063861847,
+   "loss": 0.26123639941215515,
+   "closed_pairs": null
+  },
+  {
+   "step": 554,
+   "positions": 86,
+   "kl": 0.034020502120256424,
+   "active_share": 0.11379759758710861,
+   "loss": 0.26161569356918335,
+   "closed_pairs": null
+  },
+  {
+   "step": 555,
+   "positions": 86,
+   "kl": 0.030796727165579796,
+   "active_share": 0.11366503685712814,
+   "loss": 0.25812679529190063,
+   "closed_pairs": null
+  },
+  {
+   "step": 556,
+   "positions": 86,
+   "kl": 0.03402457758784294,
+   "active_share": 0.1144915297627449,
+   "loss": 0.26300764083862305,
+   "closed_pairs": null
+  },
+  {
+   "step": 557,
+   "positions": 86,
+   "kl": 0.03346579521894455,
+   "active_share": 0.11404494196176529,
+   "loss": 0.26155567169189453,
+   "closed_pairs": null
+  },
+  {
+   "step": 558,
+   "positions": 86,
+   "kl": 0.03369256854057312,
+   "active_share": 0.11366396397352219,
+   "loss": 0.2610204815864563,
+   "closed_pairs": null
+  },
+  {
+   "step": 559,
+   "positions": 86,
+   "kl": 0.034977853298187256,
+   "active_share": 0.11387483030557632,
+   "loss": 0.2627274990081787,
+   "closed_pairs": null
+  },
+  {
+   "step": 560,
+   "positions": 86,
+   "kl": 0.032639842480421066,
+   "active_share": 0.11308722198009491,
+   "loss": 0.25881427526474,
+   "closed_pairs": null
+  },
+  {
+   "step": 561,
+   "positions": 86,
+   "kl": 0.032991498708724976,
+   "active_share": 0.11388833075761795,
+   "loss": 0.26076817512512207,
+   "closed_pairs": null
+  },
+  {
+   "step": 562,
+   "positions": 86,
+   "kl": 0.03331728279590607,
+   "active_share": 0.11373679339885712,
+   "loss": 0.2607908844947815,
+   "closed_pairs": null
+  },
+  {
+   "step": 563,
+   "positions": 86,
+   "kl": 0.03628120943903923,
+   "active_share": 0.11322205513715744,
+   "loss": 0.2627253234386444,
+   "closed_pairs": null
+  },
+  {
+   "step": 564,
+   "positions": 86,
+   "kl": 0.037845171988010406,
+   "active_share": 0.11338454484939575,
+   "loss": 0.2646142542362213,
+   "closed_pairs": null
+  },
+  {
+   "step": 565,
+   "positions": 86,
+   "kl": 0.03573577478528023,
+   "active_share": 0.11350748687982559,
+   "loss": 0.2627507448196411,
+   "closed_pairs": null
+  },
+  {
+   "step": 566,
+   "positions": 86,
+   "kl": 0.03363954275846481,
+   "active_share": 0.11380454152822495,
+   "loss": 0.2612486183643341,
+   "closed_pairs": null
+  },
+  {
+   "step": 567,
+   "positions": 86,
+   "kl": 0.03251122683286667,
+   "active_share": 0.11310432851314545,
+   "loss": 0.25871989130973816,
+   "closed_pairs": null
+  },
+  {
+   "step": 568,
+   "positions": 86,
+   "kl": 0.03259630873799324,
+   "active_share": 0.11394432187080383,
+   "loss": 0.2604849636554718,
+   "closed_pairs": null
+  },
+  {
+   "step": 569,
+   "positions": 86,
+   "kl": 0.032930511981248856,
+   "active_share": 0.11344962567090988,
+   "loss": 0.2598297595977783,
+   "closed_pairs": null
+  },
+  {
+   "step": 570,
+   "positions": 86,
+   "kl": 0.03259047120809555,
+   "active_share": 0.11351897567510605,
+   "loss": 0.25962841510772705,
+   "closed_pairs": null
+  },
+  {
+   "step": 571,
+   "positions": 86,
+   "kl": 0.03367280960083008,
+   "active_share": 0.11322712898254395,
+   "loss": 0.26012706756591797,
+   "closed_pairs": null
+  },
+  {
+   "step": 572,
+   "positions": 86,
+   "kl": 0.03490172326564789,
+   "active_share": 0.11314348131418228,
+   "loss": 0.26118868589401245,
+   "closed_pairs": null
+  },
+  {
+   "step": 573,
+   "positions": 86,
+   "kl": 0.033524442464113235,
+   "active_share": 0.11313612759113312,
+   "loss": 0.25979670882225037,
+   "closed_pairs": null
+  },
+  {
+   "step": 574,
+   "positions": 86,
+   "kl": 0.03221313655376434,
+   "active_share": 0.11314494907855988,
+   "loss": 0.2585030198097229,
+   "closed_pairs": null
+  },
+  {
+   "step": 575,
+   "positions": 86,
+   "kl": 0.03452815115451813,
+   "active_share": 0.11350147426128387,
+   "loss": 0.26153111457824707,
+   "closed_pairs": null
+  },
+  {
+   "step": 576,
+   "positions": 86,
+   "kl": 0.037322092801332474,
+   "active_share": 0.11364445835351944,
+   "loss": 0.26461100578308105,
+   "closed_pairs": null
+  },
+  {
+   "step": 577,
+   "positions": 86,
+   "kl": 0.034178391098976135,
+   "active_share": 0.11275675892829895,
+   "loss": 0.25969189405441284,
+   "closed_pairs": null
+  },
+  {
+   "step": 578,
+   "positions": 86,
+   "kl": 0.03283951058983803,
+   "active_share": 0.1130436584353447,
+   "loss": 0.2589268386363983,
+   "closed_pairs": null
+  },
+  {
+   "step": 579,
+   "positions": 86,
+   "kl": 0.03386347368359566,
+   "active_share": 0.11271853744983673,
+   "loss": 0.25930055975914,
+   "closed_pairs": null
+  },
+  {
+   "step": 580,
+   "positions": 86,
+   "kl": 0.035415031015872955,
+   "active_share": 0.11331024765968323,
+   "loss": 0.2620355188846588,
+   "closed_pairs": null
+  },
+  {
+   "step": 581,
+   "positions": 86,
+   "kl": 0.031709156930446625,
+   "active_share": 0.11240825057029724,
+   "loss": 0.2565256655216217,
+   "closed_pairs": null
+  },
+  {
+   "step": 582,
+   "positions": 86,
+   "kl": 0.03263106942176819,
+   "active_share": 0.11272148042917252,
+   "loss": 0.2580740451812744,
+   "closed_pairs": null
+  },
+  {
+   "step": 583,
+   "positions": 86,
+   "kl": 0.03204751014709473,
+   "active_share": 0.11334685981273651,
+   "loss": 0.25874122977256775,
+   "closed_pairs": null
+  },
+  {
+   "step": 584,
+   "positions": 86,
+   "kl": 0.035343319177627563,
+   "active_share": 0.11242375522851944,
+   "loss": 0.26019084453582764,
+   "closed_pairs": null
+  },
+  {
+   "step": 585,
+   "positions": 86,
+   "kl": 0.03472987934947014,
+   "active_share": 0.1126946210861206,
+   "loss": 0.26011911034584045,
+   "closed_pairs": null
+  },
+  {
+   "step": 586,
+   "positions": 86,
+   "kl": 0.03547650948166847,
+   "active_share": 0.11245448887348175,
+   "loss": 0.2603854835033417,
+   "closed_pairs": null
+  },
+  {
+   "step": 587,
+   "positions": 86,
+   "kl": 0.03403734415769577,
+   "active_share": 0.1130824089050293,
+   "loss": 0.26020216941833496,
+   "closed_pairs": null
+  },
+  {
+   "step": 588,
+   "positions": 86,
+   "kl": 0.03211211785674095,
+   "active_share": 0.11300718039274216,
+   "loss": 0.25812646746635437,
+   "closed_pairs": null
+  },
+  {
+   "step": 589,
+   "positions": 86,
+   "kl": 0.03174992650747299,
+   "active_share": 0.11278963088989258,
+   "loss": 0.25732919573783875,
+   "closed_pairs": null
+  },
+  {
+   "step": 590,
+   "positions": 86,
+   "kl": 0.03522918000817299,
+   "active_share": 0.11310739815235138,
+   "loss": 0.26144397258758545,
+   "closed_pairs": null
+  },
+  {
+   "step": 591,
+   "positions": 86,
+   "kl": 0.03112543374300003,
+   "active_share": 0.11287301033735275,
+   "loss": 0.25687146186828613,
+   "closed_pairs": null
+  },
+  {
+   "step": 592,
+   "positions": 86,
+   "kl": 0.03417740762233734,
+   "active_share": 0.11300677806138992,
+   "loss": 0.2601909637451172,
+   "closed_pairs": null
+  },
+  {
+   "step": 593,
+   "positions": 86,
+   "kl": 0.032615188509225845,
+   "active_share": 0.1129336804151535,
+   "loss": 0.25848254561424255,
+   "closed_pairs": null
+  },
+  {
+   "step": 594,
+   "positions": 86,
+   "kl": 0.031967516988515854,
+   "active_share": 0.11276490986347198,
+   "loss": 0.2574973404407501,
+   "closed_pairs": null
+  },
+  {
+   "step": 595,
+   "positions": 86,
+   "kl": 0.035947468131780624,
+   "active_share": 0.11305795609951019,
+   "loss": 0.2620633840560913,
+   "closed_pairs": null
+  },
+  {
+   "step": 596,
+   "positions": 86,
+   "kl": 0.0324525348842144,
+   "active_share": 0.11342103034257889,
+   "loss": 0.2592945992946625,
+   "closed_pairs": null
+  },
+  {
+   "step": 597,
+   "positions": 86,
+   "kl": 0.03639885410666466,
+   "active_share": 0.11279831826686859,
+   "loss": 0.26199549436569214,
+   "closed_pairs": null
+  },
+  {
+   "step": 598,
+   "positions": 86,
+   "kl": 0.03334095701575279,
+   "active_share": 0.11244433373212814,
+   "loss": 0.2582296133041382,
+   "closed_pairs": null
+  },
+  {
+   "step": 599,
+   "positions": 86,
+   "kl": 0.03174375742673874,
+   "active_share": 0.11242802441120148,
+   "loss": 0.2565998136997223,
+   "closed_pairs": null
+  },
+  {
+   "step": 600,
+   "positions": 86,
+   "kl": 0.03487742692232132,
+   "active_share": 0.11252517998218536,
+   "loss": 0.25992777943611145,
+   "closed_pairs": null
+  },
+  {
+   "step": 601,
+   "positions": 86,
+   "kl": 0.03468869999051094,
+   "active_share": 0.11280298978090286,
+   "loss": 0.26029467582702637,
+   "closed_pairs": null
+  },
+  {
+   "step": 602,
+   "positions": 86,
+   "kl": 0.03418044373393059,
+   "active_share": 0.11295105516910553,
+   "loss": 0.26008254289627075,
+   "closed_pairs": null
+  },
+  {
+   "step": 603,
+   "positions": 86,
+   "kl": 0.035981714725494385,
+   "active_share": 0.11325666308403015,
+   "loss": 0.2624950408935547,
+   "closed_pairs": null
+  },
+  {
+   "step": 604,
+   "positions": 86,
+   "kl": 0.033187687397003174,
+   "active_share": 0.11270824819803238,
+   "loss": 0.25860416889190674,
+   "closed_pairs": null
+  },
+  {
+   "step": 605,
+   "positions": 86,
+   "kl": 0.03228042274713516,
+   "active_share": 0.11285670846700668,
+   "loss": 0.2579938471317291,
+   "closed_pairs": null
+  },
+  {
+   "step": 606,
+   "positions": 86,
+   "kl": 0.03203187882900238,
+   "active_share": 0.1127360463142395,
+   "loss": 0.2575039863586426,
+   "closed_pairs": null
+  },
+  {
+   "step": 607,
+   "positions": 86,
+   "kl": 0.03527332842350006,
+   "active_share": 0.11219805479049683,
+   "loss": 0.2596694231033325,
+   "closed_pairs": null
+  },
+  {
+   "step": 608,
+   "positions": 86,
+   "kl": 0.03325400874018669,
+   "active_share": 0.11206696182489395,
+   "loss": 0.2573879361152649,
+   "closed_pairs": null
+  },
+  {
+   "step": 609,
+   "positions": 86,
+   "kl": 0.034180764108896255,
+   "active_share": 0.11215341836214066,
+   "loss": 0.25848761200904846,
+   "closed_pairs": null
+  },
+  {
+   "step": 610,
+   "positions": 86,
+   "kl": 0.03288933262228966,
+   "active_share": 0.11178754270076752,
+   "loss": 0.256464421749115,
+   "closed_pairs": null
+  },
+  {
+   "step": 611,
+   "positions": 86,
+   "kl": 0.032345548272132874,
+   "active_share": 0.11225137114524841,
+   "loss": 0.2568482756614685,
+   "closed_pairs": null
+  },
+  {
+   "step": 612,
+   "positions": 86,
+   "kl": 0.033044252544641495,
+   "active_share": 0.11208219826221466,
+   "loss": 0.2572086453437805,
+   "closed_pairs": null
+  },
+  {
+   "step": 613,
+   "positions": 86,
+   "kl": 0.03286989778280258,
+   "active_share": 0.11237096786499023,
+   "loss": 0.25761184096336365,
+   "closed_pairs": null
+  },
+  {
+   "step": 614,
+   "positions": 86,
+   "kl": 0.03193776682019234,
+   "active_share": 0.11203449219465256,
+   "loss": 0.25600674748420715,
+   "closed_pairs": null
+  },
+  {
+   "step": 615,
+   "positions": 86,
+   "kl": 0.0347977913916111,
+   "active_share": 0.11312182992696762,
+   "loss": 0.26104146242141724,
+   "closed_pairs": null
+  },
+  {
+   "step": 616,
+   "positions": 86,
+   "kl": 0.031144019216299057,
+   "active_share": 0.11194349080324173,
+   "loss": 0.2550309896469116,
+   "closed_pairs": null
+  },
+  {
+   "step": 617,
+   "positions": 86,
+   "kl": 0.035264547914266586,
+   "active_share": 0.11181159317493439,
+   "loss": 0.25888773798942566,
+   "closed_pairs": null
+  },
+  {
+   "step": 618,
+   "positions": 86,
+   "kl": 0.032975323498249054,
+   "active_share": 0.11230054497718811,
+   "loss": 0.2575764060020447,
+   "closed_pairs": null
+  },
+  {
+   "step": 619,
+   "positions": 86,
+   "kl": 0.03248284384608269,
+   "active_share": 0.11241693794727325,
+   "loss": 0.2573167085647583,
+   "closed_pairs": null
+  },
+  {
+   "step": 620,
+   "positions": 86,
+   "kl": 0.03518446162343025,
+   "active_share": 0.11174692213535309,
+   "loss": 0.2586783170700073,
+   "closed_pairs": null
+  },
+  {
+   "step": 621,
+   "positions": 86,
+   "kl": 0.032091982662677765,
+   "active_share": 0.11183404922485352,
+   "loss": 0.2557600736618042,
+   "closed_pairs": null
+  },
+  {
+   "step": 622,
+   "positions": 86,
+   "kl": 0.03250132128596306,
+   "active_share": 0.11187761276960373,
+   "loss": 0.2562565505504608,
+   "closed_pairs": null
+  },
+  {
+   "step": 623,
+   "positions": 86,
+   "kl": 0.03184165060520172,
+   "active_share": 0.11219871789216995,
+   "loss": 0.2562390863895416,
+   "closed_pairs": null
+  },
+  {
+   "step": 624,
+   "positions": 86,
+   "kl": 0.03227408602833748,
+   "active_share": 0.11151079833507538,
+   "loss": 0.25529569387435913,
+   "closed_pairs": null
+  },
+  {
+   "step": 625,
+   "positions": 86,
+   "kl": 0.03342995047569275,
+   "active_share": 0.11195030063390732,
+   "loss": 0.2573305368423462,
+   "closed_pairs": null
+  },
+  {
+   "step": 626,
+   "positions": 86,
+   "kl": 0.03286449983716011,
+   "active_share": 0.11238112300634384,
+   "loss": 0.2576267421245575,
+   "closed_pairs": null
+  },
+  {
+   "step": 627,
+   "positions": 86,
+   "kl": 0.03537195920944214,
+   "active_share": 0.11206816136837006,
+   "loss": 0.25950828194618225,
+   "closed_pairs": null
+  },
+  {
+   "step": 628,
+   "positions": 86,
+   "kl": 0.031146090477705002,
+   "active_share": 0.1120450496673584,
+   "loss": 0.2552361786365509,
+   "closed_pairs": null
+  },
+  {
+   "step": 629,
+   "positions": 86,
+   "kl": 0.03102908656001091,
+   "active_share": 0.1123201921582222,
+   "loss": 0.2556694746017456,
+   "closed_pairs": null
+  },
+  {
+   "step": 630,
+   "positions": 86,
+   "kl": 0.03296666219830513,
+   "active_share": 0.11235293000936508,
+   "loss": 0.257672518491745,
+   "closed_pairs": null
+  },
+  {
+   "step": 631,
+   "positions": 86,
+   "kl": 0.03508399799466133,
+   "active_share": 0.1122581884264946,
+   "loss": 0.25960037112236023,
+   "closed_pairs": null
+  },
+  {
+   "step": 632,
+   "positions": 86,
+   "kl": 0.0346740260720253,
+   "active_share": 0.11234250664710999,
+   "loss": 0.2593590319156647,
+   "closed_pairs": null
+  },
+  {
+   "step": 633,
+   "positions": 86,
+   "kl": 0.03374975919723511,
+   "active_share": 0.11146736890077591,
+   "loss": 0.25668448209762573,
+   "closed_pairs": null
+  },
+  {
+   "step": 634,
+   "positions": 86,
+   "kl": 0.03753330186009407,
+   "active_share": 0.11180384457111359,
+   "loss": 0.26114100217819214,
+   "closed_pairs": null
+  },
+  {
+   "step": 635,
+   "positions": 86,
+   "kl": 0.032625243067741394,
+   "active_share": 0.11230549216270447,
+   "loss": 0.2572362422943115,
+   "closed_pairs": null
+  },
+  {
+   "step": 636,
+   "positions": 86,
+   "kl": 0.03457183763384819,
+   "active_share": 0.11224722862243652,
+   "loss": 0.25906628370285034,
+   "closed_pairs": null
+  },
+  {
+   "step": 637,
+   "positions": 86,
+   "kl": 0.032875675708055496,
+   "active_share": 0.1121353805065155,
+   "loss": 0.2571464478969574,
+   "closed_pairs": null
+  },
+  {
+   "step": 638,
+   "positions": 86,
+   "kl": 0.033089615404605865,
+   "active_share": 0.11206869781017303,
+   "loss": 0.25722700357437134,
+   "closed_pairs": null
+  },
+  {
+   "step": 639,
+   "positions": 86,
+   "kl": 0.03187928348779678,
+   "active_share": 0.11146964132785797,
+   "loss": 0.25481855869293213,
+   "closed_pairs": null
+  },
+  {
+   "step": 640,
+   "positions": 86,
+   "kl": 0.032058343291282654,
+   "active_share": 0.11194763332605362,
+   "loss": 0.2559536099433899,
+   "closed_pairs": null
+  },
+  {
+   "step": 641,
+   "positions": 86,
+   "kl": 0.031898826360702515,
+   "active_share": 0.11189711838960648,
+   "loss": 0.25569307804107666,
+   "closed_pairs": null
+  },
+  {
+   "step": 642,
+   "positions": 86,
+   "kl": 0.032408490777015686,
+   "active_share": 0.11159230768680573,
+   "loss": 0.25559312105178833,
+   "closed_pairs": null
+  },
+  {
+   "step": 643,
+   "positions": 86,
+   "kl": 0.03482339158654213,
+   "active_share": 0.11186277866363525,
+   "loss": 0.25854894518852234,
+   "closed_pairs": null
+  },
+  {
+   "step": 644,
+   "positions": 86,
+   "kl": 0.03102458268404007,
+   "active_share": 0.11167623102664948,
+   "loss": 0.2543770372867584,
+   "closed_pairs": null
+  },
+  {
+   "step": 645,
+   "positions": 86,
+   "kl": 0.03358135372400284,
+   "active_share": 0.11196473240852356,
+   "loss": 0.25751081109046936,
+   "closed_pairs": null
+  },
+  {
+   "step": 646,
+   "positions": 86,
+   "kl": 0.029193900525569916,
+   "active_share": 0.11167943477630615,
+   "loss": 0.2525527775287628,
+   "closed_pairs": null
+  },
+  {
+   "step": 647,
+   "positions": 86,
+   "kl": 0.030490215867757797,
+   "active_share": 0.1121198758482933,
+   "loss": 0.2547299563884735,
+   "closed_pairs": null
+  },
+  {
+   "step": 648,
+   "positions": 86,
+   "kl": 0.032637666910886765,
+   "active_share": 0.11189992725849152,
+   "loss": 0.2564375102519989,
+   "closed_pairs": null
+  },
+  {
+   "step": 649,
+   "positions": 86,
+   "kl": 0.03159675374627113,
+   "active_share": 0.11224401742219925,
+   "loss": 0.2560847997665405,
+   "closed_pairs": null
+  },
+  {
+   "step": 650,
+   "positions": 86,
+   "kl": 0.03244104981422424,
+   "active_share": 0.1115037128329277,
+   "loss": 0.25544846057891846,
+   "closed_pairs": null
+  },
+  {
+   "step": 651,
+   "positions": 86,
+   "kl": 0.03390997648239136,
+   "active_share": 0.11174050718545914,
+   "loss": 0.25739097595214844,
+   "closed_pairs": null
+  },
+  {
+   "step": 652,
+   "positions": 86,
+   "kl": 0.03344762697815895,
+   "active_share": 0.11137288808822632,
+   "loss": 0.2561933994293213,
+   "closed_pairs": null
+  },
+  {
+   "step": 653,
+   "positions": 86,
+   "kl": 0.03278959542512894,
+   "active_share": 0.1115475445985794,
+   "loss": 0.25588467717170715,
+   "closed_pairs": null
+  },
+  {
+   "step": 654,
+   "positions": 86,
+   "kl": 0.03240182623267174,
+   "active_share": 0.11139026284217834,
+   "loss": 0.2551823556423187,
+   "closed_pairs": null
+  },
+  {
+   "step": 655,
+   "positions": 86,
+   "kl": 0.03264917433261871,
+   "active_share": 0.11187560111284256,
+   "loss": 0.25640037655830383,
+   "closed_pairs": null
+  },
+  {
+   "step": 656,
+   "positions": 86,
+   "kl": 0.035215865820646286,
+   "active_share": 0.11225511133670807,
+   "loss": 0.25972607731819153,
+   "closed_pairs": null
+  },
+  {
+   "step": 657,
+   "positions": 86,
+   "kl": 0.032701365649700165,
+   "active_share": 0.11238593608140945,
+   "loss": 0.2574732303619385,
+   "closed_pairs": null
+  },
+  {
+   "step": 658,
+   "positions": 86,
+   "kl": 0.03164694458246231,
+   "active_share": 0.11179676651954651,
+   "loss": 0.25524047017097473,
+   "closed_pairs": null
+  },
+  {
+   "step": 659,
+   "positions": 86,
+   "kl": 0.032610367983579636,
+   "active_share": 0.1119430884718895,
+   "loss": 0.2564965486526489,
+   "closed_pairs": null
+  },
+  {
+   "step": 660,
+   "positions": 86,
+   "kl": 0.03368368744850159,
+   "active_share": 0.111618772149086,
+   "loss": 0.2569212317466736,
+   "closed_pairs": null
+  },
+  {
+   "step": 661,
+   "positions": 86,
+   "kl": 0.03181641548871994,
+   "active_share": 0.11128656566143036,
+   "loss": 0.25438955426216125,
+   "closed_pairs": null
+  },
+  {
+   "step": 662,
+   "positions": 86,
+   "kl": 0.03220020607113838,
+   "active_share": 0.11172259598970413,
+   "loss": 0.25564539432525635,
+   "closed_pairs": null
+  },
+  {
+   "step": 663,
+   "positions": 86,
+   "kl": 0.03244921937584877,
+   "active_share": 0.11118500679731369,
+   "loss": 0.25481924414634705,
+   "closed_pairs": null
+  },
+  {
+   "step": 664,
+   "positions": 86,
+   "kl": 0.0314713753759861,
+   "active_share": 0.11214099079370499,
+   "loss": 0.25575336813926697,
+   "closed_pairs": null
+  },
+  {
+   "step": 665,
+   "positions": 86,
+   "kl": 0.03201065957546234,
+   "active_share": 0.11137569695711136,
+   "loss": 0.25476205348968506,
+   "closed_pairs": null
+  },
+  {
+   "step": 666,
+   "positions": 86,
+   "kl": 0.030028263106942177,
+   "active_share": 0.11139600723981857,
+   "loss": 0.25282028317451477,
+   "closed_pairs": null
+  },
+  {
+   "step": 667,
+   "positions": 86,
+   "kl": 0.02970055676996708,
+   "active_share": 0.1114935576915741,
+   "loss": 0.2526876628398895,
+   "closed_pairs": null
+  },
+  {
+   "step": 668,
+   "positions": 86,
+   "kl": 0.03154664859175682,
+   "active_share": 0.11128602921962738,
+   "loss": 0.2541187107563019,
+   "closed_pairs": null
+  },
+  {
+   "step": 669,
+   "positions": 86,
+   "kl": 0.034813929349184036,
+   "active_share": 0.11106367409229279,
+   "loss": 0.2569412887096405,
+   "closed_pairs": null
+  },
+  {
+   "step": 670,
+   "positions": 86,
+   "kl": 0.03248811513185501,
+   "active_share": 0.1115013062953949,
+   "loss": 0.2554907202720642,
+   "closed_pairs": null
+  },
+  {
+   "step": 671,
+   "positions": 86,
+   "kl": 0.0337320938706398,
+   "active_share": 0.11163386702537537,
+   "loss": 0.25699982047080994,
+   "closed_pairs": null
+  },
+  {
+   "step": 672,
+   "positions": 86,
+   "kl": 0.032595444470644,
+   "active_share": 0.11173743009567261,
+   "loss": 0.2560703158378601,
+   "closed_pairs": null
+  },
+  {
+   "step": 673,
+   "positions": 86,
+   "kl": 0.02945493534207344,
+   "active_share": 0.11200816184282303,
+   "loss": 0.2534712553024292,
+   "closed_pairs": null
+  },
+  {
+   "step": 674,
+   "positions": 86,
+   "kl": 0.03289291635155678,
+   "active_share": 0.11161623150110245,
+   "loss": 0.25612539052963257,
+   "closed_pairs": null
+  },
+  {
+   "step": 675,
+   "positions": 86,
+   "kl": 0.033315032720565796,
+   "active_share": 0.11213177442550659,
+   "loss": 0.257578581571579,
+   "closed_pairs": null
+  },
+  {
+   "step": 676,
+   "positions": 86,
+   "kl": 0.030919266864657402,
+   "active_share": 0.11107663810253143,
+   "loss": 0.2530725300312042,
+   "closed_pairs": null
+  },
+  {
+   "step": 677,
+   "positions": 86,
+   "kl": 0.03244825452566147,
+   "active_share": 0.11160794645547867,
+   "loss": 0.2556641399860382,
+   "closed_pairs": null
+  },
+  {
+   "step": 678,
+   "positions": 86,
+   "kl": 0.03159555047750473,
+   "active_share": 0.11121734976768494,
+   "loss": 0.2540302574634552,
+   "closed_pairs": null
+  },
+  {
+   "step": 679,
+   "positions": 86,
+   "kl": 0.03138893470168114,
+   "active_share": 0.1111987754702568,
+   "loss": 0.25378647446632385,
+   "closed_pairs": null
+  },
+  {
+   "step": 680,
+   "positions": 86,
+   "kl": 0.03497133404016495,
+   "active_share": 0.11119970679283142,
+   "loss": 0.2573707401752472,
+   "closed_pairs": null
+  },
+  {
+   "step": 681,
+   "positions": 86,
+   "kl": 0.03232540190219879,
+   "active_share": 0.11126785725355148,
+   "loss": 0.25486111640930176,
+   "closed_pairs": null
+  },
+  {
+   "step": 682,
+   "positions": 86,
+   "kl": 0.03281641751527786,
+   "active_share": 0.11104603111743927,
+   "loss": 0.2549084722995758,
+   "closed_pairs": null
+  },
+  {
+   "step": 683,
+   "positions": 86,
+   "kl": 0.03286769613623619,
+   "active_share": 0.11100714653730392,
+   "loss": 0.25488197803497314,
+   "closed_pairs": null
+  },
+  {
+   "step": 684,
+   "positions": 86,
+   "kl": 0.031076163053512573,
+   "active_share": 0.1114506646990776,
+   "loss": 0.2539774775505066,
+   "closed_pairs": null
+  },
+  {
+   "step": 685,
+   "positions": 86,
+   "kl": 0.03193496912717819,
+   "active_share": 0.11145935207605362,
+   "loss": 0.25485366582870483,
+   "closed_pairs": null
+  },
+  {
+   "step": 686,
+   "positions": 86,
+   "kl": 0.03214068338274956,
+   "active_share": 0.11111832410097122,
+   "loss": 0.2543773353099823,
+   "closed_pairs": null
+  },
+  {
+   "step": 687,
+   "positions": 86,
+   "kl": 0.033612851053476334,
+   "active_share": 0.11155997216701508,
+   "loss": 0.2567327916622162,
+   "closed_pairs": null
+  },
+  {
+   "step": 688,
+   "positions": 86,
+   "kl": 0.03211500868201256,
+   "active_share": 0.11089583486318588,
+   "loss": 0.2539066672325134,
+   "closed_pairs": null
+  },
+  {
+   "step": 689,
+   "positions": 86,
+   "kl": 0.03198602423071861,
+   "active_share": 0.11114732176065445,
+   "loss": 0.2542806565761566,
+   "closed_pairs": null
+  },
+  {
+   "step": 690,
+   "positions": 86,
+   "kl": 0.03182220458984375,
+   "active_share": 0.11131369322538376,
+   "loss": 0.25444960594177246,
+   "closed_pairs": null
+  },
+  {
+   "step": 691,
+   "positions": 86,
+   "kl": 0.031380120664834976,
+   "active_share": 0.11113903671503067,
+   "loss": 0.2536582052707672,
+   "closed_pairs": null
+  },
+  {
+   "step": 692,
+   "positions": 86,
+   "kl": 0.03346500173211098,
+   "active_share": 0.11134175956249237,
+   "loss": 0.2561485171318054,
+   "closed_pairs": null
+  },
+  {
+   "step": 693,
+   "positions": 86,
+   "kl": 0.03122340701520443,
+   "active_share": 0.11088394373655319,
+   "loss": 0.25299128890037537,
+   "closed_pairs": null
+  },
+  {
+   "step": 694,
+   "positions": 86,
+   "kl": 0.031823791563510895,
+   "active_share": 0.11139774322509766,
+   "loss": 0.2546192705631256,
+   "closed_pairs": null
+  },
+  {
+   "step": 695,
+   "positions": 86,
+   "kl": 0.032834626734256744,
+   "active_share": 0.11129070818424225,
+   "loss": 0.25541603565216064,
+   "closed_pairs": null
+  },
+  {
+   "step": 696,
+   "positions": 86,
+   "kl": 0.032378263771533966,
+   "active_share": 0.11144451797008514,
+   "loss": 0.25526729226112366,
+   "closed_pairs": null
+  },
+  {
+   "step": 697,
+   "positions": 86,
+   "kl": 0.03247380256652832,
+   "active_share": 0.11133868247270584,
+   "loss": 0.2551511526107788,
+   "closed_pairs": null
+  },
+  {
+   "step": 698,
+   "positions": 86,
+   "kl": 0.031971994787454605,
+   "active_share": 0.11056496948003769,
+   "loss": 0.2531019449234009,
+   "closed_pairs": null
+  },
+  {
+   "step": 699,
+   "positions": 86,
+   "kl": 0.03380843251943588,
+   "active_share": 0.11066465824842453,
+   "loss": 0.25513774156570435,
+   "closed_pairs": null
+  },
+  {
+   "step": 700,
+   "positions": 86,
+   "kl": 0.03152446821331978,
+   "active_share": 0.11067574471235275,
+   "loss": 0.252875953912735,
+   "closed_pairs": null
+  },
+  {
+   "step": 701,
+   "positions": 86,
+   "kl": 0.03504450246691704,
+   "active_share": 0.11086149513721466,
+   "loss": 0.25676748156547546,
+   "closed_pairs": null
+  },
+  {
+   "step": 702,
+   "positions": 86,
+   "kl": 0.03192770108580589,
+   "active_share": 0.11110149323940277,
+   "loss": 0.25413069128990173,
+   "closed_pairs": null
+  },
+  {
+   "step": 703,
+   "positions": 86,
+   "kl": 0.03263285756111145,
+   "active_share": 0.11119236052036285,
+   "loss": 0.25501757860183716,
+   "closed_pairs": null
+  },
+  {
+   "step": 704,
+   "positions": 86,
+   "kl": 0.031001579016447067,
+   "active_share": 0.1110231801867485,
+   "loss": 0.2530479431152344,
+   "closed_pairs": null
+  },
+  {
+   "step": 705,
+   "positions": 86,
+   "kl": 0.03163010627031326,
+   "active_share": 0.1109936535358429,
+   "loss": 0.25361740589141846,
+   "closed_pairs": null
+  },
+  {
+   "step": 706,
+   "positions": 86,
+   "kl": 0.03349320963025093,
+   "active_share": 0.11066305637359619,
+   "loss": 0.2548193335533142,
+   "closed_pairs": null
+  },
+  {
+   "step": 707,
+   "positions": 86,
+   "kl": 0.03456208482384682,
+   "active_share": 0.11108452081680298,
+   "loss": 0.2567311227321625,
+   "closed_pairs": null
+  },
+  {
+   "step": 708,
+   "positions": 86,
+   "kl": 0.03176863119006157,
+   "active_share": 0.11032229661941528,
+   "loss": 0.25241321325302124,
+   "closed_pairs": null
+  },
+  {
+   "step": 709,
+   "positions": 86,
+   "kl": 0.03159976378083229,
+   "active_share": 0.11049281060695648,
+   "loss": 0.25258538126945496,
+   "closed_pairs": null
+  },
+  {
+   "step": 710,
+   "positions": 86,
+   "kl": 0.03088851273059845,
+   "active_share": 0.11097133904695511,
+   "loss": 0.25283119082450867,
+   "closed_pairs": null
+  },
+  {
+   "step": 711,
+   "positions": 86,
+   "kl": 0.03498800843954086,
+   "active_share": 0.11085080355405807,
+   "loss": 0.2566896080970764,
+   "closed_pairs": null
+  },
+  {
+   "step": 712,
+   "positions": 86,
+   "kl": 0.03306267037987709,
+   "active_share": 0.11107930541038513,
+   "loss": 0.25522127747535706,
+   "closed_pairs": null
+  },
+  {
+   "step": 713,
+   "positions": 86,
+   "kl": 0.031489454209804535,
+   "active_share": 0.11082915216684341,
+   "loss": 0.25314775109291077,
+   "closed_pairs": null
+  },
+  {
+   "step": 714,
+   "positions": 86,
+   "kl": 0.029788510873913765,
+   "active_share": 0.11063192039728165,
+   "loss": 0.2510523498058319,
+   "closed_pairs": null
+  },
+  {
+   "step": 715,
+   "positions": 86,
+   "kl": 0.0329737551510334,
+   "active_share": 0.1112327128648758,
+   "loss": 0.2554391920566559,
+   "closed_pairs": null
+  },
+  {
+   "step": 716,
+   "positions": 86,
+   "kl": 0.03157690912485123,
+   "active_share": 0.1113564521074295,
+   "loss": 0.25428980588912964,
+   "closed_pairs": null
+  },
+  {
+   "step": 717,
+   "positions": 86,
+   "kl": 0.031448639929294586,
+   "active_share": 0.1113668754696846,
+   "loss": 0.2541823983192444,
+   "closed_pairs": null
+  },
+  {
+   "step": 718,
+   "positions": 86,
+   "kl": 0.030415445566177368,
+   "active_share": 0.11082674562931061,
+   "loss": 0.2520689368247986,
+   "closed_pairs": null
+  },
+  {
+   "step": 719,
+   "positions": 86,
+   "kl": 0.03240824118256569,
+   "active_share": 0.1109495535492897,
+   "loss": 0.254307359457016,
+   "closed_pairs": null
+  },
+  {
+   "step": 720,
+   "positions": 86,
+   "kl": 0.032889898866415024,
+   "active_share": 0.11085107177495956,
+   "loss": 0.25459203124046326,
+   "closed_pairs": null
+  },
+  {
+   "step": 721,
+   "positions": 86,
+   "kl": 0.031051358208060265,
+   "active_share": 0.11054639518260956,
+   "loss": 0.2521441578865051,
+   "closed_pairs": null
+  },
+  {
+   "step": 722,
+   "positions": 86,
+   "kl": 0.029447421431541443,
+   "active_share": 0.11045031249523163,
+   "loss": 0.2503480315208435,
+   "closed_pairs": null
+  },
+  {
+   "step": 723,
+   "positions": 86,
+   "kl": 0.03207266703248024,
+   "active_share": 0.11072412133216858,
+   "loss": 0.2535209059715271,
+   "closed_pairs": null
+  },
+  {
+   "step": 724,
+   "positions": 86,
+   "kl": 0.03318856656551361,
+   "active_share": 0.11094407737255096,
+   "loss": 0.25507670640945435,
+   "closed_pairs": null
+  },
+  {
+   "step": 725,
+   "positions": 86,
+   "kl": 0.03327475115656853,
+   "active_share": 0.1105593591928482,
+   "loss": 0.25439345836639404,
+   "closed_pairs": null
+  },
+  {
+   "step": 726,
+   "positions": 86,
+   "kl": 0.032102230936288834,
+   "active_share": 0.11098924279212952,
+   "loss": 0.25408071279525757,
+   "closed_pairs": null
+  },
+  {
+   "step": 727,
+   "positions": 86,
+   "kl": 0.03120112419128418,
+   "active_share": 0.110971599817276,
+   "loss": 0.2531443238258362,
+   "closed_pairs": null
+  },
+  {
+   "step": 728,
+   "positions": 86,
+   "kl": 0.03061644732952118,
+   "active_share": 0.11096959561109543,
+   "loss": 0.25255563855171204,
+   "closed_pairs": null
+  },
+  {
+   "step": 729,
+   "positions": 86,
+   "kl": 0.03136824071407318,
+   "active_share": 0.11063271760940552,
+   "loss": 0.2526336908340454,
+   "closed_pairs": null
+  },
+  {
+   "step": 730,
+   "positions": 86,
+   "kl": 0.03269246593117714,
+   "active_share": 0.11104469746351242,
+   "loss": 0.2547818720340729,
+   "closed_pairs": null
+  },
+  {
+   "step": 731,
+   "positions": 86,
+   "kl": 0.03181285411119461,
+   "active_share": 0.11099525541067123,
+   "loss": 0.2538033723831177,
+   "closed_pairs": null
+  },
+  {
+   "step": 732,
+   "positions": 86,
+   "kl": 0.03162804991006851,
+   "active_share": 0.11119463294744492,
+   "loss": 0.25401732325553894,
+   "closed_pairs": null
+  },
+  {
+   "step": 733,
+   "positions": 86,
+   "kl": 0.034683190286159515,
+   "active_share": 0.11054693162441254,
+   "loss": 0.2557770609855652,
+   "closed_pairs": null
+  },
+  {
+   "step": 734,
+   "positions": 86,
+   "kl": 0.03433685377240181,
+   "active_share": 0.11103320866823196,
+   "loss": 0.25640326738357544,
+   "closed_pairs": null
+  },
+  {
+   "step": 735,
+   "positions": 86,
+   "kl": 0.031772419810295105,
+   "active_share": 0.11040421575307846,
+   "loss": 0.252580851316452,
+   "closed_pairs": null
+  },
+  {
+   "step": 736,
+   "positions": 86,
+   "kl": 0.031674064695835114,
+   "active_share": 0.110469289124012,
+   "loss": 0.2526126503944397,
+   "closed_pairs": null
+  },
+  {
+   "step": 737,
+   "positions": 86,
+   "kl": 0.030745744705200195,
+   "active_share": 0.11083944141864777,
+   "loss": 0.2524246275424957,
+   "closed_pairs": null
+  },
+  {
+   "step": 738,
+   "positions": 86,
+   "kl": 0.032116375863552094,
+   "active_share": 0.11055080592632294,
+   "loss": 0.25321799516677856,
+   "closed_pairs": null
+  },
+  {
+   "step": 739,
+   "positions": 86,
+   "kl": 0.0303494930267334,
+   "active_share": 0.11087966710329056,
+   "loss": 0.2521088123321533,
+   "closed_pairs": null
+  },
+  {
+   "step": 740,
+   "positions": 86,
+   "kl": 0.032791055738925934,
+   "active_share": 0.11096826195716858,
+   "loss": 0.2547275722026825,
+   "closed_pairs": null
+  },
+  {
+   "step": 741,
+   "positions": 86,
+   "kl": 0.03330153599381447,
+   "active_share": 0.11041824519634247,
+   "loss": 0.2541380226612091,
+   "closed_pairs": null
+  },
+  {
+   "step": 742,
+   "positions": 86,
+   "kl": 0.03256853297352791,
+   "active_share": 0.11053022742271423,
+   "loss": 0.25362899899482727,
+   "closed_pairs": null
+  },
+  {
+   "step": 743,
+   "positions": 86,
+   "kl": 0.0325995534658432,
+   "active_share": 0.11049708724021912,
+   "loss": 0.2535937428474426,
+   "closed_pairs": null
+  },
+  {
+   "step": 744,
+   "positions": 86,
+   "kl": 0.03122950904071331,
+   "active_share": 0.1104731634259224,
+   "loss": 0.25217583775520325,
+   "closed_pairs": null
+  },
+  {
+   "step": 745,
+   "positions": 86,
+   "kl": 0.03246684372425079,
+   "active_share": 0.11007468402385712,
+   "loss": 0.2526162266731262,
+   "closed_pairs": null
+  },
+  {
+   "step": 746,
+   "positions": 86,
+   "kl": 0.03052818961441517,
+   "active_share": 0.110811248421669,
+   "loss": 0.25215068459510803,
+   "closed_pairs": null
+  },
+  {
+   "step": 747,
+   "positions": 86,
+   "kl": 0.03464008495211601,
+   "active_share": 0.11029236763715744,
+   "loss": 0.2552248239517212,
+   "closed_pairs": null
+  },
+  {
+   "step": 748,
+   "positions": 86,
+   "kl": 0.03224344924092293,
+   "active_share": 0.11099912971258163,
+   "loss": 0.2542417049407959,
+   "closed_pairs": null
+  },
+  {
+   "step": 749,
+   "positions": 86,
+   "kl": 0.031086593866348267,
+   "active_share": 0.11028822511434555,
+   "loss": 0.2516630291938782,
+   "closed_pairs": null
+  },
+  {
+   "step": 750,
+   "positions": 86,
+   "kl": 0.035941366106271744,
+   "active_share": 0.11041250079870224,
+   "loss": 0.2567663788795471,
+   "closed_pairs": null
+  },
+  {
+   "step": 751,
+   "positions": 86,
+   "kl": 0.03211929276585579,
+   "active_share": 0.1102883592247963,
+   "loss": 0.2526960074901581,
+   "closed_pairs": null
+  },
+  {
+   "step": 752,
+   "positions": 86,
+   "kl": 0.03211968019604683,
+   "active_share": 0.11057405918836594,
+   "loss": 0.2532677948474884,
+   "closed_pairs": null
+  },
+  {
+   "step": 753,
+   "positions": 86,
+   "kl": 0.03150132670998573,
+   "active_share": 0.11095115542411804,
+   "loss": 0.2534036338329315,
+   "closed_pairs": null
+  },
+  {
+   "step": 754,
+   "positions": 86,
+   "kl": 0.03107156790792942,
+   "active_share": 0.1109495535492897,
+   "loss": 0.2529706656932831,
+   "closed_pairs": null
+  },
+  {
+   "step": 755,
+   "positions": 86,
+   "kl": 0.03230571746826172,
+   "active_share": 0.11061868816614151,
+   "loss": 0.25354307889938354,
+   "closed_pairs": null
+  },
+  {
+   "step": 756,
+   "positions": 86,
+   "kl": 0.03278568014502525,
+   "active_share": 0.1108282208442688,
+   "loss": 0.25444212555885315,
+   "closed_pairs": null
+  },
+  {
+   "step": 757,
+   "positions": 86,
+   "kl": 0.03128581866621971,
+   "active_share": 0.11120358109474182,
+   "loss": 0.25369298458099365,
+   "closed_pairs": null
+  },
+  {
+   "step": 758,
+   "positions": 86,
+   "kl": 0.03230602666735649,
+   "active_share": 0.11028514802455902,
+   "loss": 0.25287631154060364,
+   "closed_pairs": null
+  },
+  {
+   "step": 759,
+   "positions": 86,
+   "kl": 0.03168986737728119,
+   "active_share": 0.11084452271461487,
+   "loss": 0.2533789277076721,
+   "closed_pairs": null
+  },
+  {
+   "step": 760,
+   "positions": 86,
+   "kl": 0.03405000641942024,
+   "active_share": 0.1103140115737915,
+   "loss": 0.25467804074287415,
+   "closed_pairs": null
+  },
+  {
+   "step": 761,
+   "positions": 86,
+   "kl": 0.03235998749732971,
+   "active_share": 0.11053396761417389,
+   "loss": 0.2534279227256775,
+   "closed_pairs": null
+  },
+  {
+   "step": 762,
+   "positions": 86,
+   "kl": 0.031866710633039474,
+   "active_share": 0.11114452034235,
+   "loss": 0.2541557550430298,
+   "closed_pairs": null
+  },
+  {
+   "step": 763,
+   "positions": 86,
+   "kl": 0.03425668552517891,
+   "active_share": 0.11099191755056381,
+   "loss": 0.25624051690101624,
+   "closed_pairs": null
+  },
+  {
+   "step": 764,
+   "positions": 86,
+   "kl": 0.03224540129303932,
+   "active_share": 0.11014951765537262,
+   "loss": 0.25254443287849426,
+   "closed_pairs": null
+  },
+  {
+   "step": 765,
+   "positions": 86,
+   "kl": 0.03098047524690628,
+   "active_share": 0.11005984991788864,
+   "loss": 0.25110018253326416,
+   "closed_pairs": null
+  },
+  {
+   "step": 766,
+   "positions": 86,
+   "kl": 0.03090321086347103,
+   "active_share": 0.11059503257274628,
+   "loss": 0.25209328532218933,
+   "closed_pairs": null
+  },
+  {
+   "step": 767,
+   "positions": 86,
+   "kl": 0.03369121626019478,
+   "active_share": 0.11096799373626709,
+   "loss": 0.25562721490859985,
+   "closed_pairs": null
+  },
+  {
+   "step": 768,
+   "positions": 86,
+   "kl": 0.029946578666567802,
+   "active_share": 0.11030612885951996,
+   "loss": 0.2505588233470917,
+   "closed_pairs": null
+  },
+  {
+   "step": 769,
+   "positions": 86,
+   "kl": 0.03219038248062134,
+   "active_share": 0.11075205355882645,
+   "loss": 0.25369447469711304,
+   "closed_pairs": null
+  },
+  {
+   "step": 770,
+   "positions": 86,
+   "kl": 0.030689334496855736,
+   "active_share": 0.11094915121793747,
+   "loss": 0.2525876462459564,
+   "closed_pairs": null
+  },
+  {
+   "step": 771,
+   "positions": 86,
+   "kl": 0.03141515702009201,
+   "active_share": 0.11122389137744904,
+   "loss": 0.2538629472255707,
+   "closed_pairs": null
+  },
+  {
+   "step": 772,
+   "positions": 86,
+   "kl": 0.029254533350467682,
+   "active_share": 0.11037414520978928,
+   "loss": 0.25000283122062683,
+   "closed_pairs": null
+  },
+  {
+   "step": 773,
+   "positions": 86,
+   "kl": 0.030503660440444946,
+   "active_share": 0.11063044518232346,
+   "loss": 0.25176453590393066,
+   "closed_pairs": null
+  },
+  {
+   "step": 774,
+   "positions": 86,
+   "kl": 0.03087879903614521,
+   "active_share": 0.11070113629102707,
+   "loss": 0.2522810697555542,
+   "closed_pairs": null
+  },
+  {
+   "step": 775,
+   "positions": 86,
+   "kl": 0.033284999430179596,
+   "active_share": 0.11046888679265976,
+   "loss": 0.2542227804660797,
+   "closed_pairs": null
+  },
+  {
+   "step": 776,
+   "positions": 86,
+   "kl": 0.0316828191280365,
+   "active_share": 0.1104922741651535,
+   "loss": 0.2526673674583435,
+   "closed_pairs": null
+  },
+  {
+   "step": 777,
+   "positions": 86,
+   "kl": 0.031077520921826363,
+   "active_share": 0.10992809385061264,
+   "loss": 0.2509337067604065,
+   "closed_pairs": null
+  },
+  {
+   "step": 778,
+   "positions": 86,
+   "kl": 0.030337650328874588,
+   "active_share": 0.11037494987249374,
+   "loss": 0.2510875463485718,
+   "closed_pairs": null
+  },
+  {
+   "step": 779,
+   "positions": 86,
+   "kl": 0.03103017434477806,
+   "active_share": 0.11034461110830307,
+   "loss": 0.2517193853855133,
+   "closed_pairs": null
+  },
+  {
+   "step": 780,
+   "positions": 86,
+   "kl": 0.03373401239514351,
+   "active_share": 0.1108386442065239,
+   "loss": 0.255411297082901,
+   "closed_pairs": null
+  },
+  {
+   "step": 781,
+   "positions": 86,
+   "kl": 0.03097609244287014,
+   "active_share": 0.11065597087144852,
+   "loss": 0.2522880434989929,
+   "closed_pairs": null
+  },
+  {
+   "step": 782,
+   "positions": 86,
+   "kl": 0.03305640444159508,
+   "active_share": 0.11045645922422409,
+   "loss": 0.25396931171417236,
+   "closed_pairs": null
+  },
+  {
+   "step": 783,
+   "positions": 86,
+   "kl": 0.03263990208506584,
+   "active_share": 0.11043975502252579,
+   "loss": 0.2535194158554077,
+   "closed_pairs": null
+  },
+  {
+   "step": 784,
+   "positions": 86,
+   "kl": 0.03236497566103935,
+   "active_share": 0.11040100455284119,
+   "loss": 0.25316697359085083,
+   "closed_pairs": null
+  },
+  {
+   "step": 785,
+   "positions": 86,
+   "kl": 0.032783057540655136,
+   "active_share": 0.11064581573009491,
+   "loss": 0.25407469272613525,
+   "closed_pairs": null
+  },
+  {
+   "step": 786,
+   "positions": 86,
+   "kl": 0.03317302465438843,
+   "active_share": 0.11019401252269745,
+   "loss": 0.2535610496997833,
+   "closed_pairs": null
+  },
+  {
+   "step": 787,
+   "positions": 86,
+   "kl": 0.03229939937591553,
+   "active_share": 0.11086149513721466,
+   "loss": 0.25402238965034485,
+   "closed_pairs": null
+  },
+  {
+   "step": 788,
+   "positions": 86,
+   "kl": 0.03153982385993004,
+   "active_share": 0.11016915738582611,
+   "loss": 0.25187814235687256,
+   "closed_pairs": null
+  },
+  {
+   "step": 789,
+   "positions": 86,
+   "kl": 0.03406217694282532,
+   "active_share": 0.11083182692527771,
+   "loss": 0.25572583079338074,
+   "closed_pairs": null
+  },
+  {
+   "step": 790,
+   "positions": 86,
+   "kl": 0.033418893814086914,
+   "active_share": 0.11087124794721603,
+   "loss": 0.2551614046096802,
+   "closed_pairs": null
+  },
+  {
+   "step": 791,
+   "positions": 86,
+   "kl": 0.0317896343767643,
+   "active_share": 0.11062857508659363,
+   "loss": 0.25304678082466125,
+   "closed_pairs": null
+  },
+  {
+   "step": 792,
+   "positions": 86,
+   "kl": 0.032687701284885406,
+   "active_share": 0.11073882132768631,
+   "loss": 0.2541653513908386,
+   "closed_pairs": null
+  },
+  {
+   "step": 793,
+   "positions": 86,
+   "kl": 0.03073872998356819,
+   "active_share": 0.1106204241514206,
+   "loss": 0.2519795894622803,
+   "closed_pairs": null
+  },
+  {
+   "step": 794,
+   "positions": 86,
+   "kl": 0.03230045735836029,
+   "active_share": 0.11042933911085129,
+   "loss": 0.25315913558006287,
+   "closed_pairs": null
+  },
+  {
+   "step": 795,
+   "positions": 86,
+   "kl": 0.030594898387789726,
+   "active_share": 0.11019975692033768,
+   "loss": 0.25099441409111023,
+   "closed_pairs": null
+  },
+  {
+   "step": 796,
+   "positions": 86,
+   "kl": 0.03236762434244156,
+   "active_share": 0.1098543256521225,
+   "loss": 0.25207626819610596,
+   "closed_pairs": null
+  },
+  {
+   "step": 797,
+   "positions": 86,
+   "kl": 0.03249715641140938,
+   "active_share": 0.10988239198923111,
+   "loss": 0.2522619366645813,
+   "closed_pairs": null
+  },
+  {
+   "step": 798,
+   "positions": 86,
+   "kl": 0.030244039371609688,
+   "active_share": 0.11001615226268768,
+   "loss": 0.2502763569355011,
+   "closed_pairs": null
+  },
+  {
+   "step": 799,
+   "positions": 86,
+   "kl": 0.033073972910642624,
+   "active_share": 0.1098710298538208,
+   "loss": 0.25281602144241333,
+   "closed_pairs": null
+  },
+  {
+   "step": 800,
+   "positions": 86,
+   "kl": 0.03245234116911888,
+   "active_share": 0.11012880504131317,
+   "loss": 0.2527099549770355,
+   "closed_pairs": null
+  },
+  {
+   "step": 801,
+   "positions": 86,
+   "kl": 0.032696545124053955,
+   "active_share": 0.11006786674261093,
+   "loss": 0.252832293510437,
+   "closed_pairs": null
+  },
+  {
+   "step": 802,
+   "positions": 86,
+   "kl": 0.03076423890888691,
+   "active_share": 0.10971695929765701,
+   "loss": 0.2501981556415558,
+   "closed_pairs": null
+  },
+  {
+   "step": 803,
+   "positions": 86,
+   "kl": 0.03188770264387131,
+   "active_share": 0.11031695455312729,
+   "loss": 0.2525216042995453,
+   "closed_pairs": null
+  },
+  {
+   "step": 804,
+   "positions": 86,
+   "kl": 0.03198809176683426,
+   "active_share": 0.1104910746216774,
+   "loss": 0.25297024846076965,
+   "closed_pairs": null
+  },
+  {
+   "step": 805,
+   "positions": 86,
+   "kl": 0.031534697860479355,
+   "active_share": 0.11013200879096985,
+   "loss": 0.25179871916770935,
+   "closed_pairs": null
+  },
+  {
+   "step": 806,
+   "positions": 86,
+   "kl": 0.03175919130444527,
+   "active_share": 0.10961072146892548,
+   "loss": 0.2509806454181671,
+   "closed_pairs": null
+  },
+  {
+   "step": 807,
+   "positions": 86,
+   "kl": 0.03053971752524376,
+   "active_share": 0.10978978872299194,
+   "loss": 0.25011929869651794,
+   "closed_pairs": null
+  },
+  {
+   "step": 808,
+   "positions": 86,
+   "kl": 0.029639044776558876,
+   "active_share": 0.10989388078451157,
+   "loss": 0.24942681193351746,
+   "closed_pairs": null
+  },
+  {
+   "step": 809,
+   "positions": 86,
+   "kl": 0.030520303174853325,
+   "active_share": 0.10951651632785797,
+   "loss": 0.24955333769321442,
+   "closed_pairs": null
+  },
+  {
+   "step": 810,
+   "positions": 86,
+   "kl": 0.031675949692726135,
+   "active_share": 0.11005143076181412,
+   "loss": 0.25177881121635437,
+   "closed_pairs": null
+  },
+  {
+   "step": 811,
+   "positions": 86,
+   "kl": 0.02921966090798378,
+   "active_share": 0.11016635596752167,
+   "loss": 0.24955236911773682,
+   "closed_pairs": null
+  },
+  {
+   "step": 812,
+   "positions": 86,
+   "kl": 0.03074689768254757,
+   "active_share": 0.1097806990146637,
+   "loss": 0.2503083050251007,
+   "closed_pairs": null
+  },
+  {
+   "step": 813,
+   "positions": 86,
+   "kl": 0.032028138637542725,
+   "active_share": 0.11042920500040054,
+   "loss": 0.2528865337371826,
+   "closed_pairs": null
+  },
+  {
+   "step": 814,
+   "positions": 86,
+   "kl": 0.03271400183439255,
+   "active_share": 0.11033753305673599,
+   "loss": 0.25338906049728394,
+   "closed_pairs": null
+  },
+  {
+   "step": 815,
+   "positions": 86,
+   "kl": 0.03363712504506111,
+   "active_share": 0.11058501154184341,
+   "loss": 0.25480714440345764,
+   "closed_pairs": null
+  },
+  {
+   "step": 816,
+   "positions": 86,
+   "kl": 0.032460521906614304,
+   "active_share": 0.11013882607221603,
+   "loss": 0.25273817777633667,
+   "closed_pairs": null
+  },
+  {
+   "step": 817,
+   "positions": 86,
+   "kl": 0.031097445636987686,
+   "active_share": 0.11067855358123779,
+   "loss": 0.252454549074173,
+   "closed_pairs": null
+  },
+  {
+   "step": 818,
+   "positions": 86,
+   "kl": 0.031440697610378265,
+   "active_share": 0.11024171859025955,
+   "loss": 0.2519241273403168,
+   "closed_pairs": null
+  },
+  {
+   "step": 819,
+   "positions": 86,
+   "kl": 0.031550608575344086,
+   "active_share": 0.11052782088518143,
+   "loss": 0.25260624289512634,
+   "closed_pairs": null
+  },
+  {
+   "step": 820,
+   "positions": 86,
+   "kl": 0.031087398529052734,
+   "active_share": 0.11061535030603409,
+   "loss": 0.2523180842399597,
+   "closed_pairs": null
+  },
+  {
+   "step": 821,
+   "positions": 86,
+   "kl": 0.03006991185247898,
+   "active_share": 0.11021125316619873,
+   "loss": 0.2504924237728119,
+   "closed_pairs": null
+  },
+  {
+   "step": 822,
+   "positions": 86,
+   "kl": 0.030276605859398842,
+   "active_share": 0.11012479662895203,
+   "loss": 0.25052618980407715,
+   "closed_pairs": null
+  },
+  {
+   "step": 823,
+   "positions": 86,
+   "kl": 0.03180243819952011,
+   "active_share": 0.11018345504999161,
+   "loss": 0.25216934084892273,
+   "closed_pairs": null
+  },
+  {
+   "step": 824,
+   "positions": 86,
+   "kl": 0.03110019862651825,
+   "active_share": 0.11018626391887665,
+   "loss": 0.25147271156311035,
+   "closed_pairs": null
+  },
+  {
+   "step": 825,
+   "positions": 86,
+   "kl": 0.03288422152400017,
+   "active_share": 0.10997539758682251,
+   "loss": 0.2528350055217743,
+   "closed_pairs": null
+  },
+  {
+   "step": 826,
+   "positions": 86,
+   "kl": 0.03391013294458389,
+   "active_share": 0.10969330370426178,
+   "loss": 0.25329673290252686,
+   "closed_pairs": null
+  },
+  {
+   "step": 827,
+   "positions": 86,
+   "kl": 0.03201259672641754,
+   "active_share": 0.10977108031511307,
+   "loss": 0.2515547573566437,
+   "closed_pairs": null
+  },
+  {
+   "step": 828,
+   "positions": 86,
+   "kl": 0.029882369562983513,
+   "active_share": 0.10970640182495117,
+   "loss": 0.249295175075531,
+   "closed_pairs": null
+  },
+  {
+   "step": 829,
+   "positions": 86,
+   "kl": 0.03025006130337715,
+   "active_share": 0.10998287796974182,
+   "loss": 0.2502158284187317,
+   "closed_pairs": null
+  },
+  {
+   "step": 830,
+   "positions": 86,
+   "kl": 0.032302457839250565,
+   "active_share": 0.10986368358135223,
+   "loss": 0.2520298361778259,
+   "closed_pairs": null
+  },
+  {
+   "step": 831,
+   "positions": 86,
+   "kl": 0.029024239629507065,
+   "active_share": 0.10958532989025116,
+   "loss": 0.24819490313529968,
+   "closed_pairs": null
+  },
+  {
+   "step": 832,
+   "positions": 86,
+   "kl": 0.03047065995633602,
+   "active_share": 0.10920769721269608,
+   "loss": 0.24888604879379272,
+   "closed_pairs": null
+  },
+  {
+   "step": 833,
+   "positions": 86,
+   "kl": 0.03184819594025612,
+   "active_share": 0.10948043316602707,
+   "loss": 0.25080907344818115,
+   "closed_pairs": null
+  },
+  {
+   "step": 834,
+   "positions": 86,
+   "kl": 0.03300629183650017,
+   "active_share": 0.10926675796508789,
+   "loss": 0.25153979659080505,
+   "closed_pairs": null
+  },
+  {
+   "step": 835,
+   "positions": 86,
+   "kl": 0.03061886690557003,
+   "active_share": 0.1094110831618309,
+   "loss": 0.2494410276412964,
+   "closed_pairs": null
+  },
+  {
+   "step": 836,
+   "positions": 86,
+   "kl": 0.03110174834728241,
+   "active_share": 0.10960163921117783,
+   "loss": 0.25030502676963806,
+   "closed_pairs": null
+  },
+  {
+   "step": 837,
+   "positions": 86,
+   "kl": 0.03344665467739105,
+   "active_share": 0.10973860323429108,
+   "loss": 0.252923846244812,
+   "closed_pairs": null
+  },
+  {
+   "step": 838,
+   "positions": 86,
+   "kl": 0.03145618736743927,
+   "active_share": 0.10946319252252579,
+   "loss": 0.25038257241249084,
+   "closed_pairs": null
+  },
+  {
+   "step": 839,
+   "positions": 86,
+   "kl": 0.03115629032254219,
+   "active_share": 0.109840027987957,
+   "loss": 0.2508363425731659,
+   "closed_pairs": null
+  },
+  {
+   "step": 840,
+   "positions": 86,
+   "kl": 0.03330574929714203,
+   "active_share": 0.10968849807977676,
+   "loss": 0.25268274545669556,
+   "closed_pairs": null
+  },
+  {
+   "step": 841,
+   "positions": 86,
+   "kl": 0.03265893831849098,
+   "active_share": 0.10989000648260117,
+   "loss": 0.2524389624595642,
+   "closed_pairs": null
+  },
+  {
+   "step": 842,
+   "positions": 86,
+   "kl": 0.0326683335006237,
+   "active_share": 0.10988025367259979,
+   "loss": 0.2524288296699524,
+   "closed_pairs": null
+  },
+  {
+   "step": 843,
+   "positions": 86,
+   "kl": 0.03229052945971489,
+   "active_share": 0.10951931774616241,
+   "loss": 0.2513291537761688,
+   "closed_pairs": null
+  },
+  {
+   "step": 844,
+   "positions": 86,
+   "kl": 0.030819183215498924,
+   "active_share": 0.10943660140037537,
+   "loss": 0.2496923804283142,
+   "closed_pairs": null
+  },
+  {
+   "step": 845,
+   "positions": 86,
+   "kl": 0.032857127487659454,
+   "active_share": 0.11016421765089035,
+   "loss": 0.25318557024002075,
+   "closed_pairs": null
+  },
+  {
+   "step": 846,
+   "positions": 86,
+   "kl": 0.031041378155350685,
+   "active_share": 0.11015098541975021,
+   "loss": 0.25134333968162537,
+   "closed_pairs": null
+  },
+  {
+   "step": 847,
+   "positions": 86,
+   "kl": 0.030535481870174408,
+   "active_share": 0.11005116254091263,
+   "loss": 0.25063779950141907,
+   "closed_pairs": null
+  },
+  {
+   "step": 848,
+   "positions": 86,
+   "kl": 0.03215182572603226,
+   "active_share": 0.1102638989686966,
+   "loss": 0.25267961621284485,
+   "closed_pairs": null
+  },
+  {
+   "step": 849,
+   "positions": 86,
+   "kl": 0.03444915637373924,
+   "active_share": 0.11016996204853058,
+   "loss": 0.2547890841960907,
+   "closed_pairs": null
+  },
+  {
+   "step": 850,
+   "positions": 86,
+   "kl": 0.0350712426006794,
+   "active_share": 0.11062416434288025,
+   "loss": 0.2563195824623108,
+   "closed_pairs": null
+  },
+  {
+   "step": 851,
+   "positions": 86,
+   "kl": 0.03301059827208519,
+   "active_share": 0.1105104461312294,
+   "loss": 0.2540314793586731,
+   "closed_pairs": null
+  },
+  {
+   "step": 852,
+   "positions": 86,
+   "kl": 0.03044252097606659,
+   "active_share": 0.1101098284125328,
+   "loss": 0.2506621778011322,
+   "closed_pairs": null
+  },
+  {
+   "step": 853,
+   "positions": 86,
+   "kl": 0.03329799324274063,
+   "active_share": 0.11013174057006836,
+   "loss": 0.25356146693229675,
+   "closed_pairs": null
+  },
+  {
+   "step": 854,
+   "positions": 86,
+   "kl": 0.030585618689656258,
+   "active_share": 0.1100597158074379,
+   "loss": 0.2507050633430481,
+   "closed_pairs": null
+  },
+  {
+   "step": 855,
+   "positions": 86,
+   "kl": 0.03085719607770443,
+   "active_share": 0.1095866709947586,
+   "loss": 0.2500305473804474,
+   "closed_pairs": null
+  },
+  {
+   "step": 856,
+   "positions": 86,
+   "kl": 0.030309097841382027,
+   "active_share": 0.10985659807920456,
+   "loss": 0.250022292137146,
+   "closed_pairs": null
+  },
+  {
+   "step": 857,
+   "positions": 86,
+   "kl": 0.032406341284513474,
+   "active_share": 0.1101190447807312,
+   "loss": 0.252644419670105,
+   "closed_pairs": null
+  },
+  {
+   "step": 858,
+   "positions": 86,
+   "kl": 0.034454382956027985,
+   "active_share": 0.10976332426071167,
+   "loss": 0.2539810240268707,
+   "closed_pairs": null
+  },
+  {
+   "step": 859,
+   "positions": 86,
+   "kl": 0.030718155205249786,
+   "active_share": 0.1099085807800293,
+   "loss": 0.2505353093147278,
+   "closed_pairs": null
+  },
+  {
+   "step": 860,
+   "positions": 86,
+   "kl": 0.03152010589838028,
+   "active_share": 0.11006786674261093,
+   "loss": 0.25165584683418274,
+   "closed_pairs": null
+  },
+  {
+   "step": 861,
+   "positions": 86,
+   "kl": 0.034176137298345566,
+   "active_share": 0.11020791530609131,
+   "loss": 0.2545919716358185,
+   "closed_pairs": null
+  },
+  {
+   "step": 862,
+   "positions": 86,
+   "kl": 0.031680718064308167,
+   "active_share": 0.1104910746216774,
+   "loss": 0.25266286730766296,
+   "closed_pairs": null
+  },
+  {
+   "step": 863,
+   "positions": 86,
+   "kl": 0.03197299316525459,
+   "active_share": 0.10973620414733887,
+   "loss": 0.2514454126358032,
+   "closed_pairs": null
+  },
+  {
+   "step": 864,
+   "positions": 86,
+   "kl": 0.034406017512083054,
+   "active_share": 0.1098388284444809,
+   "loss": 0.25408366322517395,
+   "closed_pairs": null
+  },
+  {
+   "step": 865,
+   "positions": 86,
+   "kl": 0.030036499723792076,
+   "active_share": 0.10976546257734299,
+   "loss": 0.2495674192905426,
+   "closed_pairs": null
+  },
+  {
+   "step": 866,
+   "positions": 86,
+   "kl": 0.0320245586335659,
+   "active_share": 0.1098582074046135,
+   "loss": 0.251740962266922,
+   "closed_pairs": null
+  },
+  {
+   "step": 867,
+   "positions": 86,
+   "kl": 0.03140585869550705,
+   "active_share": 0.10941068083047867,
+   "loss": 0.2502272129058838,
+   "closed_pairs": null
+  },
+  {
+   "step": 868,
+   "positions": 86,
+   "kl": 0.030993029475212097,
+   "active_share": 0.10922413319349289,
+   "loss": 0.24944129586219788,
+   "closed_pairs": null
+  },
+  {
+   "step": 869,
+   "positions": 86,
+   "kl": 0.03289713338017464,
+   "active_share": 0.10937794297933578,
+   "loss": 0.2516530156135559,
+   "closed_pairs": null
+  },
+  {
+   "step": 870,
+   "positions": 86,
+   "kl": 0.0303261186927557,
+   "active_share": 0.10933825373649597,
+   "loss": 0.2490026205778122,
+   "closed_pairs": null
+  },
+  {
+   "step": 871,
+   "positions": 86,
+   "kl": 0.029910972341895103,
+   "active_share": 0.10979513078927994,
+   "loss": 0.24950122833251953,
+   "closed_pairs": null
+  },
+  {
+   "step": 872,
+   "positions": 86,
+   "kl": 0.03147504851222038,
+   "active_share": 0.10977896302938461,
+   "loss": 0.2510329782962799,
+   "closed_pairs": null
+  },
+  {
+   "step": 873,
+   "positions": 86,
+   "kl": 0.03139708936214447,
+   "active_share": 0.10953281819820404,
+   "loss": 0.25046271085739136,
+   "closed_pairs": null
+  },
+  {
+   "step": 874,
+   "positions": 86,
+   "kl": 0.03166719153523445,
+   "active_share": 0.10959775745868683,
+   "loss": 0.250862717628479,
+   "closed_pairs": null
+  },
+  {
+   "step": 875,
+   "positions": 86,
+   "kl": 0.03152559697628021,
+   "active_share": 0.10961553454399109,
+   "loss": 0.2507566809654236,
+   "closed_pairs": null
+  },
+  {
+   "step": 876,
+   "positions": 86,
+   "kl": 0.03331485390663147,
+   "active_share": 0.10956662148237228,
+   "loss": 0.25244808197021484,
+   "closed_pairs": null
+  },
+  {
+   "step": 877,
+   "positions": 86,
+   "kl": 0.030479619279503822,
+   "active_share": 0.10960578173398972,
+   "loss": 0.2496911883354187,
+   "closed_pairs": null
+  },
+  {
+   "step": 878,
+   "positions": 86,
+   "kl": 0.029629865661263466,
+   "active_share": 0.11009526252746582,
+   "loss": 0.24982039630413055,
+   "closed_pairs": null
+  },
+  {
+   "step": 879,
+   "positions": 86,
+   "kl": 0.03173467144370079,
+   "active_share": 0.11004595458507538,
+   "loss": 0.25182658433914185,
+   "closed_pairs": null
+  },
+  {
+   "step": 880,
+   "positions": 86,
+   "kl": 0.031396377831697464,
+   "active_share": 0.11000038683414459,
+   "loss": 0.25139716267585754,
+   "closed_pairs": null
+  },
+  {
+   "step": 881,
+   "positions": 86,
+   "kl": 0.03129708021879196,
+   "active_share": 0.10980889201164246,
+   "loss": 0.25091487169265747,
+   "closed_pairs": null
+  },
+  {
+   "step": 882,
+   "positions": 86,
+   "kl": 0.0324920155107975,
+   "active_share": 0.10955286026000977,
+   "loss": 0.25159773230552673,
+   "closed_pairs": null
+  },
+  {
+   "step": 883,
+   "positions": 86,
+   "kl": 0.031494591385126114,
+   "active_share": 0.10959989577531815,
+   "loss": 0.2506943941116333,
+   "closed_pairs": null
+  },
+  {
+   "step": 884,
+   "positions": 86,
+   "kl": 0.03060661070048809,
+   "active_share": 0.10952065885066986,
+   "loss": 0.24964793026447296,
+   "closed_pairs": null
+  },
+  {
+   "step": 885,
+   "positions": 86,
+   "kl": 0.02954658307135105,
+   "active_share": 0.10981570929288864,
+   "loss": 0.24917800724506378,
+   "closed_pairs": null
+  },
+  {
+   "step": 886,
+   "positions": 86,
+   "kl": 0.03156912326812744,
+   "active_share": 0.10981424152851105,
+   "loss": 0.25119760632514954,
+   "closed_pairs": null
+  },
+  {
+   "step": 887,
+   "positions": 86,
+   "kl": 0.03210509568452835,
+   "active_share": 0.10998395085334778,
+   "loss": 0.2520729899406433,
+   "closed_pairs": null
+  },
+  {
+   "step": 888,
+   "positions": 86,
+   "kl": 0.03317926451563835,
+   "active_share": 0.10994052141904831,
+   "loss": 0.25306031107902527,
+   "closed_pairs": null
+  },
+  {
+   "step": 889,
+   "positions": 86,
+   "kl": 0.03306117281317711,
+   "active_share": 0.10992849618196487,
+   "loss": 0.25291815400123596,
+   "closed_pairs": null
+  },
+  {
+   "step": 890,
+   "positions": 86,
+   "kl": 0.031195856630802155,
+   "active_share": 0.10996002703905106,
+   "loss": 0.25111591815948486,
+   "closed_pairs": null
+  },
+  {
+   "step": 891,
+   "positions": 86,
+   "kl": 0.03115285187959671,
+   "active_share": 0.10964199155569077,
+   "loss": 0.25043684244155884,
+   "closed_pairs": null
+  },
+  {
+   "step": 892,
+   "positions": 86,
+   "kl": 0.03281243517994881,
+   "active_share": 0.10985206067562103,
+   "loss": 0.25251656770706177,
+   "closed_pairs": null
+  },
+  {
+   "step": 893,
+   "positions": 86,
+   "kl": 0.03153688833117485,
+   "active_share": 0.10991472750902176,
+   "loss": 0.25136634707450867,
+   "closed_pairs": null
+  },
+  {
+   "step": 894,
+   "positions": 86,
+   "kl": 0.032041460275650024,
+   "active_share": 0.10947989672422409,
+   "loss": 0.251001238822937,
+   "closed_pairs": null
+  },
+  {
+   "step": 895,
+   "positions": 86,
+   "kl": 0.03143617883324623,
+   "active_share": 0.10950609296560287,
+   "loss": 0.2504483759403229,
+   "closed_pairs": null
+  },
+  {
+   "step": 896,
+   "positions": 86,
+   "kl": 0.03183355927467346,
+   "active_share": 0.10971709340810776,
+   "loss": 0.2512677311897278,
+   "closed_pairs": null
+  },
+  {
+   "step": 897,
+   "positions": 86,
+   "kl": 0.03161700814962387,
+   "active_share": 0.10998314619064331,
+   "loss": 0.2515833079814911,
+   "closed_pairs": null
+  },
+  {
+   "step": 898,
+   "positions": 86,
+   "kl": 0.030814142897725105,
+   "active_share": 0.10970800369977951,
+   "loss": 0.25023016333580017,
+   "closed_pairs": null
+  },
+  {
+   "step": 899,
+   "positions": 86,
+   "kl": 0.03054412640631199,
+   "active_share": 0.10999664664268494,
+   "loss": 0.2505374252796173,
+   "closed_pairs": null
+  },
+  {
+   "step": 900,
+   "positions": 86,
+   "kl": 0.031259242445230484,
+   "active_share": 0.1099163293838501,
+   "loss": 0.2510918974876404,
+   "closed_pairs": null
+  },
+  {
+   "step": 901,
+   "positions": 86,
+   "kl": 0.0326891764998436,
+   "active_share": 0.10932475328445435,
+   "loss": 0.2513386905193329,
+   "closed_pairs": null
+  },
+  {
+   "step": 902,
+   "positions": 86,
+   "kl": 0.03095872513949871,
+   "active_share": 0.1089615523815155,
+   "loss": 0.24888183176517487,
+   "closed_pairs": null
+  },
+  {
+   "step": 903,
+   "positions": 86,
+   "kl": 0.030643917620182037,
+   "active_share": 0.10938034951686859,
+   "loss": 0.24940460920333862,
+   "closed_pairs": null
+  },
+  {
+   "step": 904,
+   "positions": 86,
+   "kl": 0.03260323777794838,
+   "active_share": 0.1096552237868309,
+   "loss": 0.2519136965274811,
+   "closed_pairs": null
+  },
+  {
+   "step": 905,
+   "positions": 86,
+   "kl": 0.030346684157848358,
+   "active_share": 0.11031641811132431,
+   "loss": 0.2509795129299164,
+   "closed_pairs": null
+  },
+  {
+   "step": 906,
+   "positions": 86,
+   "kl": 0.030591527000069618,
+   "active_share": 0.10922426730394363,
+   "loss": 0.24904006719589233,
+   "closed_pairs": null
+  },
+  {
+   "step": 907,
+   "positions": 86,
+   "kl": 0.03040385991334915,
+   "active_share": 0.10930337756872177,
+   "loss": 0.2490106225013733,
+   "closed_pairs": null
+  },
+  {
+   "step": 908,
+   "positions": 86,
+   "kl": 0.02990410476922989,
+   "active_share": 0.10959575325250626,
+   "loss": 0.249095618724823,
+   "closed_pairs": null
+  },
+  {
+   "step": 909,
+   "positions": 86,
+   "kl": 0.029458411037921906,
+   "active_share": 0.10950902849435806,
+   "loss": 0.24847647547721863,
+   "closed_pairs": null
+  },
+  {
+   "step": 910,
+   "positions": 86,
+   "kl": 0.02898920141160488,
+   "active_share": 0.1095970943570137,
+   "loss": 0.24818338453769684,
+   "closed_pairs": null
+  },
+  {
+   "step": 911,
+   "positions": 86,
+   "kl": 0.02982534095644951,
+   "active_share": 0.10949045419692993,
+   "loss": 0.24880625307559967,
+   "closed_pairs": null
+  },
+  {
+   "step": 912,
+   "positions": 86,
+   "kl": 0.031282778829336166,
+   "active_share": 0.10943379998207092,
+   "loss": 0.2501503825187683,
+   "closed_pairs": null
+  },
+  {
+   "step": 913,
+   "positions": 86,
+   "kl": 0.02974660135805607,
+   "active_share": 0.10991206020116806,
+   "loss": 0.24957072734832764,
+   "closed_pairs": null
+  },
+  {
+   "step": 914,
+   "positions": 86,
+   "kl": 0.0350729301571846,
+   "active_share": 0.10951397567987442,
+   "loss": 0.25410088896751404,
+   "closed_pairs": null
+  },
+  {
+   "step": 915,
+   "positions": 86,
+   "kl": 0.030972832813858986,
+   "active_share": 0.10926943272352219,
+   "loss": 0.2495117038488388,
+   "closed_pairs": null
+  },
+  {
+   "step": 916,
+   "positions": 86,
+   "kl": 0.030648384243249893,
+   "active_share": 0.10947829484939575,
+   "loss": 0.2496049702167511,
+   "closed_pairs": null
+  },
+  {
+   "step": 917,
+   "positions": 86,
+   "kl": 0.031530093401670456,
+   "active_share": 0.10935602337121964,
+   "loss": 0.2502421438694,
+   "closed_pairs": null
+  },
+  {
+   "step": 918,
+   "positions": 86,
+   "kl": 0.029433811083436012,
+   "active_share": 0.10997459292411804,
+   "loss": 0.24938300251960754,
+   "closed_pairs": null
+  },
+  {
+   "step": 919,
+   "positions": 86,
+   "kl": 0.030947556719183922,
+   "active_share": 0.11019615083932877,
+   "loss": 0.251339852809906,
+   "closed_pairs": null
+  },
+  {
+   "step": 920,
+   "positions": 86,
+   "kl": 0.030985884368419647,
+   "active_share": 0.11021485924720764,
+   "loss": 0.2514156103134155,
+   "closed_pairs": null
+  },
+  {
+   "step": 921,
+   "positions": 86,
+   "kl": 0.031867604702711105,
+   "active_share": 0.10974355041980743,
+   "loss": 0.2513546943664551,
+   "closed_pairs": null
+  },
+  {
+   "step": 922,
+   "positions": 86,
+   "kl": 0.03231871500611305,
+   "active_share": 0.11010488122701645,
+   "loss": 0.25252848863601685,
+   "closed_pairs": null
+  },
+  {
+   "step": 923,
+   "positions": 86,
+   "kl": 0.03108089789748192,
+   "active_share": 0.110150046646595,
+   "loss": 0.251380980014801,
+   "closed_pairs": null
+  },
+  {
+   "step": 924,
+   "positions": 86,
+   "kl": 0.03175260126590729,
+   "active_share": 0.1097378060221672,
+   "loss": 0.2512282133102417,
+   "closed_pairs": null
+  },
+  {
+   "step": 925,
+   "positions": 86,
+   "kl": 0.031623441725969315,
+   "active_share": 0.10988318920135498,
+   "loss": 0.25138983130455017,
+   "closed_pairs": null
+  },
+  {
+   "step": 926,
+   "positions": 86,
+   "kl": 0.03410399332642555,
+   "active_share": 0.10942858457565308,
+   "loss": 0.2529611587524414,
+   "closed_pairs": null
+  },
+  {
+   "step": 927,
+   "positions": 86,
+   "kl": 0.031200053170323372,
+   "active_share": 0.10978817939758301,
+   "loss": 0.25077641010284424,
+   "closed_pairs": null
+  },
+  {
+   "step": 928,
+   "positions": 86,
+   "kl": 0.0328989177942276,
+   "active_share": 0.11009659618139267,
+   "loss": 0.25309211015701294,
+   "closed_pairs": null
+  },
+  {
+   "step": 929,
+   "positions": 86,
+   "kl": 0.030034644529223442,
+   "active_share": 0.11031094193458557,
+   "loss": 0.25065651535987854,
+   "closed_pairs": null
+  },
+  {
+   "step": 930,
+   "positions": 86,
+   "kl": 0.03074907325208187,
+   "active_share": 0.11038697510957718,
+   "loss": 0.2515230178833008,
+   "closed_pairs": null
+  },
+  {
+   "step": 931,
+   "positions": 86,
+   "kl": 0.03390566632151604,
+   "active_share": 0.10956916213035583,
+   "loss": 0.2530439794063568,
+   "closed_pairs": null
+  },
+  {
+   "step": 932,
+   "positions": 86,
+   "kl": 0.032045409083366394,
+   "active_share": 0.1097339317202568,
+   "loss": 0.25151327252388,
+   "closed_pairs": null
+  },
+  {
+   "step": 933,
+   "positions": 86,
+   "kl": 0.03173201158642769,
+   "active_share": 0.10958921164274216,
+   "loss": 0.2509104311466217,
+   "closed_pairs": null
+  },
+  {
+   "step": 934,
+   "positions": 86,
+   "kl": 0.03196097910404205,
+   "active_share": 0.10982252657413483,
+   "loss": 0.2516060471534729,
+   "closed_pairs": null
+  },
+  {
+   "step": 935,
+   "positions": 86,
+   "kl": 0.032563310116529465,
+   "active_share": 0.10989682376384735,
+   "loss": 0.25235694646835327,
+   "closed_pairs": null
+  },
+  {
+   "step": 936,
+   "positions": 86,
+   "kl": 0.030947929248213768,
+   "active_share": 0.10935348272323608,
+   "loss": 0.2496548891067505,
+   "closed_pairs": null
+  },
+  {
+   "step": 937,
+   "positions": 86,
+   "kl": 0.03339511156082153,
+   "active_share": 0.1094396784901619,
+   "loss": 0.25227445363998413,
+   "closed_pairs": null
+  },
+  {
+   "step": 938,
+   "positions": 86,
+   "kl": 0.029699105769395828,
+   "active_share": 0.10970065742731094,
+   "loss": 0.24910041689872742,
+   "closed_pairs": null
+  },
+  {
+   "step": 939,
+   "positions": 86,
+   "kl": 0.03342695161700249,
+   "active_share": 0.10933250933885574,
+   "loss": 0.2520919740200043,
+   "closed_pairs": null
+  },
+  {
+   "step": 940,
+   "positions": 86,
+   "kl": 0.03121461719274521,
+   "active_share": 0.10993063449859619,
+   "loss": 0.2510758936405182,
+   "closed_pairs": null
+  },
+  {
+   "step": 941,
+   "positions": 86,
+   "kl": 0.029788034036755562,
+   "active_share": 0.10982292890548706,
+   "loss": 0.24943388998508453,
+   "closed_pairs": null
+  },
+  {
+   "step": 942,
+   "positions": 86,
+   "kl": 0.030859148129820824,
+   "active_share": 0.10974649339914322,
+   "loss": 0.250352144241333,
+   "closed_pairs": null
+  },
+  {
+   "step": 943,
+   "positions": 86,
+   "kl": 0.031259629875421524,
+   "active_share": 0.10983522236347198,
+   "loss": 0.2509300708770752,
+   "closed_pairs": null
+  },
+  {
+   "step": 944,
+   "positions": 86,
+   "kl": 0.03143947198987007,
+   "active_share": 0.1093854233622551,
+   "loss": 0.25021031498908997,
+   "closed_pairs": null
+  },
+  {
+   "step": 945,
+   "positions": 86,
+   "kl": 0.031023168936371803,
+   "active_share": 0.10995802283287048,
+   "loss": 0.2509392201900482,
+   "closed_pairs": null
+  },
+  {
+   "step": 946,
+   "positions": 86,
+   "kl": 0.031489528715610504,
+   "active_share": 0.1097765564918518,
+   "loss": 0.2510426342487335,
+   "closed_pairs": null
+  },
+  {
+   "step": 947,
+   "positions": 86,
+   "kl": 0.030871324241161346,
+   "active_share": 0.11018653213977814,
+   "loss": 0.2512443959712982,
+   "closed_pairs": null
+  },
+  {
+   "step": 948,
+   "positions": 86,
+   "kl": 0.03171760216355324,
+   "active_share": 0.11019842326641083,
+   "loss": 0.2521144449710846,
+   "closed_pairs": null
+  },
+  {
+   "step": 949,
+   "positions": 86,
+   "kl": 0.03041192516684532,
+   "active_share": 0.10993530601263046,
+   "loss": 0.25028252601623535,
+   "closed_pairs": null
+  },
+  {
+   "step": 950,
+   "positions": 86,
+   "kl": 0.03116457350552082,
+   "active_share": 0.10994746536016464,
+   "loss": 0.25105950236320496,
+   "closed_pairs": null
+  },
+  {
+   "step": 951,
+   "positions": 86,
+   "kl": 0.029403259977698326,
+   "active_share": 0.11002857983112335,
+   "loss": 0.24946041405200958,
+   "closed_pairs": null
+  },
+  {
+   "step": 952,
+   "positions": 86,
+   "kl": 0.030529333278536797,
+   "active_share": 0.11016368120908737,
+   "loss": 0.2508566975593567,
+   "closed_pairs": null
+  },
+  {
+   "step": 953,
+   "positions": 86,
+   "kl": 0.031681131571531296,
+   "active_share": 0.1103798896074295,
+   "loss": 0.2524408996105194,
+   "closed_pairs": null
+  },
+  {
+   "step": 954,
+   "positions": 86,
+   "kl": 0.02982407622039318,
+   "active_share": 0.11003218591213226,
+   "loss": 0.24988844990730286,
+   "closed_pairs": null
+  },
+  {
+   "step": 955,
+   "positions": 86,
+   "kl": 0.030465081334114075,
+   "active_share": 0.10963264107704163,
+   "loss": 0.24973036348819733,
+   "closed_pairs": null
+  },
+  {
+   "step": 956,
+   "positions": 86,
+   "kl": 0.031157027930021286,
+   "active_share": 0.10979112237691879,
+   "loss": 0.25073927640914917,
+   "closed_pairs": null
+  },
+  {
+   "step": 957,
+   "positions": 86,
+   "kl": 0.030546370893716812,
+   "active_share": 0.10987744480371475,
+   "loss": 0.2503012716770172,
+   "closed_pairs": null
+  },
+  {
+   "step": 958,
+   "positions": 86,
+   "kl": 0.0289269108325243,
+   "active_share": 0.10998395085334778,
+   "loss": 0.2488948106765747,
+   "closed_pairs": null
+  },
+  {
+   "step": 959,
+   "positions": 86,
+   "kl": 0.028855234384536743,
+   "active_share": 0.10988345742225647,
+   "loss": 0.24862214922904968,
+   "closed_pairs": null
+  },
+  {
+   "step": 960,
+   "positions": 86,
+   "kl": 0.03033861517906189,
+   "active_share": 0.1099601611495018,
+   "loss": 0.2502589225769043,
+   "closed_pairs": null
+  },
+  {
+   "step": 961,
+   "positions": 86,
+   "kl": 0.029981765896081924,
+   "active_share": 0.10973446071147919,
+   "loss": 0.24945068359375,
+   "closed_pairs": null
+  },
+  {
+   "step": 962,
+   "positions": 86,
+   "kl": 0.030008593574166298,
+   "active_share": 0.10963129997253418,
+   "loss": 0.2492711991071701,
+   "closed_pairs": null
+  },
+  {
+   "step": 963,
+   "positions": 86,
+   "kl": 0.03069884330034256,
+   "active_share": 0.10987250506877899,
+   "loss": 0.25044384598731995,
+   "closed_pairs": null
+  },
+  {
+   "step": 964,
+   "positions": 86,
+   "kl": 0.031344667077064514,
+   "active_share": 0.11001361161470413,
+   "loss": 0.2513718903064728,
+   "closed_pairs": null
+  },
+  {
+   "step": 965,
+   "positions": 86,
+   "kl": 0.031110143288969994,
+   "active_share": 0.11001187562942505,
+   "loss": 0.25113388895988464,
+   "closed_pairs": null
+  },
+  {
+   "step": 966,
+   "positions": 86,
+   "kl": 0.031170403584837914,
+   "active_share": 0.11012212187051773,
+   "loss": 0.2514146566390991,
+   "closed_pairs": null
+  },
+  {
+   "step": 967,
+   "positions": 86,
+   "kl": 0.030748430639505386,
+   "active_share": 0.10999517142772675,
+   "loss": 0.2507387697696686,
+   "closed_pairs": null
+  },
+  {
+   "step": 968,
+   "positions": 86,
+   "kl": 0.02984711155295372,
+   "active_share": 0.10992661863565445,
+   "loss": 0.24970035254955292,
+   "closed_pairs": null
+  },
+  {
+   "step": 969,
+   "positions": 86,
+   "kl": 0.031166663393378258,
+   "active_share": 0.10986742377281189,
+   "loss": 0.2509015202522278,
+   "closed_pairs": null
+  },
+  {
+   "step": 970,
+   "positions": 86,
+   "kl": 0.03106059320271015,
+   "active_share": 0.10986769199371338,
+   "loss": 0.25079599022865295,
+   "closed_pairs": null
+  },
+  {
+   "step": 971,
+   "positions": 86,
+   "kl": 0.03088981658220291,
+   "active_share": 0.10985152423381805,
+   "loss": 0.2505928575992584,
+   "closed_pairs": null
+  },
+  {
+   "step": 972,
+   "positions": 86,
+   "kl": 0.03061540238559246,
+   "active_share": 0.10993517190217972,
+   "loss": 0.25048574805259705,
+   "closed_pairs": null
+  },
+  {
+   "step": 973,
+   "positions": 86,
+   "kl": 0.031388331204652786,
+   "active_share": 0.10997646301984787,
+   "loss": 0.2513412535190582,
+   "closed_pairs": null
+  },
+  {
+   "step": 974,
+   "positions": 86,
+   "kl": 0.030060455203056335,
+   "active_share": 0.10998528450727463,
+   "loss": 0.2500310242176056,
+   "closed_pairs": null
+  },
+  {
+   "step": 975,
+   "positions": 86,
+   "kl": 0.032373130321502686,
+   "active_share": 0.1098954901099205,
+   "loss": 0.2521641254425049,
+   "closed_pairs": null
+  },
+  {
+   "step": 976,
+   "positions": 86,
+   "kl": 0.03272218629717827,
+   "active_share": 0.11007989197969437,
+   "loss": 0.2528819739818573,
+   "closed_pairs": null
+  },
+  {
+   "step": 977,
+   "positions": 86,
+   "kl": 0.03266933187842369,
+   "active_share": 0.11007601767778397,
+   "loss": 0.2528213560581207,
+   "closed_pairs": null
+  },
+  {
+   "step": 978,
+   "positions": 86,
+   "kl": 0.030757904052734375,
+   "active_share": 0.10981824994087219,
+   "loss": 0.25039440393447876,
+   "closed_pairs": null
+  },
+  {
+   "step": 979,
+   "positions": 86,
+   "kl": 0.030385125428438187,
+   "active_share": 0.10971949994564056,
+   "loss": 0.24982412159442902,
+   "closed_pairs": null
+  },
+  {
+   "step": 980,
+   "positions": 86,
+   "kl": 0.02977553941309452,
+   "active_share": 0.10979580134153366,
+   "loss": 0.2493671476840973,
+   "closed_pairs": null
+  },
+  {
+   "step": 981,
+   "positions": 86,
+   "kl": 0.029825543984770775,
+   "active_share": 0.10980474948883057,
+   "loss": 0.24943503737449646,
+   "closed_pairs": null
+  },
+  {
+   "step": 982,
+   "positions": 86,
+   "kl": 0.029854049906134605,
+   "active_share": 0.10989495366811752,
+   "loss": 0.2496439516544342,
+   "closed_pairs": null
+  },
+  {
+   "step": 983,
+   "positions": 86,
+   "kl": 0.029733020812273026,
+   "active_share": 0.11017383635044098,
+   "loss": 0.2500807046890259,
+   "closed_pairs": null
+  },
+  {
+   "step": 984,
+   "positions": 86,
+   "kl": 0.03194338083267212,
+   "active_share": 0.11014189571142197,
+   "loss": 0.25222718715667725,
+   "closed_pairs": null
+  },
+  {
+   "step": 985,
+   "positions": 86,
+   "kl": 0.03133372217416763,
+   "active_share": 0.11009940505027771,
+   "loss": 0.25153252482414246,
+   "closed_pairs": null
+  },
+  {
+   "step": 986,
+   "positions": 86,
+   "kl": 0.029950546100735664,
+   "active_share": 0.10977241396903992,
+   "loss": 0.24949537217617035,
+   "closed_pairs": null
+  },
+  {
+   "step": 987,
+   "positions": 86,
+   "kl": 0.029950546100735664,
+   "active_share": 0.10977241396903992,
+   "loss": 0.24949537217617035,
+   "closed_pairs": null
+  },
+  {
+   "step": 988,
+   "positions": 86,
+   "kl": 0.030718615278601646,
+   "active_share": 0.10967673361301422,
+   "loss": 0.25007209181785583,
+   "closed_pairs": null
+  },
+  {
+   "step": 989,
+   "positions": 86,
+   "kl": 0.030718615278601646,
+   "active_share": 0.10967673361301422,
+   "loss": 0.25007209181785583,
+   "closed_pairs": null
+  },
+  {
+   "step": 990,
+   "positions": 86,
+   "kl": 0.030718615278601646,
+   "active_share": 0.10967673361301422,
+   "loss": 0.25007209181785583,
+   "closed_pairs": null
+  },
+  {
+   "step": 991,
+   "positions": 86,
+   "kl": 0.03082679584622383,
+   "active_share": 0.10967659950256348,
+   "loss": 0.2501800060272217,
+   "closed_pairs": null
+  },
+  {
+   "step": 992,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 993,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 994,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 995,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 996,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 997,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 998,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  },
+  {
+   "step": 999,
+   "positions": 86,
+   "kl": 0.031216202303767204,
+   "active_share": 0.10968301445245743,
+   "loss": 0.250582218170166,
+   "closed_pairs": null
+  }
+ ]
+}

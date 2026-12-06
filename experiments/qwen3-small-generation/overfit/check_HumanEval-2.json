@@ -1,0 +1,14 @@
+{
+  "intact": {
+    "completion": "    return number - int(number)\n\n",
+    "passed": true
+  },
+  "p5/p95": {
+    "completion": "    return 1 - (1 - 1 / 100) ** 100\n\n",
+    "passed": false
+  },
+  "overfit-2": {
+    "completion": "    return number - int(number)\n\n",
+    "passed": true
+  }
+}
