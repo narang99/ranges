@@ -1,0 +1,23 @@
+# Two-tail thresholds overfit on one text: HumanEval/2's prompt plus the intact model's (correct) completion, 87 tokens.
+# Same gate and objective as ../train_two_tail.yaml (KL + 2 x active share, tails start at p5/p95, every layer).
+# One window per step: 1000 steps, Adam at 0.003 with cosine decay to 0 (10x the usual rate: one short text, few steps).
+run_id: qwen3-0.6b-two-tail-overfit-humaneval2
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+text:
+  batch_size: 1
+  corpora:
+    - name: humaneval2
+      path: json
+      data_files: experiments/qwen3-small-generation/overfit/humaneval2.jsonl
+      tokens: 1000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 2.0
+  lr: 0.003
+  epochs: 1000
+  schedule: cosine
+  log_every: 50

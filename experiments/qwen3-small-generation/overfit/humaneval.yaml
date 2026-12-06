@@ -1,0 +1,20 @@
+# All 92 problems under the gate overfit on HumanEval/2: does it fix problem 2, and what does it do to the rest?
+run_id: humaneval
+results_dir: experiments/qwen3-small-generation/overfit
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: overfit-2
+    thresholds: runs/qwen3-0.6b-two-tail-overfit-humaneval2/thresholds.safetensors
+benchmarks:
+  - kind: humaneval
+    problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
+    batch_size: 16
+    max_new_tokens: 512

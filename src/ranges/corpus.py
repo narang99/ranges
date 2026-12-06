@@ -24,9 +24,9 @@ def corpus_windows(
     - The first windows, worth `corpus.skip_tokens`, are passed over. With the same seed and window sizes, these are
       exactly the windows of a run that took `skip_tokens` tokens, so the rest is held out from it.
     """
-    stream = load_dataset(corpus.path, corpus.config, split=corpus.split, revision=corpus.revision, streaming=True).shuffle(
-        seed=seed, buffer_size=1_000
-    )
+    stream = load_dataset(
+        corpus.path, corpus.config, split=corpus.split, revision=corpus.revision, data_files=corpus.data_files, streaming=True
+    ).shuffle(seed=seed, buffer_size=1_000)
     skipped = 0
     total = 0
     for doc_id, row in enumerate(stream):

@@ -31,6 +31,9 @@ class CorpusConfig(Section):
     field: str = "text"
     tokens: int = Field(gt=0)
     skip_tokens: int = Field(0, ge=0)
+    data_files: str | None = Field(
+        None, description="A local file for a generic loader, e.g. path `json` with data_files `texts.jsonl`."
+    )
 
 
 class TextSample(Section):

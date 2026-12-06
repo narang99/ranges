@@ -1,0 +1,18 @@
+# Per-token KL of p5/p95 and the overfit gate along each problem's prompt and intact completion.
+run_id: humaneval
+results_dir: experiments/qwen3-small-generation/overfit
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: overfit-2
+    thresholds: runs/qwen3-0.6b-two-tail-overfit-humaneval2/thresholds.safetensors
+problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
+completions: experiments/qwen3-small-generation/overfit/humaneval/humaneval_items.json
+batch_size: 2
