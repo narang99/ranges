@@ -1,0 +1,18 @@
+{
+  "p5/p95": {
+    "all": {
+      "positions": 14872,
+      "kl_per_token": 0.4886490794782141,
+      "loss_intact": 0.9364564490317375,
+      "loss_ablated": 1.4268465498924154,
+      "loss_change": 0.4903901008606778
+    },
+    "completion": {
+      "positions": 4418,
+      "kl_per_token": 0.34501438886373925,
+      "loss_intact": 0.2215286736079674,
+      "loss_ablated": 0.6028194884563151,
+      "loss_change": 0.3812908148483477
+    }
+  }
+}

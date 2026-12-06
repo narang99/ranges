@@ -1,0 +1,51 @@
+{
+  "config": {
+    "config": "experiments/qwen3-small-generation/humaneval.yaml",
+    "run_id": "qwen3-0.6b-humaneval",
+    "model": {
+      "name": "Qwen/Qwen3-0.6B-Base",
+      "revision": null,
+      "dtype": "float32"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/qwen3-small-generation",
+    "layers": {
+      "start": 0,
+      "stop": null
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-0.6b-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      }
+    ],
+    "benchmarks": [
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 16,
+        "kind": "humaneval",
+        "problems": "experiments/qwen3-small-generation/humaneval_first92.jsonl",
+        "max_new_tokens": 512,
+        "test_timeout": 10.0
+      }
+    ]
+  },
+  "benchmarks": {
+    "humaneval": {
+      "p5/p95": {
+        "pass": {
+          "n": 92,
+          "intact": 45.65217391304348,
+          "ablated": 9.782608695652174,
+          "change": -35.869565217391305,
+          "sem": 5.027759001863359
+        }
+      }
+    }
+  }
+}
