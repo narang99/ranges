@@ -5,7 +5,7 @@
 Data (SST-2, `stanfordnlp/sst2`; the gates never trained on it):
 - fit: 1,000 positive and 1,000 negative train sentences with at least 10 words (seed 0);
 - test: the 872 validation sentences.
-- Each sentence is read inside `Review: {sentence}\\nSentiment:` at two tokens: the sentence's last token
+- Each sentence is read inside `Review: {sentence}\\nSentiment:` (sentence and suffix tokenized separately) at two tokens: the sentence's last token
   (`sentence end`) and the final `:` (`template end`).
 
 Per arm (intact, then each `gates.default_arms()` gate), position and layer (residual stream after the block):
@@ -67,13 +67,16 @@ def sst2() -> tuple[list[dict], list[dict]]:
 
 
 def encode(tokenizer, examples: list[dict]) -> list[dict]:
-    """Token ids and the two read positions. Drops sentences whose prefix tokens change when the template follows."""
+    """Token ids and the two read positions.
+
+    The sentence part (`Review: {sentence}`) and the suffix (`\nSentiment:`) are tokenized separately and joined, so
+    the sentence's last token is never merged with the newline (Qwen merges `.` and `\n` into one token otherwise).
+    """
+    suffix = tokenizer("\nSentiment:", add_special_tokens=False)["input_ids"]
     out = []
     for e in examples:
         prefix = tokenizer("Review: " + e["sentence"], add_special_tokens=False)["input_ids"]
-        full = tokenizer(TEMPLATE.format(e["sentence"]), add_special_tokens=False)["input_ids"]
-        if full[: len(prefix)] == prefix:
-            out.append({"ids": full, "reads": [len(prefix) - 1, len(full) - 1], "label": e["label"]})
+        out.append({"ids": prefix + suffix, "reads": [len(prefix) - 1, len(prefix) + len(suffix) - 1], "label": e["label"]})
     return out
 
 
