@@ -1,0 +1,27 @@
+Tails (percentile of lo and hi), median [p10, p90]:
+  pairs seed 0: lo 3.61 [2.35, 4.84], hi 96.4 [95.16, 97.65]
+  pairs seed 1: lo 3.61 [2.36, 4.84], hi 96.39 [95.16, 97.65]
+  pairs seed 2: lo 3.6 [2.35, 4.84], hi 96.41 [95.16, 97.66]
+  two-tail seed 0: lo 3.99 [2.67, 5.1], hi 96.02 [94.89, 97.33]
+
+Ranges after merging gaps under 0.25 percentile points and folding tail-adjacent ones:
+  pairs seed 0: 114079 ranges on 60295 neurons; 2+ ranges 30487; ranges >= 1 point wide 5579 on 4173 neurons, 2+ such 1005
+  pairs seed 1: 108015 ranges on 58127 neurons; 2+ ranges 28647; ranges >= 1 point wide 5562 on 4161 neurons, 2+ such 1006
+  pairs seed 2: 112662 ranges on 59875 neurons; 2+ ranges 29866; ranges >= 1 point wide 5533 on 4155 neurons, 2+ such 974
+
+pairs seed 0: where ranges >= 0.5 points wide sit (center percentile):
+  p0-5: 22, p5-10: 3739, p10-20: 1046, p20-40: 265, p40-60: 3, p60-80: 296, p80-90: 1165, p90-95: 3720, p95-100: 13
+
+Width of pairs seed 0's raw ranges: band units vs percentile points (median by band-width bin):
+  0.005-0.02 band widths: 14820 ranges, median 0.14 points [p10 0.07, p90 0.39]
+  0.02-0.05 band widths: 8592 ranges, median 0.46 points [p10 0.23, p90 1.20]
+  0.05-0.1 band widths: 5929 ranges, median 0.95 points [p10 0.48, p90 2.86]
+  0.1-0.2 band widths: 2255 ranges, median 2.02 points [p10 0.96, p90 6.44]
+  0.2-9 band widths: 519 ranges, median 4.88 points [p10 1.90, p90 16.58]
+
+Seed agreement by width (pairs seed 0 ranges matched in pairs seed 1):
+  0.1-0.5 points: 16698 ranges, found 0.421, median overlap Jaccard 0.000
+  0.5-1 points: 4690 ranges, found 0.810, median overlap Jaccard 0.402
+  1-2 points: 3033 ranges, found 0.875, median overlap Jaccard 0.547
+  2-5 points: 1783 ranges, found 0.894, median overlap Jaccard 0.662
+  5-100 points: 763 ranges, found 0.845, median overlap Jaccard 0.747
