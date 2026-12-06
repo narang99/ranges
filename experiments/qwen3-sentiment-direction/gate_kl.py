@@ -6,6 +6,11 @@
 - Corpora as `heldout_kl.py`: WikiText-2 validation (24k tokens) and IMDB test reviews (10k tokens).
 - `kept share`: the kept fraction of all gated cells (3,072 MLP and 2,048 attention units per layer and token).
 - Writes `runs/<run>/heldout.json`.
+- A fixed (unlearned) band, as the baseline for a learned one: pass `--thresholds`, `--low`, `--high`
+  (and `--attention-thresholds` for both writers). `--run` then only names the output folder.
+
+    python experiments/qwen3-sentiment-direction/gate_kl.py --run qwen3-0.6b-mlp-fixed-p10p90 \
+        --thresholds runs/qwen3-0.6b-start-bands/mlp.safetensors --low p10 --high p90
 """
 
 import argparse
@@ -20,17 +25,37 @@ from ranges.models import adapter_for
 UNITS = {"mlp": 3072, "attention": 2048}
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run", required=True)
-    args = parser.parse_args()
-    folder = Path("runs") / args.run
+def gate_for(folder: Path, args: argparse.Namespace) -> WriterGate:
+    """The run's learned gate, or the fixed band named on the command line."""
+    if args.thresholds is not None:
+        attention = args.attention_thresholds
+        return WriterGate(
+            name=folder.name,
+            mlp=BandArm(name="mlp", thresholds=args.thresholds, low=args.low, high=args.high,
+                       replacement="p50"),
+            attention=BandArm(name="attention", thresholds=attention, low=args.low, high=args.high,
+                             replacement="p50")
+            if attention is not None else None,
+        )
     attention = folder / "attention_thresholds.safetensors"
-    gate = WriterGate(
-        name=args.run,
+    return WriterGate(
+        name=folder.name,
         mlp=BandArm(name="mlp", thresholds=folder / "thresholds.safetensors"),
         attention=BandArm(name="attention", thresholds=attention) if attention.exists() else None,
     )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", required=True)
+    parser.add_argument("--thresholds", type=Path, help="Fixed MLP band instead of the run's learned one.")
+    parser.add_argument("--attention-thresholds", type=Path)
+    parser.add_argument("--low", default="lo")
+    parser.add_argument("--high", default="hi")
+    args = parser.parse_args()
+    folder = Path("runs") / args.run
+    folder.mkdir(parents=True, exist_ok=True)
+    gate = gate_for(folder, args)
     adapter = adapter_for(Qwen3Model(name="Qwen/Qwen3-0.6B-Base", dtype="float32"))
     model, tokenizer = adapter.load("cuda")
     arm = JointAblation(gate, list(range(model.config.num_hidden_layers)), model.device)
