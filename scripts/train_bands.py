@@ -39,7 +39,11 @@ def main():
         if cfg.writer != "mlp":
             raise ValueError("attention_thresholds adds attention bands to an MLP run; set writer: mlp")
         attention_poles = load_poles(cfg.attention_thresholds, cfg.low, cfg.high, model.device, cfg.replacement, "attention")
-        writers.append(LearnedBands(attention_poles, layers, cfg.training.eps).to(model.device))
+        writers.append(
+            LearnedBands(
+                attention_poles, layers, cfg.training.eps, cfg.training.pairs, cfg.training.pair_start_width, cfg.init_seed
+            ).to(model.device)
+        )
 
     windows = collect_windows(cfg.text, tokenizer)
     random.Random(cfg.seed).shuffle(windows)

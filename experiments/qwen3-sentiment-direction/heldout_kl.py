@@ -30,12 +30,9 @@ CORPORA = {
 
 
 @torch.no_grad()
-def main() -> None:
-    args = run_arguments()
-    adapter = adapter_for(Qwen3Model(name="Qwen/Qwen3-0.6B-Base", dtype="float32"))
-    model, tokenizer = adapter.load("cuda")
+def evaluate(model, adapter, tokenizer, arms: list[JointAblation]) -> dict:
+    """Per corpus and arm: KL per position, loss change and replaced share per writer. Intact predictions are shared."""
     layers = list(range(model.config.num_hidden_layers))
-    arms = [JointAblation(arm, layers, model.device) for arm in default_arms(args.joint, args.mlp)]
     results = {}
     for corpus_name, corpus in CORPORA.items():
         sample = TextSample(corpora=[corpus], batch_size=8)
@@ -68,6 +65,16 @@ def main() -> None:
                 part.ablated = {k: 0 for k in part.ablated}
                 part.cells = {k: 0 for k in part.cells}
             print(f"[kl] {corpus_name} / {arm.name}: {results[corpus_name][arm.name]}", flush=True)
+    return results
+
+
+def main() -> None:
+    args = run_arguments()
+    adapter = adapter_for(Qwen3Model(name="Qwen/Qwen3-0.6B-Base", dtype="float32"))
+    model, tokenizer = adapter.load("cuda")
+    layers = list(range(model.config.num_hidden_layers))
+    arms = [JointAblation(arm, layers, model.device) for arm in default_arms(args.joint, args.mlp)]
+    results = evaluate(model, adapter, tokenizer, arms)
 
     lines = [f"# Held-out KL of each gate (Qwen3-0.6B-Base, every layer; joint {args.joint}, MLP-only {args.mlp})", "",
              "| corpus | arm | KL / position | loss change (nats) | replaced share: MLP | replaced share: attention |",
