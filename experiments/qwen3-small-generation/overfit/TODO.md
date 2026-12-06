@@ -1,5 +1,21 @@
 # Parked experiments (HumanEval/2 overfit gate)
 
+- **Self-repair control (key threat to the method).** Low KL after replacing a range does not show the range is unused:
+  later layers can make up for a removed component (the Hydra effect, self-repair). The learned thresholds minimize
+  KL, so they may measure how much damage the model absorbs rather than what it uses.
+  - Three readings of "the learned gate removes S and the output holds": A, pruning (S was a dead branch); B, the
+    learned bands engineer compensation (a new circuit); C, the model's own backup components take over (as the
+    backup name mover heads in IOI).
+  - Test: for each ablation, report the total effect (ablate, let the model run on) next to the unrepaired effect
+    (ablate, but hold everything downstream at intact values: layers, attention patterns, norm scales). Large
+    unrepaired with small total means repair hides real importance.
+  - First clue at ` return`: setting the replaced set to the median removes +0.85 from the ` number` logit on the
+    direct path; the total effect of a similar ablation is +0.3 to +0.6. No sign of large hidden importance there, but
+    internal paths were not checked.
+- **Compensation at important downstream components (test 3 of A vs B).** For heads 25.11 and 26.3 and big tail
+  neurons such as 974: how much removing S alone in the intact model moves them, against how much they actually moved
+  in the learned model. The share that comes back is a compensation ratio per target.
+
 - **Why heads 25.11 and 26.3 write less under the gates.** They carry most of the attention's push toward ` number`
   at ` return` (intact +6.18 and +5.32; learned +4.76 and +4.36; p5/p95 +3.70 and +3.40), with almost no change in
   where they look (KL at ` return` 0.019 and 0.040).
