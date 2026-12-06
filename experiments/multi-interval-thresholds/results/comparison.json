@@ -1,0 +1,1568 @@
+{
+ "config": {
+  "config": "experiments/multi-interval-thresholds/compare.yaml",
+  "run_id": "qwen3-pairs-compare",
+  "model": {
+   "name": "Qwen/Qwen3-8B",
+   "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "device": "cuda",
+  "writer": "mlp",
+  "results_dir": "experiments/multi-interval-thresholds",
+  "layers": {
+   "start": 28,
+   "stop": 36
+  },
+  "text": {
+   "corpora": [
+    {
+     "name": "wikitext",
+     "path": "Salesforce/wikitext",
+     "config": "wikitext-2-raw-v1",
+     "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+     "split": "validation",
+     "field": "text",
+     "tokens": 24000,
+     "skip_tokens": 0
+    }
+   ],
+   "window": 256,
+   "min_window": 32,
+   "skip_first": 0,
+   "batch_size": 8,
+   "seed": 0
+  },
+  "runs": {
+   "two-tail seed 0": "runs/qwen3-stable-seed0/thresholds.safetensors",
+   "pairs seed 0": "runs/qwen3-pairs-seed0-init0/thresholds.safetensors",
+   "pairs seed 1": "runs/qwen3-pairs-seed1-init0/thresholds.safetensors",
+   "pairs seed 2": "runs/qwen3-pairs-seed2-init0/thresholds.safetensors"
+  },
+  "comparisons": [
+   [
+    "pairs seed 0",
+    "pairs seed 1"
+   ],
+   [
+    "pairs seed 0",
+    "pairs seed 2"
+   ],
+   [
+    "pairs seed 1",
+    "pairs seed 2"
+   ],
+   [
+    "two-tail seed 0",
+    "pairs seed 0"
+   ]
+  ],
+  "two_tail": "two-tail seed 0",
+  "min_pair_coverage": 0.01
+ },
+ "layers": [
+  {
+   "layer": 28,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08413142710924149,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.07840768992900848,
+     "pair_only_share": 0.0035530184395611286,
+     "neurons_with_meaningful_pair_coverage": 856,
+     "closed_pairs": 0.8626953363418579,
+     "neurons_with_ranges": 7953,
+     "neurons_with_two_or_more": 3752,
+     "ranges": 14381,
+     "range_center_percentile_histogram": [
+      5921,
+      1243,
+      72,
+      6,
+      0,
+      2,
+      9,
+      87,
+      1196,
+      5845
+     ],
+     "median_range_width_percentile": 0.0002066195011138916
+    },
+    "pairs seed 1": {
+     "active_share": 0.07843843102455139,
+     "pair_only_share": 0.0035456568002700806,
+     "neurons_with_meaningful_pair_coverage": 886,
+     "closed_pairs": 0.8684651851654053,
+     "neurons_with_ranges": 7678,
+     "neurons_with_two_or_more": 3492,
+     "ranges": 13668,
+     "range_center_percentile_histogram": [
+      5844,
+      1026,
+      63,
+      8,
+      2,
+      4,
+      10,
+      54,
+      1007,
+      5650
+     ],
+     "median_range_width_percentile": 0.0003718733787536621
+    },
+    "pairs seed 2": {
+     "active_share": 0.07812999933958054,
+     "pair_only_share": 0.003512733615934849,
+     "neurons_with_meaningful_pair_coverage": 867,
+     "closed_pairs": 0.8666097521781921,
+     "neurons_with_ranges": 7781,
+     "neurons_with_two_or_more": 3564,
+     "ranges": 13901,
+     "range_center_percentile_histogram": [
+      5881,
+      1085,
+      51,
+      9,
+      1,
+      3,
+      9,
+      46,
+      1010,
+      5806
+     ],
+     "median_range_width_percentile": 0.0001652948558330536
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9397570490837097,
+      "median": 0.9513769149780273
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5845,
+      "neurons": 6443,
+      "mean": 0.18917927145957947,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 739,
+      "mean": 0.6879911422729492,
+      "median": 0.7187928557395935
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9390592575073242,
+      "median": 0.9506389498710632
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6015,
+      "neurons": 6273,
+      "mean": 0.1931135654449463,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 725,
+      "mean": 0.6808614134788513,
+      "median": 0.7084233164787292
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9392616152763367,
+      "median": 0.9507606029510498
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5974,
+      "neurons": 6314,
+      "mean": 0.18745432794094086,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 737,
+      "mean": 0.6806917190551758,
+      "median": 0.7102615833282471
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8561555743217468,
+      "median": 0.8790322542190552
+     },
+     "pair_only_jaccard": {
+      "both_empty": 7441,
+      "neurons": 4847,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 3,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 1,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.647216796875
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 1,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.6248372395833334
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.6332194010416666
+     }
+    }
+   }
+  },
+  {
+   "layer": 29,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08329084515571594,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.07659606635570526,
+     "pair_only_share": 0.0025508536491543055,
+     "neurons_with_meaningful_pair_coverage": 605,
+     "closed_pairs": 0.8747152090072632,
+     "neurons_with_ranges": 7703,
+     "neurons_with_two_or_more": 3428,
+     "ranges": 13371,
+     "range_center_percentile_histogram": [
+      5611,
+      1022,
+      66,
+      2,
+      0,
+      2,
+      11,
+      70,
+      1033,
+      5554
+     ],
+     "median_range_width_percentile": 0.0
+    },
+    "pairs seed 1": {
+     "active_share": 0.07668356597423553,
+     "pair_only_share": 0.002555249026045203,
+     "neurons_with_meaningful_pair_coverage": 598,
+     "closed_pairs": 0.88225919008255,
+     "neurons_with_ranges": 7414,
+     "neurons_with_two_or_more": 3084,
+     "ranges": 12515,
+     "range_center_percentile_histogram": [
+      5455,
+      789,
+      46,
+      3,
+      0,
+      1,
+      10,
+      41,
+      800,
+      5370
+     ],
+     "median_range_width_percentile": 0.0001652836799621582
+    },
+    "pairs seed 2": {
+     "active_share": 0.07630175352096558,
+     "pair_only_share": 0.0024989331141114235,
+     "neurons_with_meaningful_pair_coverage": 587,
+     "closed_pairs": 0.87847501039505,
+     "neurons_with_ranges": 7582,
+     "neurons_with_two_or_more": 3269,
+     "ranges": 12972,
+     "range_center_percentile_histogram": [
+      5655,
+      812,
+      32,
+      6,
+      0,
+      2,
+      10,
+      42,
+      857,
+      5556
+     ],
+     "median_range_width_percentile": 0.0
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9348676204681396,
+      "median": 0.9450549483299255
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6174,
+      "neurons": 6114,
+      "mean": 0.12032393366098404,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 495,
+      "mean": 0.6496360301971436,
+      "median": 0.6558441519737244
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.934422492980957,
+      "median": 0.9441890716552734
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6326,
+      "neurons": 5962,
+      "mean": 0.12145821750164032,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 500,
+      "mean": 0.643455445766449,
+      "median": 0.6638349294662476
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9344906806945801,
+      "median": 0.944329023361206
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6324,
+      "neurons": 5964,
+      "mean": 0.12279558181762695,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 504,
+      "mean": 0.6357861757278442,
+      "median": 0.6558988690376282
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8555465340614319,
+      "median": 0.8740554451942444
+     },
+     "pair_only_jaccard": {
+      "both_empty": 7873,
+      "neurons": 4415,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 2,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 0,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.6268717447916666
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.6033528645833334
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 0,
+      "selected_with_any_range": 1,
+      "all_with_any_range_share": 0.6170247395833334
+     }
+    }
+   }
+  },
+  {
+   "layer": 30,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08382570743560791,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.07816009223461151,
+     "pair_only_share": 0.0028438076842576265,
+     "neurons_with_meaningful_pair_coverage": 673,
+     "closed_pairs": 0.8579590320587158,
+     "neurons_with_ranges": 8107,
+     "neurons_with_two_or_more": 3962,
+     "ranges": 15245,
+     "range_center_percentile_histogram": [
+      6436,
+      1007,
+      71,
+      8,
+      2,
+      1,
+      7,
+      52,
+      1071,
+      6590
+     ],
+     "median_range_width_percentile": 0.0001239776611328125
+    },
+    "pairs seed 1": {
+     "active_share": 0.07829614728689194,
+     "pair_only_share": 0.0028655491769313812,
+     "neurons_with_meaningful_pair_coverage": 671,
+     "closed_pairs": 0.8658691644668579,
+     "neurons_with_ranges": 7796,
+     "neurons_with_two_or_more": 3644,
+     "ranges": 14289,
+     "range_center_percentile_histogram": [
+      6181,
+      809,
+      40,
+      4,
+      3,
+      1,
+      7,
+      42,
+      869,
+      6333
+     ],
+     "median_range_width_percentile": 0.0002479478716850281
+    },
+    "pairs seed 2": {
+     "active_share": 0.07797073572874069,
+     "pair_only_share": 0.0027843001298606396,
+     "neurons_with_meaningful_pair_coverage": 665,
+     "closed_pairs": 0.8621501326560974,
+     "neurons_with_ranges": 7830,
+     "neurons_with_two_or_more": 3819,
+     "ranges": 14736,
+     "range_center_percentile_histogram": [
+      6324,
+      886,
+      47,
+      6,
+      3,
+      0,
+      6,
+      38,
+      898,
+      6528
+     ],
+     "median_range_width_percentile": 8.26716423034668e-05
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9352090358734131,
+      "median": 0.944931149482727
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5666,
+      "neurons": 6622,
+      "mean": 0.12770354747772217,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 554,
+      "mean": 0.652533769607544,
+      "median": 0.6723300814628601
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9348146915435791,
+      "median": 0.9450317025184631
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5822,
+      "neurons": 6466,
+      "mean": 0.12693169713020325,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 549,
+      "mean": 0.635986328125,
+      "median": 0.652466356754303
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9353736042976379,
+      "median": 0.9455977082252502
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5850,
+      "neurons": 6438,
+      "mean": 0.12860246002674103,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 541,
+      "mean": 0.6390681862831116,
+      "median": 0.6552419066429138
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8615686297416687,
+      "median": 0.8823529481887817
+     },
+     "pair_only_jaccard": {
+      "both_empty": 7350,
+      "neurons": 4938,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 2,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 0,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.6597493489583334
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.6344401041666666
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.63720703125
+     }
+    }
+   }
+  },
+  {
+   "layer": 31,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08536045998334885,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.08092129975557327,
+     "pair_only_share": 0.0028776221442967653,
+     "neurons_with_meaningful_pair_coverage": 703,
+     "closed_pairs": 0.8432943224906921,
+     "neurons_with_ranges": 8432,
+     "neurons_with_two_or_more": 4529,
+     "ranges": 16930,
+     "range_center_percentile_histogram": [
+      7349,
+      1122,
+      46,
+      8,
+      2,
+      1,
+      8,
+      53,
+      1112,
+      7229
+     ],
+     "median_range_width_percentile": 0.00016529858112335205
+    },
+    "pairs seed 1": {
+     "active_share": 0.08096826076507568,
+     "pair_only_share": 0.002894410165026784,
+     "neurons_with_meaningful_pair_coverage": 711,
+     "closed_pairs": 0.8510661125183105,
+     "neurons_with_ranges": 8109,
+     "neurons_with_two_or_more": 4205,
+     "ranges": 15992,
+     "range_center_percentile_histogram": [
+      7019,
+      901,
+      37,
+      4,
+      1,
+      0,
+      5,
+      34,
+      984,
+      7007
+     ],
+     "median_range_width_percentile": 0.0002892613410949707
+    },
+    "pairs seed 2": {
+     "active_share": 0.08070676773786545,
+     "pair_only_share": 0.002847332041710615,
+     "neurons_with_meaningful_pair_coverage": 686,
+     "closed_pairs": 0.8453857898712158,
+     "neurons_with_ranges": 8310,
+     "neurons_with_two_or_more": 4440,
+     "ranges": 16647,
+     "range_center_percentile_histogram": [
+      7374,
+      991,
+      43,
+      4,
+      1,
+      0,
+      11,
+      35,
+      969,
+      7219
+     ],
+     "median_range_width_percentile": 0.0002066195011138916
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9370642304420471,
+      "median": 0.9464207291603088
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5211,
+      "neurons": 7077,
+      "mean": 0.12290219217538834,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 589,
+      "mean": 0.6176707148551941,
+      "median": 0.6293245553970337
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9368574023246765,
+      "median": 0.946601927280426
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5286,
+      "neurons": 7002,
+      "mean": 0.12369713932275772,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 573,
+      "mean": 0.6201104521751404,
+      "median": 0.627261757850647
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9370797276496887,
+      "median": 0.946702778339386
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5305,
+      "neurons": 6983,
+      "mean": 0.12275552749633789,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 578,
+      "mean": 0.6052067875862122,
+      "median": 0.6167401075363159
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8734009265899658,
+      "median": 0.8937809467315674
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6957,
+      "neurons": 5331,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 3,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.6861979166666666
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.659912109375
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.67626953125
+     }
+    }
+   }
+  },
+  {
+   "layer": 32,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08739008009433746,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.08430386334657669,
+     "pair_only_share": 0.0035407503601163626,
+     "neurons_with_meaningful_pair_coverage": 881,
+     "closed_pairs": 0.8179118037223816,
+     "neurons_with_ranges": 8935,
+     "neurons_with_two_or_more": 5296,
+     "ranges": 19662,
+     "range_center_percentile_histogram": [
+      8495,
+      1262,
+      56,
+      6,
+      0,
+      4,
+      7,
+      71,
+      1337,
+      8424
+     ],
+     "median_range_width_percentile": 0.000247955322265625
+    },
+    "pairs seed 1": {
+     "active_share": 0.08437947183847427,
+     "pair_only_share": 0.0035566368605941534,
+     "neurons_with_meaningful_pair_coverage": 853,
+     "closed_pairs": 0.8272786736488342,
+     "neurons_with_ranges": 8582,
+     "neurons_with_two_or_more": 5046,
+     "ranges": 18604,
+     "range_center_percentile_histogram": [
+      8231,
+      1094,
+      52,
+      8,
+      0,
+      5,
+      12,
+      46,
+      1117,
+      8039
+     ],
+     "median_range_width_percentile": 0.0002892687916755676
+    },
+    "pairs seed 2": {
+     "active_share": 0.0841190442442894,
+     "pair_only_share": 0.003472344484180212,
+     "neurons_with_meaningful_pair_coverage": 858,
+     "closed_pairs": 0.8216716051101685,
+     "neurons_with_ranges": 8833,
+     "neurons_with_two_or_more": 5287,
+     "ranges": 19268,
+     "range_center_percentile_histogram": [
+      8519,
+      1136,
+      42,
+      6,
+      0,
+      0,
+      9,
+      45,
+      1162,
+      8349
+     ],
+     "median_range_width_percentile": 0.00024794042110443115
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9379903674125671,
+      "median": 0.9476584196090698
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4608,
+      "neurons": 7680,
+      "mean": 0.13580015301704407,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 701,
+      "mean": 0.6115706562995911,
+      "median": 0.621835470199585
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9387230277061462,
+      "median": 0.9486833214759827
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4662,
+      "neurons": 7626,
+      "mean": 0.13343045115470886,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 720,
+      "mean": 0.6093336343765259,
+      "median": 0.6197478771209717
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9388720393180847,
+      "median": 0.949039876461029
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4691,
+      "neurons": 7597,
+      "mean": 0.13625235855579376,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 702,
+      "mean": 0.6139804124832153,
+      "median": 0.6245901584625244
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8818673491477966,
+      "median": 0.9028491377830505
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6150,
+      "neurons": 6138,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 2,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.7271321614583334
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.6984049479166666
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 2,
+      "selected_split": 1,
+      "selected_with_any_range": 2,
+      "all_with_any_range_share": 0.7188313802083334
+     }
+    }
+   }
+  },
+  {
+   "layer": 33,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08780509978532791,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.08542236685752869,
+     "pair_only_share": 0.004740545991808176,
+     "neurons_with_meaningful_pair_coverage": 1005,
+     "closed_pairs": 0.8151611685752869,
+     "neurons_with_ranges": 8570,
+     "neurons_with_two_or_more": 5350,
+     "ranges": 19825,
+     "range_center_percentile_histogram": [
+      8476,
+      1378,
+      95,
+      16,
+      1,
+      1,
+      9,
+      102,
+      1344,
+      8403
+     ],
+     "median_range_width_percentile": 0.000247955322265625
+    },
+    "pairs seed 1": {
+     "active_share": 0.08557248115539551,
+     "pair_only_share": 0.004769070539623499,
+     "neurons_with_meaningful_pair_coverage": 1023,
+     "closed_pairs": 0.8209879994392395,
+     "neurons_with_ranges": 8432,
+     "neurons_with_two_or_more": 5170,
+     "ranges": 19145,
+     "range_center_percentile_histogram": [
+      8275,
+      1337,
+      86,
+      15,
+      0,
+      3,
+      11,
+      69,
+      1229,
+      8120
+     ],
+     "median_range_width_percentile": 0.00028926506638526917
+    },
+    "pairs seed 2": {
+     "active_share": 0.08547065407037735,
+     "pair_only_share": 0.004767513368278742,
+     "neurons_with_meaningful_pair_coverage": 1014,
+     "closed_pairs": 0.8139079213142395,
+     "neurons_with_ranges": 8663,
+     "neurons_with_two_or_more": 5351,
+     "ranges": 19991,
+     "range_center_percentile_histogram": [
+      8634,
+      1309,
+      82,
+      18,
+      1,
+      3,
+      12,
+      91,
+      1305,
+      8536
+     ],
+     "median_range_width_percentile": 0.0002066493034362793
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9424176216125488,
+      "median": 0.9535095691680908
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4696,
+      "neurons": 7592,
+      "mean": 0.1415417343378067,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 872,
+      "mean": 0.6348053216934204,
+      "median": 0.6538922190666199
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9429144263267517,
+      "median": 0.9540791511535645
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4774,
+      "neurons": 7514,
+      "mean": 0.14324168860912323,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 846,
+      "mean": 0.6410521268844604,
+      "median": 0.6591928005218506
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9426441788673401,
+      "median": 0.9538860321044922
+     },
+     "pair_only_jaccard": {
+      "both_empty": 4751,
+      "neurons": 7537,
+      "mean": 0.14199207723140717,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 867,
+      "mean": 0.6315253973007202,
+      "median": 0.646118700504303
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8795426487922668,
+      "median": 0.9037901163101196
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6182,
+      "neurons": 6106,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 3,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.6974283854166666
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 0,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.6861979166666666
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 3,
+      "selected_split": 1,
+      "selected_with_any_range": 3,
+      "all_with_any_range_share": 0.7049967447916666
+     }
+    }
+   }
+  },
+  {
+   "layer": 34,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.08209661394357681,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.08081516623497009,
+     "pair_only_share": 0.007110546343028545,
+     "neurons_with_meaningful_pair_coverage": 1257,
+     "closed_pairs": 0.8287760615348816,
+     "neurons_with_ranges": 7703,
+     "neurons_with_two_or_more": 4802,
+     "ranges": 17893,
+     "range_center_percentile_histogram": [
+      7525,
+      1293,
+      139,
+      35,
+      7,
+      3,
+      32,
+      141,
+      1281,
+      7437
+     ],
+     "median_range_width_percentile": 0.0002892613410949707
+    },
+    "pairs seed 1": {
+     "active_share": 0.0809205174446106,
+     "pair_only_share": 0.007105071563273668,
+     "neurons_with_meaningful_pair_coverage": 1243,
+     "closed_pairs": 0.8356364369392395,
+     "neurons_with_ranges": 7420,
+     "neurons_with_two_or_more": 4575,
+     "ranges": 17029,
+     "range_center_percentile_histogram": [
+      7086,
+      1199,
+      135,
+      45,
+      7,
+      2,
+      35,
+      136,
+      1204,
+      7180
+     ],
+     "median_range_width_percentile": 0.0002893209457397461
+    },
+    "pairs seed 2": {
+     "active_share": 0.08079291135072708,
+     "pair_only_share": 0.0070579396560788155,
+     "neurons_with_meaningful_pair_coverage": 1242,
+     "closed_pairs": 0.8266520500183105,
+     "neurons_with_ranges": 7821,
+     "neurons_with_two_or_more": 4791,
+     "ranges": 18200,
+     "range_center_percentile_histogram": [
+      7554,
+      1330,
+      158,
+      39,
+      9,
+      2,
+      38,
+      144,
+      1333,
+      7593
+     ],
+     "median_range_width_percentile": 0.0002479441463947296
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9428102970123291,
+      "median": 0.9561471939086914
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5551,
+      "neurons": 6737,
+      "mean": 0.1704927682876587,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 1118,
+      "mean": 0.6491156816482544,
+      "median": 0.6708860993385315
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9419296383857727,
+      "median": 0.9552544951438904
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5564,
+      "neurons": 6724,
+      "mean": 0.17180046439170837,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 1108,
+      "mean": 0.644757091999054,
+      "median": 0.6642297506332397
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9422953724861145,
+      "median": 0.9554731249809265
+     },
+     "pair_only_jaccard": {
+      "both_empty": 5651,
+      "neurons": 6637,
+      "mean": 0.17393739521503448,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 1117,
+      "mean": 0.648743748664856,
+      "median": 0.6751804351806641
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8686314225196838,
+      "median": 0.8981595039367676
+     },
+     "pair_only_jaccard": {
+      "both_empty": 6764,
+      "neurons": 5524,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 13,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 13,
+      "selected_split": 3,
+      "selected_with_any_range": 13,
+      "all_with_any_range_share": 0.6268717447916666
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 13,
+      "selected_split": 3,
+      "selected_with_any_range": 13,
+      "all_with_any_range_share": 0.6038411458333334
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 13,
+      "selected_split": 5,
+      "selected_with_any_range": 13,
+      "all_with_any_range_share": 0.636474609375
+     }
+    }
+   }
+  },
+  {
+   "layer": 35,
+   "tokens": 24199,
+   "runs": {
+    "two-tail seed 0": {
+     "active_share": 0.07237152010202408,
+     "pair_only_share": 0.0,
+     "neurons_with_meaningful_pair_coverage": 0,
+     "closed_pairs": null,
+     "neurons_with_ranges": 0,
+     "neurons_with_two_or_more": 0,
+     "ranges": 0,
+     "range_center_percentile_histogram": [],
+     "median_range_width_percentile": null
+    },
+    "pairs seed 0": {
+     "active_share": 0.07070676237344742,
+     "pair_only_share": 0.010221457108855247,
+     "neurons_with_meaningful_pair_coverage": 1048,
+     "closed_pairs": 0.8960124254226685,
+     "neurons_with_ranges": 4319,
+     "neurons_with_two_or_more": 2417,
+     "ranges": 9916,
+     "range_center_percentile_histogram": [
+      3741,
+      800,
+      227,
+      72,
+      13,
+      11,
+      66,
+      224,
+      940,
+      3822
+     ],
+     "median_range_width_percentile": 0.0003719329833984375
+    },
+    "pairs seed 1": {
+     "active_share": 0.07076884061098099,
+     "pair_only_share": 0.010277940891683102,
+     "neurons_with_meaningful_pair_coverage": 1053,
+     "closed_pairs": 0.8983398675918579,
+     "neurons_with_ranges": 4172,
+     "neurons_with_two_or_more": 2361,
+     "ranges": 9574,
+     "range_center_percentile_histogram": [
+      3530,
+      792,
+      204,
+      68,
+      10,
+      10,
+      59,
+      205,
+      927,
+      3769
+     ],
+     "median_range_width_percentile": 0.0004545450210571289
+    },
+    "pairs seed 2": {
+     "active_share": 0.07074759900569916,
+     "pair_only_share": 0.010244731791317463,
+     "neurons_with_meaningful_pair_coverage": 1057,
+     "closed_pairs": 0.89397794008255,
+     "neurons_with_ranges": 4463,
+     "neurons_with_two_or_more": 2422,
+     "ranges": 10162,
+     "range_center_percentile_histogram": [
+      3805,
+      852,
+      214,
+      73,
+      17,
+      10,
+      77,
+      222,
+      958,
+      3934
+     ],
+     "median_range_width_percentile": 0.00037191808223724365
+    }
+   },
+   "comparisons": {
+    "pairs seed 0 vs pairs seed 1": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9490811228752136,
+      "median": 0.9629421830177307
+     },
+     "pair_only_jaccard": {
+      "both_empty": 8853,
+      "neurons": 3435,
+      "mean": 0.2487659454345703,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 982,
+      "mean": 0.7001673579216003,
+      "median": 0.7397260069847107
+     }
+    },
+    "pairs seed 0 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9485688209533691,
+      "median": 0.9622551202774048
+     },
+     "pair_only_jaccard": {
+      "both_empty": 8872,
+      "neurons": 3416,
+      "mean": 0.25073957443237305,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 976,
+      "mean": 0.7011454105377197,
+      "median": 0.7471965551376343
+     }
+    },
+    "pairs seed 1 vs pairs seed 2": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.9487819671630859,
+      "median": 0.9621776342391968
+     },
+     "pair_only_jaccard": {
+      "both_empty": 8868,
+      "neurons": 3420,
+      "mean": 0.2511657774448395,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 981,
+      "mean": 0.6995700001716614,
+      "median": 0.7438948154449463
+     }
+    },
+    "two-tail seed 0 vs pairs seed 0": {
+     "keep_jaccard": {
+      "both_empty": 0,
+      "neurons": 12288,
+      "mean": 0.8509328961372375,
+      "median": 0.8766497373580933
+     },
+     "pair_only_jaccard": {
+      "both_empty": 9489,
+      "neurons": 2799,
+      "mean": 0.0,
+      "median": 0.0
+     },
+     "pair_only_jaccard_meaningful": {
+      "both_empty": 0,
+      "neurons": 0,
+      "mean": null,
+      "median": null
+     }
+    }
+   },
+   "p75": {
+    "selected": 53,
+    "runs": {
+     "pairs seed 0": {
+      "selected_with_tail_above_two_tail_hi": 53,
+      "selected_split": 21,
+      "selected_with_any_range": 47,
+      "all_with_any_range_share": 0.3514811197916667
+     },
+     "pairs seed 1": {
+      "selected_with_tail_above_two_tail_hi": 53,
+      "selected_split": 21,
+      "selected_with_any_range": 45,
+      "all_with_any_range_share": 0.3395182291666667
+     },
+     "pairs seed 2": {
+      "selected_with_tail_above_two_tail_hi": 52,
+      "selected_split": 21,
+      "selected_with_any_range": 48,
+      "all_with_any_range_share": 0.3631998697916667
+     }
+    }
+   }
+  }
+ ]
+}

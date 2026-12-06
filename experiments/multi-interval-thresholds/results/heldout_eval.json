@@ -1,0 +1,230 @@
+{
+  "config": {
+    "config": "experiments/multi-interval-thresholds/eval.yaml",
+    "run_id": "qwen3-pairs-eval",
+    "model": {
+      "name": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/multi-interval-thresholds",
+    "layers": {
+      "start": 28,
+      "stop": 36
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      },
+      {
+        "name": "two-tail seed 0",
+        "thresholds": "runs/qwen3-stable-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "pairs seed 0",
+        "thresholds": "runs/qwen3-pairs-seed0-init0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "pairs seed 1",
+        "thresholds": "runs/qwen3-pairs-seed1-init0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      },
+      {
+        "name": "pairs seed 2",
+        "thresholds": "runs/qwen3-pairs-seed2-init0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "text": {
+      "corpora": [
+        {
+          "name": "wikitext",
+          "path": "Salesforce/wikitext",
+          "config": "wikitext-2-raw-v1",
+          "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+          "split": "validation",
+          "field": "text",
+          "tokens": 24000,
+          "skip_tokens": 0
+        }
+      ],
+      "window": 256,
+      "min_window": 32,
+      "skip_first": 0,
+      "batch_size": 8,
+      "seed": 0
+    }
+  },
+  "ablations": [
+    {
+      "name": "p5/p95",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.900909885764122,
+      "ablated_fraction_per_layer": {
+        "28": 0.8955660462379456,
+        "29": 0.895595371723175,
+        "30": 0.8974745273590088,
+        "31": 0.8990081548690796,
+        "32": 0.9005558490753174,
+        "33": 0.9009979963302612,
+        "34": 0.9066269993782043,
+        "35": 0.9114541411399841
+      },
+      "active_share": 0.09909011423587799,
+      "positions": 24023,
+      "loss_intact": 2.827174047722495,
+      "loss_ablated": 2.875872292308413,
+      "loss_change": 0.04869824458591766,
+      "kl_total": 3078.283660888672,
+      "kl_per_position": 0.12813901931018906
+    },
+    {
+      "name": "two-tail seed 0",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9219162464141846,
+      "ablated_fraction_per_layer": {
+        "28": 0.9158685803413391,
+        "29": 0.9183024168014526,
+        "30": 0.9187777638435364,
+        "31": 0.9186102151870728,
+        "32": 0.9186899065971375,
+        "33": 0.9193620681762695,
+        "34": 0.9275554418563843,
+        "35": 0.9381635785102844
+      },
+      "active_share": 0.07808375358581543,
+      "positions": 24023,
+      "loss_intact": 2.827174047722495,
+      "loss_ablated": 2.846789089898873,
+      "loss_change": 0.019615042176377846,
+      "kl_total": 1477.054744720459,
+      "kl_per_position": 0.06148502454816047
+    },
+    {
+      "name": "pairs seed 0",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9242096021771431,
+      "ablated_fraction_per_layer": {
+        "28": 0.9215922951698303,
+        "29": 0.9243907928466797,
+        "30": 0.9235213994979858,
+        "31": 0.921294093132019,
+        "32": 0.9196069240570068,
+        "33": 0.9195920825004578,
+        "34": 0.926389753818512,
+        "35": 0.9372894763946533
+      },
+      "active_share": 0.0757903978228569,
+      "positions": 24023,
+      "loss_intact": 2.827174047722495,
+      "loss_ablated": 2.847816120797647,
+      "loss_change": 0.020642073075151937,
+      "kl_total": 1115.7816581726074,
+      "kl_per_position": 0.046446391298863896
+    },
+    {
+      "name": "pairs seed 1",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9241181761026382,
+      "ablated_fraction_per_layer": {
+        "28": 0.921561598777771,
+        "29": 0.9243446588516235,
+        "30": 0.9233477115631104,
+        "31": 0.9212082028388977,
+        "32": 0.9195153117179871,
+        "33": 0.9194849729537964,
+        "34": 0.926271915435791,
+        "35": 0.9372110366821289
+      },
+      "active_share": 0.07588182389736176,
+      "positions": 24023,
+      "loss_intact": 2.827174047722495,
+      "loss_ablated": 2.847812279264273,
+      "loss_change": 0.02063823154177767,
+      "kl_total": 1108.6565055847168,
+      "kl_per_position": 0.04614979417994076
+    },
+    {
+      "name": "pairs seed 2",
+      "layers": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ablated_fraction": 0.9243076220154762,
+      "ablated_fraction_per_layer": {
+        "28": 0.9218700528144836,
+        "29": 0.9246999025344849,
+        "30": 0.9236961603164673,
+        "31": 0.9214239716529846,
+        "32": 0.9197233319282532,
+        "33": 0.9194870591163635,
+        "34": 0.9263567328453064,
+        "35": 0.9372037649154663
+      },
+      "active_share": 0.07569237798452377,
+      "positions": 24023,
+      "loss_intact": 2.827174047722495,
+      "loss_ablated": 2.8461807353239603,
+      "loss_change": 0.01900668760146526,
+      "kl_total": 1100.2901611328125,
+      "kl_per_position": 0.045801530247380116
+    }
+  ]
+}
