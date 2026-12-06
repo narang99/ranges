@@ -13,4 +13,4 @@ bands:
     replacement: p50
 problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
 completions: experiments/qwen3-small-generation/qwen3-0.6b-humaneval/humaneval_items.json
-batch_size: 8
+batch_size: 2  # full-vocab float32 log-probs: batch 8 ran out of memory on a T4
