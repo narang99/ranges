@@ -1,0 +1,40 @@
+{
+ "position": 81,
+ "token": " return",
+ "target": " number",
+ "rival": " ",
+ "target_id": 1372,
+ "rival_id": 220,
+ "models": {
+  "intact": {
+   "logit_target": 24.63669776916504,
+   "logit_rival": 20.489547729492188,
+   "top": " number",
+   "logit_diff": 4.147150039672852,
+   "logit_diff_rebuilt": 4.147134780883789,
+   "layer27_mlp": -1.62679922580719,
+   "everything_else": 5.773933410644531,
+   "rms": 17.53025245666504
+  },
+  "p5/p95": {
+   "logit_target": 22.80867576599121,
+   "logit_rival": 23.66126251220703,
+   "top": " ",
+   "logit_diff": -0.8525867462158203,
+   "logit_diff_rebuilt": -0.8526120781898499,
+   "layer27_mlp": 0.2815699577331543,
+   "everything_else": -1.13418447971344,
+   "rms": 18.2717227935791
+  },
+  "learned": {
+   "logit_target": 24.651105880737305,
+   "logit_rival": 20.22157096862793,
+   "top": " number",
+   "logit_diff": 4.429534912109375,
+   "logit_diff_rebuilt": 4.429543495178223,
+   "layer27_mlp": -0.8595693111419678,
+   "everything_else": 5.289109230041504,
+   "rms": 18.17600440979004
+  }
+ }
+}
