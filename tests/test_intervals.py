@@ -4,7 +4,16 @@ import math
 
 import torch
 
-from ranges.intervals import LayerGate, disjoint_ranges, keep_masks, per_neuron_jaccard, percentile_of
+from ranges.intervals import (
+    LayerGate,
+    disjoint_ranges,
+    keep_masks,
+    per_neuron_jaccard,
+    percentile_from_grid,
+    percentile_levels,
+    percentile_of,
+)
+from ranges.poles import quantiles_per_neuron
 
 
 def test_disjoint_ranges_merge_overlaps_and_drop_tail_extensions():
@@ -34,3 +43,23 @@ def test_jaccard_and_empty_neurons():
 def test_percentile_is_the_share_strictly_below():
     sorted_acts = torch.tensor([[0.0, 1.0, 2.0, 3.0]])
     assert percentile_of(sorted_acts, torch.tensor([[1.0, 2.5, -1.0, 9.0]])).tolist() == [[0.25, 0.75, 0.0, 1.0]]
+
+
+def test_percentile_levels_cover_0_to_100():
+    levels = percentile_levels(0.5)
+    assert len(levels) == 201 and levels[0] == 0 and levels[-1] == 100 and levels[131] == 65.5
+
+
+def test_percentile_from_grid_interpolates_and_clamps():
+    levels = torch.tensor([0.0, 50.0, 100.0])
+    grid = torch.tensor([[0.0, 10.0], [1.0, 20.0], [3.0, 40.0]])  # [level, neuron]
+    values = torch.tensor([[0.5, 30.0], [-1.0, 50.0], [1.0, 10.0]])  # [k, neuron]
+    expected = torch.tensor([[25.0, 75.0], [0.0, 100.0], [50.0, 0.0]])
+    assert torch.allclose(percentile_from_grid(levels, grid, values), expected)
+
+
+def test_percentile_from_grid_matches_quantiles_of_a_sorted_toy_tensor():
+    acts = torch.arange(1001.0)[:, None]  # one neuron with values 0..1000
+    levels = percentile_levels(0.5)
+    grid = quantiles_per_neuron(acts, (levels / 100).tolist())
+    assert abs(float(percentile_from_grid(levels, grid, torch.tensor([[655.0]]))) - 65.5) < 0.15

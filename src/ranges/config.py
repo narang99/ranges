@@ -89,6 +89,13 @@ class LayerRange(Section):
 class PolesRunConfig(RunConfig):
     layers: LayerRange
     text: TextSample
+    percentile_step: float | None = Field(
+        0.5,
+        gt=0,
+        le=50,
+        description="Also save each neuron's value every this many percentile points, p0 to p100, so learned "
+        "thresholds can be read as percentiles. None: skip.",
+    )
 
 
 LrSchedule = Literal["constant", "linear", "cosine"]
