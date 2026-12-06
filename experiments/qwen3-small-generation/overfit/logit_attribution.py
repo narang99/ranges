@@ -1,27 +1,27 @@
-"""Direct logit attribution of the last layer's MLP neurons at HumanEval/2 ` return`, in each model. GPU.
+"""Direct logit attribution of every MLP neuron at HumanEval/2 ` return`, in each model. GPU.
 
     python experiments/qwen3-small-generation/overfit/logit_attribution.py
 
 - Every model reads the prompt plus the intact completion (teacher forcing). At ` return` the intact model predicts
-  ` number`; the p5/p95 model predicts something else (its `rival`). The metric is the logit difference
-  ` number` minus rival, the same token pair for all three models.
-- Layer 27 is the last layer, so neuron n's output reaches the logits only through the final RMSNorm:
-      contribution_n = a_n * w_n / rms,   w_n = W_down[:, n] . (gamma * (W_U[number] - W_U[rival]))
-  `a_n` is the down-projection input after any gate; `rms` is the final norm's scale at this position, held fixed.
-  With `rms` fixed the contributions add up exactly to the layer-27 MLP's share of the logit difference.
-- Sign: `w_n` is fixed by the weights (which way the neuron's output vector points, toward ` number` or the rival);
-  `a_n` carries the input's sign. Positive contribution favours ` number`.
-- Also saves the median (p50) of each neuron, so a report can give the contribution relative to the gate's
-  replacement: (a_n - p50_n) * w_n / rms, which is what replacing the neuron by the median would remove.
-- Writes `logit_attribution_HumanEval-2.safetensors` ([model, neuron] tensors) and the `.json` beside it, and prints
-  the checks: the decomposition reproduces each model's logit difference.
+  ` number` (the winning token); the p5/p95 model predicts something else (`rival`).
+- The residual stream entering the final norm is a sum: embedding + every attention output + every MLP output. With
+  the final norm's scale `rms` held fixed, the logit of token t splits exactly into those parts:
+      logit_t = (gamma * W_U[t]) . x / rms,   neuron n of layer l adds a_ln * w_ln / rms,
+      w_ln = W_down_l[:, n] . (gamma * W_U[t])
+  `a_ln` is the down-projection input after any gate. Signs: `w` is fixed by the weights, `a` by the input; a positive
+  product raises the logit.
+- This is only the direct path at this token. A neuron also acts by changing what later layers compute; DLA ignores
+  that, and the further back the layer the more it misses.
+- Saves for each model `[layer, neuron]` activations after and before the gate, `rms`, the attention and embedding
+  parts, and the logits; plus `w_target` and `w_rival` ([layer, neuron]). `dla_report.py` builds the tables.
+- Prints the check: the parts add up to each model's logit.
 """
 
 import json
 from pathlib import Path
 
 import torch
-from safetensors.torch import load_file, save_file
+from safetensors.torch import save_file
 
 from capture_neurons import ARMS, target_positions
 from ranges.ablation import MeanAblation, load_poles
@@ -30,35 +30,55 @@ from ranges.config import Qwen3Model
 from ranges.models import adapter_for, hooks
 
 HERE = Path(__file__).parent
-LAYER = 27
 
 
 @torch.no_grad()
 def run(model, adapter, input_ids: torch.Tensor, position: int, gate: MeanAblation | None) -> dict[str, torch.Tensor]:
-    """Layer-27 down-projection input (after and before any gate), the final-norm input, and the logits, at one token."""
-    store: dict[str, torch.Tensor] = {}
+    """At one token: every layer's down-projection input after and before any gate, every attention output, the
+    embedding, the final-norm input, and the logits."""
+    n_layers = model.config.num_hidden_layers
+    store: dict[str, list] = {"mlp": [None] * n_layers, "mlp_pre": [None] * n_layers, "attn": [None] * n_layers}
+    single: dict[str, torch.Tensor] = {}
 
-    def keep(name: str):
+    def keep_input(name: str, layer: int):
         def hook(_module, args):
-            store[name] = args[0][0, position].float()
+            store[name][layer] = args[0][0, position].float()
 
         return hook
 
-    projection = adapter.writer_projection(model, LAYER, "mlp")
-    with hooks([projection.register_forward_pre_hook(keep("mlp_pre"))]):
+    def keep_attention(layer: int):
+        def hook(_module, _args, output):
+            store["attn"][layer] = output[0][0, position].float()
+
+        return hook
+
+    def keep_single(name: str, is_input: bool):
+        def pre_hook(_module, args):
+            single[name] = args[0][0, position].float()
+
+        def post_hook(_module, _args, output):
+            single[name] = output[0, position].float()
+
+        return pre_hook if is_input else post_hook
+
+    projections = [adapter.writer_projection(model, k, "mlp") for k in range(n_layers)]
+    before = [projections[k].register_forward_pre_hook(keep_input("mlp_pre", k)) for k in range(n_layers)]
+    watch = [model.model.layers[k].self_attn.register_forward_hook(keep_attention(k)) for k in range(n_layers)]
+    watch.append(model.model.norm.register_forward_pre_hook(keep_single("final", True)))
+    watch.append(model.model.embed_tokens.register_forward_hook(keep_single("embed", False)))
+    with hooks(before + watch):
         if gate is None:
-            with hooks([model.model.norm.register_forward_pre_hook(keep("final"))]):
-                logits = model(input_ids=input_ids).logits[0, position].float()
+            logits = model(input_ids=input_ids).logits[0, position].float()
             store["mlp"] = store["mlp_pre"]
         else:
             with gate.applied(model, adapter):
-                with hooks([projection.register_forward_pre_hook(keep("mlp")),
-                            model.model.norm.register_forward_pre_hook(keep("final"))]):
+                with hooks([projections[k].register_forward_pre_hook(keep_input("mlp", k)) for k in range(n_layers)]):
                     logits = model(input_ids=input_ids).logits[0, position].float()
-    store["logits"] = logits
-    return store
+    return {"mlp": torch.stack(store["mlp"]), "mlp_pre": torch.stack(store["mlp_pre"]), "attn": torch.stack(store["attn"]),
+            "embed": single["embed"], "final": single["final"], "logits": logits}
 
 
+@torch.no_grad()
 def main() -> None:
     problem = next(p for p in load_problems(Path("experiments/qwen3-small-generation/humaneval_first92.jsonl")) if p["task_id"] == "HumanEval/2")
     completion = json.loads((HERE / "check_HumanEval-2.json").read_text())["intact"]["completion"]
@@ -80,38 +100,36 @@ def main() -> None:
     assert rival != target, "p5/p95 predicts the intact token here"
 
     norm = model.model.norm
-    gamma = norm.weight.float()
-    unembed = model.lm_head.weight.float()
-    direction = gamma * (unembed[target] - unembed[rival])  # [hidden]
-    w_down = adapter.writer_projection(model, LAYER, "mlp").weight.float()  # [hidden, neuron]
-    w = direction @ w_down  # [neuron]: the logit-difference write per unit of activation, before the norm scale
-    median = load_file(str(ARMS["p5/p95"][0]))["p50"][LAYER].float().to(w.device)
+    readout = {"target": norm.weight.float() * model.lm_head.weight[target].float(),
+               "rival": norm.weight.float() * model.lm_head.weight[rival].float()}  # [hidden]
+    w_down = torch.stack([adapter.writer_projection(model, k, "mlp").weight.float() for k in layers])  # [layer, hidden, neuron]
+    out = {f"w_{t}": torch.einsum("h,lhn->ln", r, w_down).cpu() for t, r in readout.items()}
 
-    out, summary = {}, {"position": position, "token": tokens[position], "target": tokenizer.decode([target]),
-                         "rival": tokenizer.decode([rival]), "target_id": target, "rival_id": rival, "models": {}}
+    summary = {"position": position, "token": tokens[position], "target": tokenizer.decode([target]),
+               "rival": tokenizer.decode([rival]), "models": {}}
     for name, r in results.items():
         x = r["final"]
         rms = torch.sqrt(x.pow(2).mean() + norm.variance_epsilon)
-        contribution = r["mlp"] * w / rms
-        mlp_out = w_down @ r["mlp"]
-        diff = float(r["logits"][target] - r["logits"][rival])
-        rebuilt = float(direction @ x / rms)
-        summary["models"][name] = {
-            "logit_target": float(r["logits"][target]), "logit_rival": float(r["logits"][rival]),
-            "top": tokenizer.decode([int(r["logits"].argmax())]), "logit_diff": diff, "logit_diff_rebuilt": rebuilt,
-            "layer27_mlp": float(contribution.sum()), "everything_else": float(direction @ (x - mlp_out) / rms),
-            "rms": float(rms)}
-        out[f"{name}.contribution"] = contribution.cpu()
+        mlp_out = torch.einsum("lhn,ln->lh", w_down, r["mlp"])
+        residual_gap = float((r["embed"] + r["attn"].sum(0) + mlp_out.sum(0) - x).abs().max())
+        record = {"top": tokenizer.decode([int(r["logits"].argmax())]), "rms": float(rms), "residual_gap": residual_gap}
+        for t, token_id in (("target", target), ("rival", rival)):
+            parts = {"embed": float(readout[t] @ r["embed"] / rms),
+                     "attention": float((r["attn"] @ readout[t]).sum() / rms),
+                     "mlp": float((mlp_out @ readout[t]).sum() / rms)}
+            record[t] = {"logit": float(r["logits"][token_id]), "rebuilt": sum(parts.values()), **parts}
+            out[f"{name}.attn_{t}"] = (r["attn"] @ readout[t] / rms).cpu()
+        summary["models"][name] = record
         out[f"{name}.activation"] = r["mlp"].cpu()
         out[f"{name}.activation_pre"] = r["mlp_pre"].cpu()
         out[f"{name}.rms"] = rms[None].cpu()
-        print(f"[{name}] top {summary['models'][name]['top']!r}; diff {diff:+.3f} (rebuilt {rebuilt:+.3f}); "
-              f"layer-27 MLP {contribution.sum():+.3f}, rest {summary['models'][name]['everything_else']:+.3f}")
-    out["w"] = w.cpu()
-    out["median"] = median.cpu()
+        print(f"[{name}] top {record['top']!r}; residual gap {residual_gap:.2e}; " + "; ".join(
+            f"{t} logit {record[t]['logit']:+.3f} rebuilt {record[t]['rebuilt']:+.3f} "
+            f"(embed {record[t]['embed']:+.3f}, attention {record[t]['attention']:+.3f}, MLP {record[t]['mlp']:+.3f})"
+            for t in ("target", "rival")))
     save_file({k.replace("/", "-"): v.contiguous() for k, v in out.items()}, HERE / "logit_attribution_HumanEval-2.safetensors")
     (HERE / "logit_attribution_HumanEval-2.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(f"[saved] {tokens[position]!r} at {position}: {summary['target']!r} vs rival {summary['rival']!r}")
+    print(f"[saved] {tokens[position]!r} at {position}: winning {summary['target']!r}, rival {summary['rival']!r}")
 
 
 if __name__ == "__main__":
