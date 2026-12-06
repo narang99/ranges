@@ -5,6 +5,8 @@
 - Tails are the neuron's calibration p5 and p95 (WikiText-2 grid): `below` p5 and `above` p95.
 - Samples `--samples` tokens uniformly from each tail over general text and code together. Uniform over tokens is
   uniform over percentile, so every part of the tail (p0 to p5, p95 to p100) is covered.
+- Skips the first token of every text: it has no context and some neurons take a fixed value there (1663 reads about
+  +1.29, p99.0, on every WikiText window start; 24 of its first 200 high-tail samples were window starts).
 - Writes `cluster/<n>_<tail>_items.md` (numbered contexts, token in ⟦ ⟧, no values) and the hidden
   `cluster/<n>_<tail>_key.json` (number -> token index, raw value, percentile, source).
 """
@@ -51,7 +53,7 @@ def main() -> None:
     out_dir = HERE / "cluster"
     out_dir.mkdir(exist_ok=True)
     for tail, member in (("below", pct < 5), ("above", pct > 95)):
-        pool = member.nonzero()[:, 0].tolist()
+        pool = (member & (tokens["position"] > 0)).nonzero()[:, 0].tolist()
         picks = rng.sample(pool, args.samples)
         items, key = [], {}
         for k, i in enumerate(picks, 1):

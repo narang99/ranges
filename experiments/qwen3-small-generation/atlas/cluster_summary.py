@@ -3,8 +3,9 @@
     uv run python experiments/qwen3-small-generation/atlas/cluster_summary.py --neuron 1940 --tail above
 
 - Reads `cluster/<n>_<tail>_groups.json` (the judge's reply) and the hidden `cluster/<n>_<tail>_key.json`.
-- Per group: size, percentile median and p10/p90 within the group, share of code, and how many members sit in the
-  bands of the HumanEval/2 ` number` values (intact p3.5 and learned p1.0 below; p5/p95 model p99.1 above).
+- Per group: size, percentile median and p10/p90 within the group, share of code, and how many members sit in each
+  `--band` (default: the HumanEval/2 ` number` values of neuron 1940: intact p3.5 and learned p1.0 below, p5/p95 model
+  p99.1 above). A band is `label=low:high` in percentiles; give the ones for this tail.
 - Writes `cluster/<n>_<tail>_summary.md` with each group's rule and three example lines.
 """
 
@@ -23,6 +24,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--neuron", type=int, required=True)
     parser.add_argument("--tail", choices=["below", "above"], required=True)
+    parser.add_argument("--band", action="append", default=[], help="label=low:high in percentiles; repeatable")
     args = parser.parse_args()
     stem = f"{args.neuron}_{args.tail}"
     key = json.loads((HERE / f"{stem}_key.json").read_text())
@@ -31,7 +33,7 @@ def main() -> None:
 
     placed = [str(i) for g in groups for i in g["items"]]
     missing, repeated = set(key) - set(placed), {i for i in placed if placed.count(i) > 1}
-    bands = BANDS[args.tail]
+    bands = {b.split("=")[0]: tuple(float(x) for x in b.split("=")[1].split(":")) for b in args.band} or BANDS[args.tail]
     out = [f"# Neuron {args.neuron}, {args.tail} tail: blind grouping by one Haiku judge", "",
            f"{len(key)} random tail tokens; {len(missing)} left unplaced, {len(repeated)} placed twice.", "",
            "| group | n | percentile median [p10, p90] | code | " + " | ".join(bands) + " |",
