@@ -17,6 +17,9 @@ class Section(BaseModel):
 class Qwen3Model(Section):
     name: str = "Qwen/Qwen3-8B"
     revision: str | None = None
+    dtype: Literal["auto", "bfloat16", "float16", "float32"] = Field(
+        "auto", description="auto: float32 on CPU, bfloat16 elsewhere. A T4 has no bfloat16: use float32 or float16."
+    )
 
 
 class CorpusConfig(Section):
@@ -140,7 +143,7 @@ class BandArm(Section):
 
 class EvaluationConfig(RunConfig):
     layers: LayerRange
-    bands: list[BandArm] = Field(min_length=1)
+    bands: list[BandArm] = Field(default_factory=list, description="Empty: only the intact model.")
 
     @model_validator(mode="after")
     def check_band_names(self) -> "EvaluationConfig":
@@ -197,11 +200,28 @@ class Gsm8k(BenchmarkSample):
     max_new_tokens: int = Field(256, gt=0)
 
 
-BenchmarkConfig = Annotated[Mmlu | Arc | HellaSwag | WinoGrande | Gsm8k, Field(discriminator="kind")]
+class HumanEval(BenchmarkSample):
+    """HumanEval problems from a JSONL file, greedy completion of the body, pass/fail by the unit tests."""
+
+    kind: Literal["humaneval"] = "humaneval"
+    problems: Path
+    max_new_tokens: int = Field(512, gt=0)
+    test_timeout: float = Field(10.0, gt=0, description="seconds per problem's tests")
+
+
+BenchmarkConfig = Annotated[Mmlu | Arc | HellaSwag | WinoGrande | Gsm8k | HumanEval, Field(discriminator="kind")]
 
 
 class BenchmarkRunConfig(EvaluationConfig):
     benchmarks: list[BenchmarkConfig] = Field(min_length=1)
+
+
+class CompletionKlConfig(EvaluationConfig):
+    """Per-token KL(intact || ablated) along fixed texts: each problem's prompt followed by the intact completion."""
+
+    problems: Path = Field(description="JSONL with task_id and prompt, in the same order as the completions.")
+    completions: Path = Field(description="`<benchmark>_items.json` from scripts/benchmarks.py; its intact samples are used.")
+    batch_size: int = Field(8, gt=0)
 
 
 def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequence[str]) -> Config:

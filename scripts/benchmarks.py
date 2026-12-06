@@ -2,6 +2,7 @@
 
 import json
 import sys
+import time
 
 import torch
 
@@ -25,15 +26,23 @@ def main() -> None:
     for spec in cfg.benchmarks:
         bench = benchmark_for(spec)
         bench.prepare(tokenizer)
-        intact = bench.evaluate(model, tokenizer).metrics
+        start = time.time()
+        intact_scores = bench.evaluate(model, tokenizer)
+        intact = intact_scores.metrics
+        print(f"[{bench.name}] intact: " + ", ".join(f"{m} {100 * sum(v) / len(v):.1f}%" for m, v in intact.items())
+              + f" ({time.time() - start:.1f}s)", flush=True)
+        items = {"intact": intact_scores.model_dump()}
         results = {}
         for name, arm in arms.items():
             with arm.applied(model, adapter):
-                scores = bench.evaluate(model, tokenizer).metrics
+                arm_scores = bench.evaluate(model, tokenizer)
+            items[name] = arm_scores.model_dump()
+            scores = arm_scores.metrics
             results[name] = {metric: paired_change(intact[metric], values).model_dump() for metric, values in scores.items()}
             text = ", ".join(f"{m} {r['intact']:.1f} → {r['ablated']:.1f}%" for m, r in results[name].items())
             print(f"[{bench.name}] {name}: {text}", flush=True)
         out["benchmarks"][bench.name] = results
+        (cfg.result_dir / f"{bench.name}_items.json").write_text(json.dumps(items) + "\n")
         pending = path.with_suffix(".tmp")
         pending.write_text(json.dumps(out, indent=2) + "\n")
         pending.replace(path)

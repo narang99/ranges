@@ -158,6 +158,11 @@ def summed_loss(log_probs: Float[Tensor, "position vocab"], targets: Int[Tensor,
     return float(-log_probs.gather(-1, targets[:, None]).sum())
 
 
+def position_kl(intact: Float[Tensor, "position vocab"], ablated: Float[Tensor, "position vocab"]) -> Float[Tensor, " position"]:
+    """KL(intact || ablated) at each position."""
+    return F.kl_div(ablated, intact, log_target=True, reduction="none").sum(-1)
+
+
 def summed_kl(intact: Float[Tensor, "position vocab"], ablated: Float[Tensor, "position vocab"]) -> float:
     """KL(intact || ablated), summed over positions."""
     return float(F.kl_div(ablated, intact, log_target=True, reduction="sum"))

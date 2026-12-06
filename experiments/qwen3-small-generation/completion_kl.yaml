@@ -1,0 +1,16 @@
+# Per-token KL of the p5/p95 band ablation along each problem's prompt and intact completion.
+run_id: qwen3-0.6b-humaneval
+results_dir: experiments/qwen3-small-generation
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
+completions: experiments/qwen3-small-generation/qwen3-0.6b-humaneval/humaneval_items.json
+batch_size: 8

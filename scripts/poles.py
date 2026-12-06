@@ -11,8 +11,8 @@ import torch
 from safetensors.torch import save_file
 
 from ranges.config import PolesRunConfig, load_run_config
-from ranges.models import adapter_for
 from ranges.intervals import percentile_levels
+from ranges.models import adapter_for
 from ranges.poles import collect_windows, layer_activations, quantiles_per_neuron
 
 QUANTILES = {"p5": 0.05, "p50": 0.50, "p95": 0.95}

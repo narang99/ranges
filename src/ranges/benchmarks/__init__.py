@@ -14,7 +14,7 @@ from typing import Protocol
 from pydantic import BaseModel
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from ..config import Arc, BenchmarkConfig, Gsm8k, HellaSwag, Mmlu, WinoGrande
+from ..config import Arc, BenchmarkConfig, Gsm8k, HellaSwag, HumanEval, Mmlu, WinoGrande
 
 
 class ItemScores(BaseModel):
@@ -36,6 +36,7 @@ class Benchmark(Protocol):
 def benchmark_for(cfg: BenchmarkConfig) -> Benchmark:
     from . import sources
     from .gsm8k import Gsm8kBenchmark
+    from .humaneval import HumanEvalBenchmark
     from .multiple_choice import MultipleChoice
 
     match cfg:
@@ -49,3 +50,5 @@ def benchmark_for(cfg: BenchmarkConfig) -> Benchmark:
             return MultipleChoice("winogrande", sources.winogrande, cfg, normalized=False)
         case Gsm8k():
             return Gsm8kBenchmark(cfg)
+        case HumanEval():
+            return HumanEvalBenchmark(cfg)

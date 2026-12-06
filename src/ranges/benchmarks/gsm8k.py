@@ -77,8 +77,8 @@ def flexible_answer(reply: str) -> str | None:
     return normalize(next(g for g in matches[-1] if g)) if matches else None
 
 
-def cut_at_stop(reply: str) -> str:
-    cuts = [reply.index(s) for s in STOP_STRINGS if s in reply]
+def cut_at_stop(reply: str, stops: list[str] = STOP_STRINGS) -> str:
+    cuts = [reply.index(s) for s in stops if s in reply]
     return reply[: min(cuts)] if cuts else reply
 
 
@@ -101,14 +101,15 @@ class StopOnStrings(StoppingCriteria):
     - The stop string stays in the output. `cut_at_stop` removes it.
     """
 
-    def __init__(self, tokenizer: PreTrainedTokenizerBase, prompt_width: int, tail_tokens: int = 12):
+    def __init__(self, tokenizer: PreTrainedTokenizerBase, prompt_width: int, stops: list[str] = STOP_STRINGS, tail_tokens: int = 12):
         self.tokenizer = tokenizer
         self.prompt_width = prompt_width
+        self.stops = stops
         self.tail_tokens = tail_tokens
 
     def __call__(self, input_ids: Int[Tensor, "batch seq"], scores: Tensor, **kwargs) -> torch.BoolTensor:
         tails = [self.tokenizer.decode(row[self.prompt_width :][-self.tail_tokens :].tolist()) for row in input_ids]
-        return torch.tensor([any(s in t for s in STOP_STRINGS) for t in tails], device=input_ids.device)
+        return torch.tensor([any(s in t for s in self.stops) for t in tails], device=input_ids.device)
 
 
 def end_token_ids(tokenizer: PreTrainedTokenizerBase) -> list[int]:
@@ -117,14 +118,21 @@ def end_token_ids(tokenizer: PreTrainedTokenizerBase) -> list[int]:
 
 @torch.no_grad()
 def greedy_replies(
-    model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, prompts: list[list[int]], max_new_tokens: int, batch_size: int
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    prompts: list[list[int]],
+    max_new_tokens: int,
+    batch_size: int,
+    stops: list[str] = STOP_STRINGS,
 ) -> list[str]:
     """Rows are batched longest first; replies come back in prompt order, cut at the first stop string."""
     batched = batches(prompts, tokenizer.pad_token_id, batch_size, model.device, side="left", order=longest_first(prompts))
-    return map_rows(batched, lambda batch: batch_replies(model, tokenizer, batch, max_new_tokens))
+    return map_rows(batched, lambda batch: batch_replies(model, tokenizer, batch, max_new_tokens, stops))
 
 
-def batch_replies(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, batch: Batch, max_new_tokens: int) -> list[str]:
+def batch_replies(
+    model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, batch: Batch, max_new_tokens: int, stops: list[str] = STOP_STRINGS
+) -> list[str]:
     """Greedy replies of one left-padded batch, without end tokens and cut at the first stop string."""
     width = batch.input_ids.shape[1]
     out = model.generate(
@@ -134,12 +142,12 @@ def batch_replies(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, ba
         do_sample=False,
         pad_token_id=tokenizer.pad_token_id,
         eos_token_id=end_token_ids(tokenizer),
-        stopping_criteria=StoppingCriteriaList([StopOnStrings(tokenizer, width)]),
+        stopping_criteria=StoppingCriteriaList([StopOnStrings(tokenizer, width, stops)]),
     )
     replies = []
     for row in out[:, width:]:
         kept = [t for t in row.tolist() if t not in end_token_ids(tokenizer)]
-        replies.append(cut_at_stop(tokenizer.decode(kept)))
+        replies.append(cut_at_stop(tokenizer.decode(kept), stops))
     return replies
 
 

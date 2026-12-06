@@ -1,0 +1,18 @@
+# Qwen3-0.6B-Base on the first 92 HumanEval problems, greedy: intact and the p5/p95 band ablation of every layer.
+run_id: qwen3-0.6b-humaneval
+results_dir: experiments/qwen3-small-generation
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32  # T4 has no bfloat16
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+benchmarks:
+  - kind: humaneval
+    problems: experiments/qwen3-small-generation/humaneval_first92.jsonl
+    batch_size: 16
+    max_new_tokens: 512
