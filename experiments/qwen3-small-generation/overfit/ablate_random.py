@@ -63,7 +63,7 @@ def ablate(model, adapter, input_ids: torch.Tensor, position: int, layers: torch
         handles = [projections[k].register_forward_pre_hook(
             ablation_hook(k, position, batch_layers, batch_neurons, batch_values)) for k in range(n_layers)]
         with hooks(handles):
-            logits = model(input_ids=input_ids.expand(size + 1, -1)).logits[:, position].float()
+            logits = model(input_ids=input_ids.expand(size + 1, -1), logits_to_keep=1).logits[:, -1].float()
         if start == 0:
             out.append(logits[:1])
         else:
@@ -92,7 +92,8 @@ def main() -> None:
     rival = tokenizer(" ", add_special_tokens=False)["input_ids"]
     assert len(rival) == 1, rival
     rival = rival[0]
-    input_ids = torch.tensor([ids], device=model.device)
+    # The logit at `position` depends only on tokens up to it (causal), so the text ends there; the last logit is it.
+    input_ids = torch.tensor([ids[: position + 1]], device=model.device)
     n_layers = model.config.num_hidden_layers
 
     activation = torch.zeros(n_layers, model.config.intermediate_size, device=model.device)
