@@ -38,7 +38,7 @@ import torch.nn.functional as F
 from datasets import load_dataset
 from safetensors.torch import save_file
 
-from gates import JointAblation, default_arms
+from gates import JointAblation, default_arms, run_arguments
 from ranges.ablation import load_poles
 from ranges.config import Qwen3Model
 from ranges.models import adapter_for, hooks
@@ -50,8 +50,6 @@ FIT_PER_CLASS = 1000
 MIN_WORDS = 10
 BATCH = 32
 SEED = 0
-LEARNED = {"mlp": "runs/qwen3-0.6b-joint-seed0/thresholds.safetensors",
-           "attention": "runs/qwen3-0.6b-joint-seed0/attention_thresholds.safetensors"}
 
 
 def sst2() -> tuple[list[dict], list[dict]]:
@@ -194,6 +192,8 @@ def split_half_cos(h: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
 
 
 def main() -> None:
+    args = run_arguments()
+    learned = {"mlp": f"runs/{args.joint}/thresholds.safetensors", "attention": f"runs/{args.joint}/attention_thresholds.safetensors"}
     adapter = adapter_for(Qwen3Model(name="Qwen/Qwen3-0.6B-Base", dtype="float32"))
     model, tokenizer = adapter.load("cuda")
     n_layers = model.config.num_hidden_layers
@@ -206,7 +206,7 @@ def main() -> None:
     positive_id, negative_id = word_ids[0][0], word_ids[1][0]
 
     bands = {}
-    for writer, path in LEARNED.items():
+    for writer, path in learned.items():
         poles = load_poles(Path(path), "lo", "hi", model.device, "replacement", writer)
         bands[writer] = {"lo": poles.low, "hi": poles.high, "replacement": poles.replacement}
     pad = tokenizer.pad_token_id
@@ -246,7 +246,7 @@ def main() -> None:
 
     results, directions = {}, {}
     results["intact"], directions["intact"] = stats("intact", h_fit, h_test, logits_intact, fit_logits_intact)
-    for arm in default_arms():
+    for arm in default_arms(args.joint, args.mlp):
         gate = JointAblation(arm, layers, model.device)
         hf, fl, _, _ = Run(model, adapter)(fit, pad, gate)
         ht, lt, _, _ = Run(model, adapter)(test, pad, gate)
@@ -277,15 +277,16 @@ def main() -> None:
             decomposition[position].append(row)
 
     save_file({f"{name}|{position}": d[p].contiguous() for name, d in directions.items() for p, position in enumerate(POSITIONS)},
-              HERE / "directions.safetensors")
-    (HERE / "direction.json").write_text(json.dumps({"fit": len(fit), "test": len(test), "arms": results,
+              HERE / f"directions{args.tag}.safetensors")
+    (HERE / f"direction{args.tag}.json").write_text(json.dumps({"fit": len(fit), "test": len(test), "arms": results,
                                                       "decomposition": decomposition}, indent=1) + "\n")
-    report(results, decomposition, len(fit), len(test))
+    report(results, decomposition, len(fit), len(test), args)
 
 
-def report(results: dict, decomposition: dict, n_fit: int, n_test: int) -> None:
+def report(results: dict, decomposition: dict, n_fit: int, n_test: int, args) -> None:
     shown = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27]
-    lines = ["# Sentiment difference-in-means direction, intact vs gated (Qwen3-0.6B-Base, SST-2)", "",
+    lines = [f"# Sentiment difference-in-means direction, intact vs gated (Qwen3-0.6B-Base, SST-2; joint {args.joint}, "
+             f"MLP-only {args.mlp}; band/tail split by the joint gate)", "",
              f"Fit {n_fit} train sentences (balanced), test {n_test} validation sentences. Residual stream after each "
              "block. See `direction.py` for every column.", "", "## Behaviour at `template end` (test)", "",
              "| arm | accuracy (margin > 0) | accuracy (margin > fit median) | margin AUROC | KL vs intact |",
@@ -311,7 +312,7 @@ def report(results: dict, decomposition: dict, n_fit: int, n_test: int) -> None:
             lines.append(f"| {k} | {r['gap']:.2f} | {r['embed']:+.2f} | {r['attention band']:+.2f} | {r['attention tail']:+.2f} | "
                          f"{r['mlp band']:+.2f} | {r['mlp tail']:+.2f} | {r['rebuilt']:.2f} | "
                          f"{r['attention band share of |a-m|']:.2f} | {r['mlp band share of |a-m|']:.2f} |")
-    (HERE / "direction.md").write_text("\n".join(lines) + "\n")
+    (HERE / f"direction{args.tag}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

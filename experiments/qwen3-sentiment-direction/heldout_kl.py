@@ -2,6 +2,7 @@
 
     python experiments/qwen3-sentiment-direction/heldout_kl.py
 
+- `--joint`, `--mlp`, `--tag`: see `gates.run_arguments`.
 - Arms: `gates.default_arms()` (p5/p95 on both writers; the joint learned gate on MLP only, attention only, both).
 - Corpora: WikiText-2 validation (24k tokens) and IMDB test reviews (`prepare_text.py`, 10k tokens). Neither was used
   for calibration or training.
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import torch
 
-from gates import JointAblation, default_arms
+from gates import JointAblation, default_arms, run_arguments
 from ranges.ablation import next_token_log_probs, summed_kl, summed_loss, text_batches
 from ranges.config import CorpusConfig, Qwen3Model, TextSample
 from ranges.models import adapter_for
@@ -30,10 +31,11 @@ CORPORA = {
 
 @torch.no_grad()
 def main() -> None:
+    args = run_arguments()
     adapter = adapter_for(Qwen3Model(name="Qwen/Qwen3-0.6B-Base", dtype="float32"))
     model, tokenizer = adapter.load("cuda")
     layers = list(range(model.config.num_hidden_layers))
-    arms = [JointAblation(arm, layers, model.device) for arm in default_arms()]
+    arms = [JointAblation(arm, layers, model.device) for arm in default_arms(args.joint, args.mlp)]
     results = {}
     for corpus_name, corpus in CORPORA.items():
         sample = TextSample(corpora=[corpus], batch_size=8)
@@ -67,7 +69,7 @@ def main() -> None:
                 part.cells = {k: 0 for k in part.cells}
             print(f"[kl] {corpus_name} / {arm.name}: {results[corpus_name][arm.name]}", flush=True)
 
-    lines = ["# Held-out KL of each gate (Qwen3-0.6B-Base, every layer)", "",
+    lines = [f"# Held-out KL of each gate (Qwen3-0.6B-Base, every layer; joint {args.joint}, MLP-only {args.mlp})", "",
              "| corpus | arm | KL / position | loss change (nats) | replaced share: MLP | replaced share: attention |",
              "| --- | --- | ---: | ---: | ---: | ---: |"]
     for corpus_name, arms_result in results.items():
@@ -75,8 +77,8 @@ def main() -> None:
             share = r["replaced_share"]
             lines.append(f"| {corpus_name} | {name} | {r['kl_per_position']:.4f} | {r['loss_change']:+.4f} | "
                          f"{share.get('mlp', float('nan')):.3f} | {share.get('attention', float('nan')):.3f} |")
-    (HERE / "heldout_kl.json").write_text(json.dumps(results, indent=1) + "\n")
-    (HERE / "heldout_kl.md").write_text("\n".join(lines) + "\n")
+    (HERE / f"heldout_kl{args.tag}.json").write_text(json.dumps(results, indent=1) + "\n")
+    (HERE / f"heldout_kl{args.tag}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

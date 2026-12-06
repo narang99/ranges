@@ -1,0 +1,31 @@
+# Two-tail thresholds for the MLP writer only (down_proj input) of every layer of Qwen3-0.6B-Base.
+# Objective KL + 0.25 x kept share (weight 2 gave held-out KL 0.94 for the joint gate). Start p5/p95, replacement p50.
+# Same text, lr and schedule as train_joint.yaml: 80k WikiText-2 train tokens after the 24k used for calibration,
+# plus 20k IMDB train-review tokens; Adam at 0.003, cosine decay, 15 epochs.
+run_id: qwen3-0.6b-mlp-w0.25-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 80000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/qwen3-0.6b-sentiment-text/imdb_train.jsonl
+      tokens: 20000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 0.25
+  lr: 0.003
+  epochs: 15
+  schedule: cosine
+  micro_batch: 2
+  log_every: 10

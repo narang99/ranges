@@ -42,15 +42,31 @@ class JointAblation:
             yield
 
 
-def default_arms() -> list[WriterGate]:
-    """Intact is implicit. p5/p95 on both writers, and the joint learned gate on MLP only, attention only, and both."""
+def default_arms(joint_run: str = "qwen3-0.6b-joint-seed0", mlp_run: str | None = None) -> list[WriterGate]:
+    """Intact is implicit. p5/p95 on both writers; the joint gate's MLP part, attention part and both; and, with
+    `mlp_run`, a gate trained on the MLP writer alone."""
     mlp_poles = BandArm(name="mlp p5/p95", thresholds="runs/qwen3-0.6b-poles/thresholds.safetensors", low="p5", high="p95", replacement="p50")
     attention_poles = BandArm(name="attention p5/p95", thresholds="runs/qwen3-0.6b-attention-poles/thresholds.safetensors", low="p5", high="p95", replacement="p50")
-    mlp_learned = BandArm(name="mlp learned", thresholds="runs/qwen3-0.6b-joint-seed0/thresholds.safetensors")
-    attention_learned = BandArm(name="attention learned", thresholds="runs/qwen3-0.6b-joint-seed0/attention_thresholds.safetensors")
-    return [
+    mlp_learned = BandArm(name="mlp learned", thresholds=f"runs/{joint_run}/thresholds.safetensors")
+    attention_learned = BandArm(name="attention learned", thresholds=f"runs/{joint_run}/attention_thresholds.safetensors")
+    arms = [
         WriterGate(name="p5/p95 both", mlp=mlp_poles, attention=attention_poles),
         WriterGate(name="learned mlp only", mlp=mlp_learned),
         WriterGate(name="learned attention only", attention=attention_learned),
         WriterGate(name="learned both", mlp=mlp_learned, attention=attention_learned),
     ]
+    if mlp_run is not None:
+        alone = BandArm(name="mlp-trained", thresholds=f"runs/{mlp_run}/thresholds.safetensors")
+        arms.append(WriterGate(name="mlp-trained gate", mlp=alone))
+    return arms
+
+
+def run_arguments():
+    """`--joint RUN` (MLP + attention gate), `--mlp RUN` (MLP-only gate, optional), `--tag` for output names."""
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--joint", default="qwen3-0.6b-joint-seed0")
+    parser.add_argument("--mlp", default=None)
+    parser.add_argument("--tag", default="", help="Suffix of output files, e.g. `_w0.25`. Empty: the weight-2 run.")
+    return parser.parse_args()
