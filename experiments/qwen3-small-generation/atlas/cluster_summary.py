@@ -28,7 +28,7 @@ def main() -> None:
     args = parser.parse_args()
     stem = f"{args.neuron}_{args.tail}"
     key = json.loads((HERE / f"{stem}_key.json").read_text())
-    groups = json.loads((HERE / f"{stem}_groups.json").read_text())["groups"]
+    groups = [g for g in json.loads((HERE / f"{stem}_groups.json").read_text())["groups"] if g["items"]]
     lines = {line.split(". ", 1)[0]: line for line in (HERE / f"{stem}_items.md").read_text().splitlines()}
 
     placed = [str(i) for g in groups for i in g["items"]]

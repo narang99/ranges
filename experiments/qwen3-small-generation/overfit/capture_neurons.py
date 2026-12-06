@@ -8,8 +8,11 @@
   the first completion token ` number`.
 - Per layer: the input of the MLP down projection, 3072 neurons, the values the gates act on. Under a gate this is
   after the gate, i.e. what the down projection actually receives. Attention is never gated and is not captured.
-- Writes `neurons_HumanEval-2.safetensors` next to this script: `<model>.mlp` as [position, layer, neuron] in
-  float32, and `positions` (token indices). Token strings go to the JSON beside it.
+- Under a gate it also captures `mlp_pre`, the input before the gate. A pre-hook registered before the gate's hook runs
+  first, so it sees the value the gate judged; `mlp_pre` minus intact is upstream drift, and `mlp` minus `mlp_pre` is
+  the gate's own decision.
+- Writes `neurons_HumanEval-2.safetensors` next to this script: `<model>.mlp` (and `<model>.mlp_pre` for gated models)
+  as [position, layer, neuron] in float32, and `positions` (token indices). Token strings go to the JSON beside it.
 """
 
 import json
@@ -36,22 +39,30 @@ def target_positions(tokens: list[str], completion_start: int) -> dict[str, int]
     return {"return": first_number - 1, "number": first_number}
 
 
+def keeper(store: list, layer: int, positions: list[int]):
+    def hook(_module, args):
+        store[layer] = args[0][0, positions].float().cpu()
+
+    return hook
+
+
 @torch.no_grad()
-def capture(model, adapter, input_ids: torch.Tensor, positions: list[int]) -> dict[str, torch.Tensor]:
-    """Registered after any gate hook, so a pre-hook on down_proj sees the gated input."""
-    layers = range(model.config.num_hidden_layers)
-    store: dict[str, list] = {"mlp": [None] * len(layers)}
-
-    def keep(kind: str, layer: int):
-        def hook(_module, args):
-            store[kind][layer] = args[0][0, positions].float().cpu()
-
-        return hook
-
-    handles = [adapter.writer_projection(model, k, "mlp").register_forward_pre_hook(keep("mlp", k)) for k in layers]
-    with hooks(handles):
-        model(input_ids=input_ids)
-    return {kind: torch.stack(values, dim=1) for kind, values in store.items()}  # [position, layer, channel]
+def capture(model, adapter, input_ids: torch.Tensor, positions: list[int], gate: MeanAblation | None = None) -> dict[str, torch.Tensor]:
+    """`mlp`: the down-projection input after any gate. With a gate, also `mlp_pre`: the input the gate judged."""
+    layers = list(range(model.config.num_hidden_layers))
+    store: dict[str, list] = {"mlp": [None] * len(layers), "mlp_pre": [None] * len(layers)}
+    projections = [adapter.writer_projection(model, k, "mlp") for k in layers]
+    before = [projections[k].register_forward_pre_hook(keeper(store["mlp_pre"], k, positions)) for k in layers]
+    with hooks(before):
+        if gate is None:
+            with hooks([projections[k].register_forward_pre_hook(keeper(store["mlp"], k, positions)) for k in layers]):
+                model(input_ids=input_ids)
+        else:
+            with gate.applied(model, adapter):
+                with hooks([projections[k].register_forward_pre_hook(keeper(store["mlp"], k, positions)) for k in layers]):
+                    model(input_ids=input_ids)
+    kinds = ["mlp"] if gate is None else ["mlp", "mlp_pre"]
+    return {kind: torch.stack(store[kind], dim=1) for kind in kinds}  # [position, layer, channel]
 
 
 def main() -> None:
@@ -69,8 +80,8 @@ def main() -> None:
 
     out = {f"intact.{kind}": v for kind, v in capture(model, adapter, input_ids, positions).items()}
     for name, (path, low, high, replacement) in ARMS.items():
-        with MeanAblation(load_poles(path, low, high, model.device, replacement), layers).applied(model, adapter):
-            out.update({f"{name}.{kind}": v for kind, v in capture(model, adapter, input_ids, positions).items()})
+        gate = MeanAblation(load_poles(path, low, high, model.device, replacement), layers)
+        out.update({f"{name}.{kind}": v for kind, v in capture(model, adapter, input_ids, positions, gate).items()})
     out["positions"] = torch.tensor(positions)
     save_file({k.replace("/", "-"): v.contiguous() for k, v in out.items()}, HERE / "neurons_HumanEval-2.safetensors")
     (HERE / "neurons_HumanEval-2.json").write_text(json.dumps({"positions": named, "tokens": tokens}, indent=1) + "\n")

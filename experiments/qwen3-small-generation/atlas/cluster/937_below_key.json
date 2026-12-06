@@ -1,0 +1,1202 @@
+{
+ "1": {
+  "token": 113782,
+  "value": -0.93603515625,
+  "percentile": 4.753012180328369,
+  "source": "code"
+ },
+ "2": {
+  "token": 74043,
+  "value": -1.68359375,
+  "percentile": 0.6816479563713074,
+  "source": "prose"
+ },
+ "3": {
+  "token": 110718,
+  "value": -1.9619140625,
+  "percentile": 0.49184805154800415,
+  "source": "code"
+ },
+ "4": {
+  "token": 77722,
+  "value": -1.3349609375,
+  "percentile": 1.720588207244873,
+  "source": "prose"
+ },
+ "5": {
+  "token": 9989,
+  "value": -1.16015625,
+  "percentile": 2.7828946113586426,
+  "source": "prose"
+ },
+ "6": {
+  "token": 50262,
+  "value": -1.494140625,
+  "percentile": 1.0845069885253906,
+  "source": "prose"
+ },
+ "7": {
+  "token": 95876,
+  "value": -1.166015625,
+  "percentile": 2.7434210777282715,
+  "source": "prose"
+ },
+ "8": {
+  "token": 89783,
+  "value": -1.275390625,
+  "percentile": 2.0253164768218994,
+  "source": "prose"
+ },
+ "9": {
+  "token": 74689,
+  "value": -1.150390625,
+  "percentile": 2.848684310913086,
+  "source": "prose"
+ },
+ "10": {
+  "token": 111615,
+  "value": -1.623046875,
+  "percentile": 0.7977527976036072,
+  "source": "code"
+ },
+ "11": {
+  "token": 113308,
+  "value": -1.0703125,
+  "percentile": 3.4538462162017822,
+  "source": "code"
+ },
+ "12": {
+  "token": 58712,
+  "value": -0.935546875,
+  "percentile": 4.759036064147949,
+  "source": "prose"
+ },
+ "13": {
+  "token": 88665,
+  "value": -0.9287109375,
+  "percentile": 4.8433732986450195,
+  "source": "prose"
+ },
+ "14": {
+  "token": 69812,
+  "value": -2.140625,
+  "percentile": 0.48391294479370117,
+  "source": "prose"
+ },
+ "15": {
+  "token": 102480,
+  "value": -1.25,
+  "percentile": 2.189873456954956,
+  "source": "code"
+ },
+ "16": {
+  "token": 40052,
+  "value": -1.1669921875,
+  "percentile": 2.736842155456543,
+  "source": "prose"
+ },
+ "17": {
+  "token": 94064,
+  "value": -1.0498046875,
+  "percentile": 3.6315789222717285,
+  "source": "prose"
+ },
+ "18": {
+  "token": 26291,
+  "value": -0.9443359375,
+  "percentile": 4.650602340698242,
+  "source": "prose"
+ },
+ "19": {
+  "token": 55138,
+  "value": -1.6220703125,
+  "percentile": 0.7996254563331604,
+  "source": "prose"
+ },
+ "20": {
+  "token": 26504,
+  "value": -1.169921875,
+  "percentile": 2.7171053886413574,
+  "source": "prose"
+ },
+ "21": {
+  "token": 110542,
+  "value": -1.3515625,
+  "percentile": 1.6372549533843994,
+  "source": "code"
+ },
+ "22": {
+  "token": 18404,
+  "value": -1.1494140625,
+  "percentile": 2.8552632331848145,
+  "source": "prose"
+ },
+ "23": {
+  "token": 104600,
+  "value": -1.4130859375,
+  "percentile": 1.3767606019973755,
+  "source": "code"
+ },
+ "24": {
+  "token": 112001,
+  "value": -1.7890625,
+  "percentile": 0.49952301383018494,
+  "source": "code"
+ },
+ "25": {
+  "token": 47411,
+  "value": -1.8984375,
+  "percentile": 0.49466654658317566,
+  "source": "prose"
+ },
+ "26": {
+  "token": 99501,
+  "value": -1.439453125,
+  "percentile": 1.2816901206970215,
+  "source": "prose"
+ },
+ "27": {
+  "token": 108112,
+  "value": -1.314453125,
+  "percentile": 1.8235294818878174,
+  "source": "code"
+ },
+ "28": {
+  "token": 112610,
+  "value": -1.4384765625,
+  "percentile": 1.2852113246917725,
+  "source": "code"
+ },
+ "29": {
+  "token": 103408,
+  "value": -1.0029296875,
+  "percentile": 4.056074619293213,
+  "source": "code"
+ },
+ "30": {
+  "token": 28280,
+  "value": -1.2451171875,
+  "percentile": 2.2215189933776855,
+  "source": "prose"
+ },
+ "31": {
+  "token": 60520,
+  "value": -1.607421875,
+  "percentile": 0.8277153968811035,
+  "source": "prose"
+ },
+ "32": {
+  "token": 19160,
+  "value": -1.341796875,
+  "percentile": 1.686274528503418,
+  "source": "prose"
+ },
+ "33": {
+  "token": 109352,
+  "value": -1.3486328125,
+  "percentile": 1.651960849761963,
+  "source": "code"
+ },
+ "34": {
+  "token": 15285,
+  "value": -1.4609375,
+  "percentile": 1.2042253017425537,
+  "source": "prose"
+ },
+ "35": {
+  "token": 114081,
+  "value": -12.453125,
+  "percentile": 0.026016823947429657,
+  "source": "code"
+ },
+ "36": {
+  "token": 107451,
+  "value": -0.96923828125,
+  "percentile": 4.378504753112793,
+  "source": "code"
+ },
+ "37": {
+  "token": 63802,
+  "value": -0.96923828125,
+  "percentile": 4.378504753112793,
+  "source": "prose"
+ },
+ "38": {
+  "token": 88075,
+  "value": -1.716796875,
+  "percentile": 0.617977499961853,
+  "source": "prose"
+ },
+ "39": {
+  "token": 101260,
+  "value": -0.9248046875,
+  "percentile": 4.891566276550293,
+  "source": "code"
+ },
+ "40": {
+  "token": 19534,
+  "value": -1.0908203125,
+  "percentile": 3.2923076152801514,
+  "source": "prose"
+ },
+ "41": {
+  "token": 68197,
+  "value": -0.94775390625,
+  "percentile": 4.608433723449707,
+  "source": "prose"
+ },
+ "42": {
+  "token": 80255,
+  "value": -1.083984375,
+  "percentile": 3.346153736114502,
+  "source": "prose"
+ },
+ "43": {
+  "token": 61437,
+  "value": -1.4375,
+  "percentile": 1.2887324094772339,
+  "source": "prose"
+ },
+ "44": {
+  "token": 103916,
+  "value": -1.4326171875,
+  "percentile": 1.3063380718231201,
+  "source": "code"
+ },
+ "45": {
+  "token": 105649,
+  "value": -1.2734375,
+  "percentile": 2.0379745960235596,
+  "source": "code"
+ },
+ "46": {
+  "token": 37564,
+  "value": -1.5126953125,
+  "percentile": 1.0176056623458862,
+  "source": "prose"
+ },
+ "47": {
+  "token": 100971,
+  "value": -1.06640625,
+  "percentile": 3.4846153259277344,
+  "source": "code"
+ },
+ "48": {
+  "token": 88699,
+  "value": -1.2626953125,
+  "percentile": 2.1075949668884277,
+  "source": "prose"
+ },
+ "49": {
+  "token": 81903,
+  "value": -1.125,
+  "percentile": 3.0230770111083984,
+  "source": "prose"
+ },
+ "50": {
+  "token": 114425,
+  "value": -1.166015625,
+  "percentile": 2.7434210777282715,
+  "source": "code"
+ },
+ "51": {
+  "token": 98107,
+  "value": -1.2265625,
+  "percentile": 2.3417720794677734,
+  "source": "prose"
+ },
+ "52": {
+  "token": 50585,
+  "value": -1.1025390625,
+  "percentile": 3.200000047683716,
+  "source": "prose"
+ },
+ "53": {
+  "token": 14447,
+  "value": -1.7177734375,
+  "percentile": 0.6161048412322998,
+  "source": "prose"
+ },
+ "54": {
+  "token": 112295,
+  "value": -1.107421875,
+  "percentile": 3.1615383625030518,
+  "source": "code"
+ },
+ "55": {
+  "token": 100791,
+  "value": -1.244140625,
+  "percentile": 2.2278480529785156,
+  "source": "code"
+ },
+ "56": {
+  "token": 3155,
+  "value": -1.0576171875,
+  "percentile": 3.561403512954712,
+  "source": "prose"
+ },
+ "57": {
+  "token": 18093,
+  "value": -1.3056640625,
+  "percentile": 1.8676470518112183,
+  "source": "prose"
+ },
+ "58": {
+  "token": 108931,
+  "value": -0.99267578125,
+  "percentile": 4.154205799102783,
+  "source": "code"
+ },
+ "59": {
+  "token": 113605,
+  "value": -6.1328125,
+  "percentile": 0.30665162205696106,
+  "source": "code"
+ },
+ "60": {
+  "token": 74526,
+  "value": -1.435546875,
+  "percentile": 1.2957746982574463,
+  "source": "prose"
+ },
+ "61": {
+  "token": 108393,
+  "value": -1.099609375,
+  "percentile": 3.223076820373535,
+  "source": "code"
+ },
+ "62": {
+  "token": 113127,
+  "value": -1.060546875,
+  "percentile": 3.535087823867798,
+  "source": "code"
+ },
+ "63": {
+  "token": 111646,
+  "value": -0.943359375,
+  "percentile": 4.6626505851745605,
+  "source": "code"
+ },
+ "64": {
+  "token": 106856,
+  "value": -1.1455078125,
+  "percentile": 2.8815789222717285,
+  "source": "code"
+ },
+ "65": {
+  "token": 104870,
+  "value": -2.427734375,
+  "percentile": 0.47116467356681824,
+  "source": "code"
+ },
+ "66": {
+  "token": 564,
+  "value": -1.1494140625,
+  "percentile": 2.8552632331848145,
+  "source": "prose"
+ },
+ "67": {
+  "token": 103952,
+  "value": -1.1171875,
+  "percentile": 3.084615468978882,
+  "source": "code"
+ },
+ "68": {
+  "token": 91070,
+  "value": -1.5068359375,
+  "percentile": 1.0387324094772339,
+  "source": "prose"
+ },
+ "69": {
+  "token": 113284,
+  "value": -1.4931640625,
+  "percentile": 1.0880281925201416,
+  "source": "code"
+ },
+ "70": {
+  "token": 114468,
+  "value": -0.9208984375,
+  "percentile": 4.939759254455566,
+  "source": "code"
+ },
+ "71": {
+  "token": 64047,
+  "value": -1.9990234375,
+  "percentile": 0.49020034074783325,
+  "source": "prose"
+ },
+ "72": {
+  "token": 45814,
+  "value": -1.2197265625,
+  "percentile": 2.386075973510742,
+  "source": "prose"
+ },
+ "73": {
+  "token": 109373,
+  "value": -1.0654296875,
+  "percentile": 3.492307662963867,
+  "source": "code"
+ },
+ "74": {
+  "token": 62792,
+  "value": -1.1376953125,
+  "percentile": 2.9342105388641357,
+  "source": "prose"
+ },
+ "75": {
+  "token": 108057,
+  "value": -0.96337890625,
+  "percentile": 4.434579372406006,
+  "source": "code"
+ },
+ "76": {
+  "token": 114610,
+  "value": -2.30078125,
+  "percentile": 0.47680166363716125,
+  "source": "code"
+ },
+ "77": {
+  "token": 14479,
+  "value": -2.12890625,
+  "percentile": 0.48443326354026794,
+  "source": "prose"
+ },
+ "78": {
+  "token": 35761,
+  "value": -1.25390625,
+  "percentile": 2.1645569801330566,
+  "source": "prose"
+ },
+ "79": {
+  "token": 101654,
+  "value": -1.4541015625,
+  "percentile": 1.2288732528686523,
+  "source": "code"
+ },
+ "80": {
+  "token": 40894,
+  "value": -1.1201171875,
+  "percentile": 3.0615384578704834,
+  "source": "prose"
+ },
+ "81": {
+  "token": 44497,
+  "value": -1.0390625,
+  "percentile": 3.7280702590942383,
+  "source": "prose"
+ },
+ "82": {
+  "token": 112239,
+  "value": -1.2451171875,
+  "percentile": 2.2215189933776855,
+  "source": "code"
+ },
+ "83": {
+  "token": 27192,
+  "value": -2.650390625,
+  "percentile": 0.4612782895565033,
+  "source": "prose"
+ },
+ "84": {
+  "token": 112230,
+  "value": -1.076171875,
+  "percentile": 3.4076924324035645,
+  "source": "code"
+ },
+ "85": {
+  "token": 100487,
+  "value": -1.376953125,
+  "percentile": 1.5098038911819458,
+  "source": "code"
+ },
+ "86": {
+  "token": 82943,
+  "value": -1.4365234375,
+  "percentile": 1.2922534942626953,
+  "source": "prose"
+ },
+ "87": {
+  "token": 17906,
+  "value": -0.9296875,
+  "percentile": 4.831325531005859,
+  "source": "prose"
+ },
+ "88": {
+  "token": 16327,
+  "value": -1.51953125,
+  "percentile": 0.9962546825408936,
+  "source": "prose"
+ },
+ "89": {
+  "token": 62311,
+  "value": -0.9404296875,
+  "percentile": 4.698795318603516,
+  "source": "prose"
+ },
+ "90": {
+  "token": 114778,
+  "value": -0.986328125,
+  "percentile": 4.214953422546387,
+  "source": "code"
+ },
+ "91": {
+  "token": 95027,
+  "value": -1.5166015625,
+  "percentile": 1.0035210847854614,
+  "source": "prose"
+ },
+ "92": {
+  "token": 90479,
+  "value": -1.541015625,
+  "percentile": 0.9550561904907227,
+  "source": "prose"
+ },
+ "93": {
+  "token": 21270,
+  "value": -2.294921875,
+  "percentile": 0.47706183791160583,
+  "source": "prose"
+ },
+ "94": {
+  "token": 58620,
+  "value": -1.220703125,
+  "percentile": 2.379746913909912,
+  "source": "prose"
+ },
+ "95": {
+  "token": 100926,
+  "value": -1.40234375,
+  "percentile": 1.4154930114746094,
+  "source": "code"
+ },
+ "96": {
+  "token": 56586,
+  "value": -0.984375,
+  "percentile": 4.233644962310791,
+  "source": "prose"
+ },
+ "97": {
+  "token": 108161,
+  "value": -1.162109375,
+  "percentile": 2.7697367668151855,
+  "source": "code"
+ },
+ "98": {
+  "token": 23615,
+  "value": -1.1728515625,
+  "percentile": 2.6973683834075928,
+  "source": "prose"
+ },
+ "99": {
+  "token": 100739,
+  "value": -1.03515625,
+  "percentile": 3.763157844543457,
+  "source": "code"
+ },
+ "100": {
+  "token": 63942,
+  "value": -1.4072265625,
+  "percentile": 1.3978873491287231,
+  "source": "prose"
+ },
+ "101": {
+  "token": 112712,
+  "value": -1.146484375,
+  "percentile": 2.875,
+  "source": "code"
+ },
+ "102": {
+  "token": 100289,
+  "value": -10.3359375,
+  "percentile": 0.12002427875995636,
+  "source": "code"
+ },
+ "103": {
+  "token": 37545,
+  "value": -1.4130859375,
+  "percentile": 1.3767606019973755,
+  "source": "prose"
+ },
+ "104": {
+  "token": 103455,
+  "value": -0.98193359375,
+  "percentile": 4.257009506225586,
+  "source": "code"
+ },
+ "105": {
+  "token": 100726,
+  "value": -0.96044921875,
+  "percentile": 4.462616920471191,
+  "source": "code"
+ },
+ "106": {
+  "token": 102708,
+  "value": -1.09375,
+  "percentile": 3.269230842590332,
+  "source": "code"
+ },
+ "107": {
+  "token": 56367,
+  "value": -1.1259765625,
+  "percentile": 3.0153846740722656,
+  "source": "prose"
+ },
+ "108": {
+  "token": 82295,
+  "value": -1.3681640625,
+  "percentile": 1.5539215803146362,
+  "source": "prose"
+ },
+ "109": {
+  "token": 17942,
+  "value": -0.97021484375,
+  "percentile": 4.369158744812012,
+  "source": "prose"
+ },
+ "110": {
+  "token": 103225,
+  "value": -1.583984375,
+  "percentile": 0.8726592063903809,
+  "source": "code"
+ },
+ "111": {
+  "token": 111949,
+  "value": -1.1767578125,
+  "percentile": 2.6710526943206787,
+  "source": "code"
+ },
+ "112": {
+  "token": 74040,
+  "value": -1.0576171875,
+  "percentile": 3.561403512954712,
+  "source": "prose"
+ },
+ "113": {
+  "token": 61701,
+  "value": -1.23046875,
+  "percentile": 2.316455602645874,
+  "source": "prose"
+ },
+ "114": {
+  "token": 102117,
+  "value": -1.9462890625,
+  "percentile": 0.4925418496131897,
+  "source": "code"
+ },
+ "115": {
+  "token": 45146,
+  "value": -1.0341796875,
+  "percentile": 3.7719297409057617,
+  "source": "prose"
+ },
+ "116": {
+  "token": 56556,
+  "value": -1.2021484375,
+  "percentile": 2.5,
+  "source": "prose"
+ },
+ "117": {
+  "token": 34162,
+  "value": -2.58203125,
+  "percentile": 0.4643135964870453,
+  "source": "prose"
+ },
+ "118": {
+  "token": 35692,
+  "value": -1.0302734375,
+  "percentile": 3.8070175647735596,
+  "source": "prose"
+ },
+ "119": {
+  "token": 112976,
+  "value": -1.68359375,
+  "percentile": 0.6816479563713074,
+  "source": "code"
+ },
+ "120": {
+  "token": 34944,
+  "value": -1.0849609375,
+  "percentile": 3.3384616374969482,
+  "source": "prose"
+ },
+ "121": {
+  "token": 8163,
+  "value": -0.9287109375,
+  "percentile": 4.8433732986450195,
+  "source": "prose"
+ },
+ "122": {
+  "token": 103969,
+  "value": -2.388671875,
+  "percentile": 0.4728991389274597,
+  "source": "code"
+ },
+ "123": {
+  "token": 106372,
+  "value": -1.43359375,
+  "percentile": 1.3028168678283691,
+  "source": "code"
+ },
+ "124": {
+  "token": 50552,
+  "value": -1.048828125,
+  "percentile": 3.640350818634033,
+  "source": "prose"
+ },
+ "125": {
+  "token": 88647,
+  "value": -1.1376953125,
+  "percentile": 2.9342105388641357,
+  "source": "prose"
+ },
+ "126": {
+  "token": 14889,
+  "value": -0.94384765625,
+  "percentile": 4.6566267013549805,
+  "source": "prose"
+ },
+ "127": {
+  "token": 17218,
+  "value": -0.9482421875,
+  "percentile": 4.602409839630127,
+  "source": "prose"
+ },
+ "128": {
+  "token": 107277,
+  "value": -1.01953125,
+  "percentile": 3.9035086631774902,
+  "source": "code"
+ },
+ "129": {
+  "token": 110695,
+  "value": -1.5107421875,
+  "percentile": 1.024647831916809,
+  "source": "code"
+ },
+ "130": {
+  "token": 24030,
+  "value": -0.978515625,
+  "percentile": 4.289719581604004,
+  "source": "prose"
+ },
+ "131": {
+  "token": 114806,
+  "value": -1.1943359375,
+  "percentile": 2.5526316165924072,
+  "source": "code"
+ },
+ "132": {
+  "token": 28736,
+  "value": -2.298828125,
+  "percentile": 0.47688838839530945,
+  "source": "prose"
+ },
+ "133": {
+  "token": 9700,
+  "value": -0.919921875,
+  "percentile": 4.951807022094727,
+  "source": "prose"
+ },
+ "134": {
+  "token": 113696,
+  "value": -0.99951171875,
+  "percentile": 4.088785171508789,
+  "source": "code"
+ },
+ "135": {
+  "token": 16324,
+  "value": -1.2890625,
+  "percentile": 1.9509804248809814,
+  "source": "prose"
+ },
+ "136": {
+  "token": 107950,
+  "value": -1.2841796875,
+  "percentile": 1.9754902124404907,
+  "source": "code"
+ },
+ "137": {
+  "token": 113301,
+  "value": -1.185546875,
+  "percentile": 2.611842155456543,
+  "source": "code"
+ },
+ "138": {
+  "token": 100311,
+  "value": -1.1572265625,
+  "percentile": 2.8026316165924072,
+  "source": "code"
+ },
+ "139": {
+  "token": 107415,
+  "value": -1.076171875,
+  "percentile": 3.4076924324035645,
+  "source": "code"
+ },
+ "140": {
+  "token": 74185,
+  "value": -1.16796875,
+  "percentile": 2.7302632331848145,
+  "source": "prose"
+ },
+ "141": {
+  "token": 113519,
+  "value": -1.0615234375,
+  "percentile": 3.526315689086914,
+  "source": "code"
+ },
+ "142": {
+  "token": 108113,
+  "value": -1.525390625,
+  "percentile": 0.9850187301635742,
+  "source": "code"
+ },
+ "143": {
+  "token": 98615,
+  "value": -0.9296875,
+  "percentile": 4.831325531005859,
+  "source": "prose"
+ },
+ "144": {
+  "token": 53748,
+  "value": -1.30859375,
+  "percentile": 1.8529411554336548,
+  "source": "prose"
+ },
+ "145": {
+  "token": 98207,
+  "value": -1.0126953125,
+  "percentile": 3.9649124145507812,
+  "source": "prose"
+ },
+ "146": {
+  "token": 112662,
+  "value": -1.0615234375,
+  "percentile": 3.526315689086914,
+  "source": "code"
+ },
+ "147": {
+  "token": 44448,
+  "value": -1.33984375,
+  "percentile": 1.6960784196853638,
+  "source": "prose"
+ },
+ "148": {
+  "token": 113998,
+  "value": -2.287109375,
+  "percentile": 0.4774087369441986,
+  "source": "code"
+ },
+ "149": {
+  "token": 39057,
+  "value": -1.146484375,
+  "percentile": 2.875,
+  "source": "prose"
+ },
+ "150": {
+  "token": 107289,
+  "value": -1.5517578125,
+  "percentile": 0.9344569444656372,
+  "source": "code"
+ },
+ "151": {
+  "token": 102784,
+  "value": -25.796875,
+  "percentile": 0.0,
+  "source": "code"
+ },
+ "152": {
+  "token": 113135,
+  "value": -1.4365234375,
+  "percentile": 1.2922534942626953,
+  "source": "code"
+ },
+ "153": {
+  "token": 77350,
+  "value": -1.287109375,
+  "percentile": 1.9607843160629272,
+  "source": "prose"
+ },
+ "154": {
+  "token": 102210,
+  "value": -2.345703125,
+  "percentile": 0.4748070538043976,
+  "source": "code"
+ },
+ "155": {
+  "token": 53702,
+  "value": -0.9453125,
+  "percentile": 4.638554096221924,
+  "source": "prose"
+ },
+ "156": {
+  "token": 83237,
+  "value": -1.0947265625,
+  "percentile": 3.261538505554199,
+  "source": "prose"
+ },
+ "157": {
+  "token": 90987,
+  "value": -0.939453125,
+  "percentile": 4.710843563079834,
+  "source": "prose"
+ },
+ "158": {
+  "token": 106569,
+  "value": -1.9306640625,
+  "percentile": 0.49323561787605286,
+  "source": "code"
+ },
+ "159": {
+  "token": 105676,
+  "value": -2.240234375,
+  "percentile": 0.4794900715351105,
+  "source": "code"
+ },
+ "160": {
+  "token": 107970,
+  "value": -1.169921875,
+  "percentile": 2.7171053886413574,
+  "source": "code"
+ },
+ "161": {
+  "token": 111886,
+  "value": -1.03515625,
+  "percentile": 3.763157844543457,
+  "source": "code"
+ },
+ "162": {
+  "token": 69541,
+  "value": -1.384765625,
+  "percentile": 1.4788732528686523,
+  "source": "prose"
+ },
+ "163": {
+  "token": 16547,
+  "value": -0.93115234375,
+  "percentile": 4.813252925872803,
+  "source": "prose"
+ },
+ "164": {
+  "token": 62687,
+  "value": -1.3232421875,
+  "percentile": 1.779411792755127,
+  "source": "prose"
+ },
+ "165": {
+  "token": 22140,
+  "value": -1.029296875,
+  "percentile": 3.8157894611358643,
+  "source": "prose"
+ },
+ "166": {
+  "token": 89818,
+  "value": -1.1767578125,
+  "percentile": 2.6710526943206787,
+  "source": "prose"
+ },
+ "167": {
+  "token": 102653,
+  "value": -1.2138671875,
+  "percentile": 2.4240505695343018,
+  "source": "code"
+ },
+ "168": {
+  "token": 105159,
+  "value": -0.9970703125,
+  "percentile": 4.112149715423584,
+  "source": "code"
+ },
+ "169": {
+  "token": 64403,
+  "value": -1.3232421875,
+  "percentile": 1.779411792755127,
+  "source": "prose"
+ },
+ "170": {
+  "token": 113832,
+  "value": -1.291015625,
+  "percentile": 1.941176414489746,
+  "source": "code"
+ },
+ "171": {
+  "token": 35737,
+  "value": -0.98828125,
+  "percentile": 4.196261882781982,
+  "source": "prose"
+ },
+ "172": {
+  "token": 45340,
+  "value": -1.591796875,
+  "percentile": 0.8576779365539551,
+  "source": "prose"
+ },
+ "173": {
+  "token": 3575,
+  "value": -1.0068359375,
+  "percentile": 4.018691539764404,
+  "source": "prose"
+ },
+ "174": {
+  "token": 109412,
+  "value": -1.2451171875,
+  "percentile": 2.2215189933776855,
+  "source": "code"
+ },
+ "175": {
+  "token": 52549,
+  "value": -1.6181640625,
+  "percentile": 0.8071160912513733,
+  "source": "prose"
+ },
+ "176": {
+  "token": 22244,
+  "value": -1.5185546875,
+  "percentile": 0.9981273412704468,
+  "source": "prose"
+ },
+ "177": {
+  "token": 108126,
+  "value": -1.6708984375,
+  "percentile": 0.7059925198554993,
+  "source": "code"
+ },
+ "178": {
+  "token": 40694,
+  "value": -1.00390625,
+  "percentile": 4.04672908782959,
+  "source": "prose"
+ },
+ "179": {
+  "token": 72774,
+  "value": -1.08984375,
+  "percentile": 3.299999952316284,
+  "source": "prose"
+ },
+ "180": {
+  "token": 111904,
+  "value": -0.9189453125,
+  "percentile": 4.963855266571045,
+  "source": "code"
+ },
+ "181": {
+  "token": 32202,
+  "value": -1.0341796875,
+  "percentile": 3.7719297409057617,
+  "source": "prose"
+ },
+ "182": {
+  "token": 63930,
+  "value": -1.27734375,
+  "percentile": 2.01265811920166,
+  "source": "prose"
+ },
+ "183": {
+  "token": 78559,
+  "value": -1.5126953125,
+  "percentile": 1.0176056623458862,
+  "source": "prose"
+ },
+ "184": {
+  "token": 112734,
+  "value": -1.474609375,
+  "percentile": 1.1549296379089355,
+  "source": "code"
+ },
+ "185": {
+  "token": 14433,
+  "value": -0.9833984375,
+  "percentile": 4.242990493774414,
+  "source": "prose"
+ },
+ "186": {
+  "token": 111592,
+  "value": -0.92333984375,
+  "percentile": 4.909638404846191,
+  "source": "code"
+ },
+ "187": {
+  "token": 28216,
+  "value": -1.3203125,
+  "percentile": 1.7941176891326904,
+  "source": "prose"
+ },
+ "188": {
+  "token": 114174,
+  "value": -1.1533203125,
+  "percentile": 2.8289473056793213,
+  "source": "code"
+ },
+ "189": {
+  "token": 107902,
+  "value": -1.2109375,
+  "percentile": 2.443037986755371,
+  "source": "code"
+ },
+ "190": {
+  "token": 40072,
+  "value": -1.04296875,
+  "percentile": 3.6929824352264404,
+  "source": "prose"
+ },
+ "191": {
+  "token": 10952,
+  "value": -1.31640625,
+  "percentile": 1.813725471496582,
+  "source": "prose"
+ },
+ "192": {
+  "token": 112762,
+  "value": -1.3271484375,
+  "percentile": 1.7598038911819458,
+  "source": "code"
+ },
+ "193": {
+  "token": 101972,
+  "value": -1.6650390625,
+  "percentile": 0.7172284722328186,
+  "source": "code"
+ },
+ "194": {
+  "token": 105381,
+  "value": -2.091796875,
+  "percentile": 0.48608100414276123,
+  "source": "code"
+ },
+ "195": {
+  "token": 99766,
+  "value": -0.9267578125,
+  "percentile": 4.867469787597656,
+  "source": "prose"
+ },
+ "196": {
+  "token": 103413,
+  "value": -1.1796875,
+  "percentile": 2.651315689086914,
+  "source": "code"
+ },
+ "197": {
+  "token": 107315,
+  "value": -1.9609375,
+  "percentile": 0.49189141392707825,
+  "source": "code"
+ },
+ "198": {
+  "token": 15287,
+  "value": -1.31640625,
+  "percentile": 1.813725471496582,
+  "source": "prose"
+ },
+ "199": {
+  "token": 6235,
+  "value": -1.8759765625,
+  "percentile": 0.4956638514995575,
+  "source": "prose"
+ },
+ "200": {
+  "token": 23577,
+  "value": -0.97314453125,
+  "percentile": 4.341121673583984,
+  "source": "prose"
+ }
+}
