@@ -121,6 +121,21 @@ class BandTraining(LayerRange):
     pair_start_width: float = Field(
         1.0, ge=0, description="Starting width of each pair, in gradient windows (eps times the neuron's start width)."
     )
+    warmup_epochs: float = Field(
+        0, ge=0, description="Linear lr warmup from 0 over this many epochs; `schedule` then runs over the rest."
+    )
+    eps_start: float | None = Field(
+        None,
+        gt=0,
+        description="Start gradient window, in start widths. It shrinks geometrically to `eps` over "
+        "`eps_anneal_epochs`. A wide early window hears many cells per batch: a less noisy push, but not a local one. "
+        "None: `eps` throughout.",
+    )
+    eps_anneal_epochs: float = Field(0, ge=0)
+    early_batches: int = Field(
+        1, ge=1, description="Batches averaged into one optimizer step during the first `early_epochs` epochs."
+    )
+    early_epochs: int = Field(0, ge=0)
 
 
 class BandTrainingRunConfig(RunConfig):

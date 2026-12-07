@@ -342,23 +342,64 @@ def lr_factor(schedule: LrSchedule, step: int, total: int) -> float:
             return 0.5 * (1.0 + math.cos(math.pi * progress))
 
 
+def scheduled_lr_factor(schedule: LrSchedule, batch: int, total: int, warmup: int) -> float:
+    """The share of the base lr at `batch` of `total`: linear warmup over `warmup` batches, then `schedule`.
+
+    With `warmup` 0 this is `lr_factor(schedule, batch, total)`.
+    """
+    if batch < warmup:
+        return (batch + 1) / warmup
+    return lr_factor(schedule, batch - warmup, total - warmup)
+
+
+def window_eps(cfg: BandTraining, batch: int, batches_per_epoch: int) -> float:
+    """The gradient window at `batch`, in start widths: geometric from `eps_start` to `eps`, then `eps`."""
+    anneal = round(cfg.eps_anneal_epochs * batches_per_epoch)
+    if cfg.eps_start is None or anneal == 0:
+        return cfg.eps
+    progress = min(batch / anneal, 1.0)
+    return cfg.eps_start * (cfg.eps / cfg.eps_start) ** progress
+
+
 def train(
     model: PreTrainedModel, adapter: ModelAdapter, bands: BandsOrWriters, batches: list[ReadBatch], cfg: BandTraining
 ) -> list[Step]:
+    """Adam on the thresholds. One `Step` is logged per batch.
+
+    - The lr and the gradient window are set from the batch index at each optimizer step.
+    - In the first `early_epochs` epochs, `early_batches` batches are averaged into one optimizer step: a less noisy
+      gradient while the thresholds make their first, largest moves.
+    - With the defaults (no warmup, no window annealing, one batch per step) this is plain per-batch Adam on
+      `lr_factor(schedule, step, total)`.
+    """
     model.requires_grad_(False)
     writers = as_writers(bands)
-    optimizer = torch.optim.Adam([p for b in writers for p in b.parameters()], lr=cfg.lr)
+    parameters = [p for b in writers for p in b.parameters()]
+    optimizer = torch.optim.Adam(parameters, lr=cfg.lr)
     total = cfg.epochs * len(batches)
-    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: lr_factor(cfg.schedule, step, total))
+    warmup = round(cfg.warmup_epochs * len(batches))
     steps = []
+    pending = 0
     for epoch in range(cfg.epochs):
-        for batch in batches:
-            optimizer.zero_grad()
+        group = cfg.early_batches if epoch < cfg.early_epochs else 1
+        for index, batch in enumerate(batches):
+            if pending == 0:
+                optimizer.zero_grad()
+                for param_group in optimizer.param_groups:
+                    param_group["lr"] = cfg.lr * scheduled_lr_factor(cfg.schedule, len(steps), total, warmup)
+                for b in writers:
+                    b.eps = window_eps(cfg, len(steps), len(batches))
             loss, kl, share = backward_batch(model, adapter, bands, batch, cfg.sparsity_weight, cfg.micro_batch)
-            optimizer.step()
-            scheduler.step()
-            for b in writers:
-                b.after_step()
+            pending += 1
+            if pending == group or index == len(batches) - 1:
+                if pending > 1:
+                    for p in parameters:
+                        if p.grad is not None:
+                            p.grad /= pending
+                optimizer.step()
+                for b in writers:
+                    b.after_step()
+                pending = 0
             steps.append(
                 Step(
                     step=len(steps),
@@ -373,7 +414,8 @@ def train(
                 step = steps[-1]
                 print(
                     f"[train] epoch {epoch} step {step.step}: kl {step.kl:.4f}, active {step.active_share:.4f}, "
-                    f"loss {step.loss:.4f}, closed pairs {step.closed_pairs}",
+                    f"loss {step.loss:.4f}, closed pairs {step.closed_pairs}, eps {writers[0].eps:.3g}, "
+                    f"lr {optimizer.param_groups[0]['lr']:.3g}",
                     flush=True,  # long runs log to a file; without a flush nothing shows until the run ends
                 )
     return steps
