@@ -7,6 +7,8 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 | `qwen3-0.6b-mlp-w0.25-seed0` | MLP | p5/p95 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.261 | 0.333 | 0.322 | +0.266 | 0.132 | 55 |
 | `qwen3-0.6b-mlp-w0.1-seed0` | MLP | p5/p95 | 0.1 | 0 | 0.003 cosine x15 | 0 | 0.257 | 0.327 | 0.326 | +0.262 | 0.136 | 55 |
 | `qwen3-0.6b-mlp-p10p90-w0.25-seed0` | MLP | p10/p90 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.118 | 0.161 | 0.161 | +0.122 | 0.225 | 55 |
+| `qwen3-0.6b-mlp-p10p90-w0.25-seed1` | MLP | p10/p90 | 0.25 | 0 | 0.003 cosine x15 | 1 | 0.118 | 0.163 | 0.157 | +0.128 | 0.225 | 54 |
+| `qwen3-0.6b-mlp-p10p90-w0.25-lr0.01-seed0` | MLP | p10/p90 | 0.25 | 0 | 0.01 cosine x15 | 0 | 0.075 | 0.127 | 0.123 | +0.087 | 0.251 | 55 |
 | `qwen3-0.6b-mlp-p25p75-w0.25-seed0` | MLP | p25/p75 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.020 | 0.031 | 0.028 | +0.022 | 0.452 | 55 |
 | `qwen3-0.6b-mlp-w0.25-pairs10-seed0` | MLP | p5/p95 | 0.25 | 10 | 0.003 cosine x15 | 0 | 0.046 | 0.081 | 0.078 | +0.047 | 0.326 | 76 |
 
