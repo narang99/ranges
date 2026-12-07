@@ -3,7 +3,11 @@
     python experiments/qwen3-sentiment-direction/sweep_table.py run_id [run_id ...]
 
 Reads `runs/<run>/training.json` and `runs/<run>/heldout.json` (`gate_kl.py`); writes `sweep.md`.
+Runs named `*-fixed-pLOpHI` are unlearned start bands (`gate_kl.py --thresholds`, no training.json).
+They go in a separate baseline table.
 """
+
+import re
 
 import json
 import statistics
@@ -27,14 +31,31 @@ def row(run: str) -> str:
             f"{wiki['loss_change']:+.3f} | {wiki['kept_share']:.3f} | {training['seconds'] / 60:.0f} |")
 
 
+def fixed_row(run: str) -> str:
+    """A fixed start band: the baseline a learned gate starting there should beat."""
+    heldout = json.loads((Path("runs") / run / "heldout.json").read_text())
+    wiki, imdb = heldout["wikitext validation"], heldout["imdb test"]
+    writers = " + ".join("MLP" if w == "mlp" else w for w in wiki["kept_share_per_writer"])
+    low, high = re.search(r"fixed-(p[\d.]+)(p[\d.]+)$", run).groups()
+    return (f"| `{run}` | {writers} | {low}/{high} | {wiki['kl']:.3f} | {imdb['kl']:.3f} | "
+            f"{wiki['loss_change']:+.3f} | {wiki['kept_share']:.3f} |")
+
+
 def main() -> None:
+    learned = [run for run in sys.argv[1:] if "-fixed-" not in run]
+    fixed = [run for run in sys.argv[1:] if "-fixed-" in run]
     lines = ["# Sweep: learned gates for Qwen3-0.6B-Base, every layer", "",
              "Held-out KL per position against the intact model. Kept share: kept fraction of all gated cells on WikiText "
              "validation. Training KL: mean over the last epoch.", "",
              "| run | writers | start | sparsity | pairs | lr, schedule, epochs | seed | train KL | WikiText KL | IMDB KL | "
              "WikiText loss change | kept share | minutes |",
              "| --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
-    lines += [row(run) for run in sys.argv[1:]]
+    lines += [row(run) for run in learned]
+    if fixed:
+        lines += ["", "## Fixed start bands (no learning)", "",
+                  "| run | writers | band | WikiText KL | IMDB KL | WikiText loss change | kept share |",
+                  "| --- | --- | --- | ---: | ---: | ---: | ---: |"]
+        lines += [fixed_row(run) for run in fixed]
     (HERE / "sweep.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
