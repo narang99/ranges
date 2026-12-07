@@ -4,6 +4,8 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 
 | run | writers | start | sparsity | pairs | lr, schedule, epochs | seed | train KL | WikiText KL | IMDB KL | WikiText loss change | kept share | minutes |
 | --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `qwen3-0.6b-mlp-p15p85-w0.25-seed0` | MLP | p15/p85 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.064 | 0.092 | 0.088 | +0.063 | 0.308 | 55 |
+| `qwen3-0.6b-joint-p10p90-w0.25-seed0` | MLP + attention | p10/p90 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.331 | 0.404 | 0.407 | +0.322 | 0.216 | 59 |
 | `qwen3-0.6b-mlp-w0.25-seed0` | MLP | p5/p95 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.261 | 0.333 | 0.322 | +0.266 | 0.132 | 55 |
 | `qwen3-0.6b-mlp-w0.1-seed0` | MLP | p5/p95 | 0.1 | 0 | 0.003 cosine x15 | 0 | 0.257 | 0.327 | 0.326 | +0.262 | 0.136 | 55 |
 | `qwen3-0.6b-mlp-p10p90-w0.25-seed0` | MLP | p10/p90 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.118 | 0.161 | 0.161 | +0.122 | 0.225 | 55 |
@@ -20,3 +22,5 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 | `qwen3-0.6b-mlp-fixed-p10p90` | MLP | p10/p90 | 0.381 | 0.365 | +0.351 | 0.215 |
 | `qwen3-0.6b-mlp-fixed-p25p75` | MLP | p25/p75 | 0.042 | 0.038 | +0.034 | 0.507 |
 | `qwen3-0.6b-joint-fixed-p10p90` | MLP + attention | p10/p90 | 1.311 | 1.173 | +1.243 | 0.209 |
+| `qwen3-0.6b-mlp-fixed-p15p85` | MLP | p15/p85 | 0.178 | 0.170 | +0.157 | 0.313 |
+| `qwen3-0.6b-mlp-fixed-p20p80` | MLP | p20/p80 | 0.088 | 0.082 | +0.076 | 0.410 |
