@@ -1,0 +1,79 @@
+# Sweep notes and next steps (handoff, 2026-12-07)
+
+The goal: hill-climb held-out KL of a learned two-tail gate on Qwen3-0.6B-Base, all 28 layers.
+We want runs whose thresholds really move away from the start band.
+Then a sparse path: fewer kept writers at low KL.
+Full numbers are in `sweep.md`. Each row's `runs/<run>/` folder is on S3 under `s3://narang99-private/ranges/runs/`.
+
+## Learnings
+
+- **Learning beats the fixed start band at every start.** Held-out WikiText KL (kept share), fixed then learned:
+  - p5/p95: 1.206 (11.3%) to 0.333 (13.2%)
+  - p10/p90: 0.381 (21.5%) to 0.161 (22.5%)
+  - p15/p85: 0.178 (31.3%) to 0.092 (30.8%)
+  - p25/p75: 0.042 (50.7%) to 0.031 (45.2%)
+  - Learned p15/p85 matches fixed p20/p80 (0.088 at 41%) with 10 points fewer kept.
+- **The start band sets the kept share.** Training moves it by 1 to 2 points.
+  - Penalty weight 0.1 and 0.25 give the same result (0.327 vs 0.333 from p5/p95).
+- **Thresholds barely move.** Median move is 1.3 to 3 percentile points (about 4% to 9% of the start width).
+  - Adam's budget (lr x steps) allows about 30 times more. So it is not step-limited.
+  - Cause: the straight-through window is 0.05 start widths. Few cells fall in it per batch, and their push flips sign.
+  - The move is still signal: two seeds give per-threshold moves that correlate at 0.72 to 0.74.
+  - lr 0.01 moves thresholds 2.3 times further in the same direction (KL 0.127 at 25.1% kept).
+  - All starts drift toward about p15/p85: p5/p95 and p10/p90 narrow, p15/p85 stays, p25/p75 widens.
+  - So the start dependence looks like a slow walk in one basin, not separate local minima. Not yet proven.
+- **Marginal KL per unit of kept share is about 0.8 to 0.9.** So a penalty weight near 1 holds kept share in place.
+  Weights of 2 to 4 should shrink it. Untested.
+- **Seeds reproduce.** p10/p90: 0.161 (seed 0) and 0.163 (seed 1), both at 22.5% kept.
+- **Pairs (10 bounded keep ranges) mostly buy kept share.**
+  - From p5/p95: 0.081 at 32.6%. The single-band curve gives about 0.080 there.
+  - From p10/p90: 0.056 at 36.2%. A bit below the single-band curve.
+- **Attention is the hard part.** MLP plus attention from p10/p90: fixed 1.311, learned 0.404 (21.6% kept).
+  MLP alone learned: 0.161.
+- **fp16 training is fine for screening.** p10/p90 in fp16 on an L4: 0.170 at 22.3% kept, in 10 minutes.
+  fp32 on a T4: 0.161 at 22.5%, in 55 minutes. Held-out eval stays in fp32.
+- **Fixed random start band** (each neuron's lo drawn from p5/p10/p15/p20, hi from p80/p85/p90/p95, seed 0):
+  0.360 at 26.3% kept. The learned run from it was cut off before it finished.
+
+## Code added
+
+- `src/ranges/learned_bands.py`, `config.py`: `warmup_epochs`, `eps_start` with `eps_anneal_epochs`
+  (gradient window shrinks geometrically to `eps`), `early_batches` with `early_epochs` (average batches into one
+  Adam step). Defaults reproduce the old trainer. Tests in `tests/test_train_schedule.py`.
+- `gate_kl.py --thresholds --low --high`: held-out KL of a fixed band.
+- `start_bands.py`: p5 to p95 levels plus `random_lo`, `random_hi`.
+- `colab/`: the helper scripts that drove the VMs (setup, queue, status, fetch to S3).
+
+## Planned next (in order)
+
+1. **Random start, learned** (fp16, L4). Weight 0.25, lr 0.003 cosine x15. Compare with fixed random (0.360, 26.3%).
+   - Does each neuron end near its own start, or do neurons converge?
+   ```
+   python scripts/train_bands.py --config experiments/qwen3-sentiment-direction/train_mlp_w0.25.yaml \
+     --training.micro-batch 8 --model.dtype float16 --thresholds runs/qwen3-0.6b-start-bands/mlp.safetensors \
+     --low random_lo --high random_hi --run-id qwen3-0.6b-mlp-random-w0.25-fp16-seed0
+   ```
+2. **Wide window plus high penalty** (fp16, L4). Start p20/p80, weight 4, lr 0.01, 1 epoch warmup,
+   window 1.0 start widths shrinking to 0.05 over 5 epochs, 4 batches per step for 3 epochs.
+   - Success: kept share well below 41% at KL near 0.09.
+   - If kept share stays near 41%, the window or lr is still too small.
+   ```
+   ... --low p20 --high p80 --training.sparsity-weight 4 --training.lr 0.01 --training.warmup-epochs 1 \
+     --training.eps-start 1.0 --training.eps-anneal-epochs 5 --training.early-batches 4 --training.early-epochs 3 \
+     --run-id qwen3-0.6b-mlp-p20p80-w4-wide-fp16-seed0
+   ```
+3. **Convergence test:** the wide-window recipe from p5/p95 and from p25/p75.
+   One basin if both reach the same kept share and KL. Separate minima if not.
+4. **Later:** p10/p90 at 30 epochs (does the slow drift continue?).
+5. **Then the main question:** with thresholds that actually move, look for the sparse path (fewer kept writers).
+   - Risk to verify: different examples may use different parts of a neuron's range.
+     Then the full range is spread over examples and concepts, and no sparse per-neuron band exists.
+   - Sentiment direction checks are on hold while we have low-KL gates.
+
+## Running it
+
+- Colab via the `colab` CLI. One session per GPU type worked: a T4 and an L4 at the same time.
+- Setup: `colab/setup.py`. Upload `runs/qwen3-0.6b-poles/thresholds.safetensors` and
+  `runs/qwen3-0.6b-start-bands/mlp.safetensors` (both on S3).
+  Build the IMDB text on the VM with `prepare_text.py` (it is not stored locally).
+- After a run: `gate_kl.py --run RUN`, then `colab/fetch_run.sh RUN` (download plus S3 sync), then `sweep_table.py`.

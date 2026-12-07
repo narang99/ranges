@@ -13,6 +13,8 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 | `qwen3-0.6b-mlp-p10p90-w0.25-lr0.01-seed0` | MLP | p10/p90 | 0.25 | 0 | 0.01 cosine x15 | 0 | 0.075 | 0.127 | 0.123 | +0.087 | 0.251 | 55 |
 | `qwen3-0.6b-mlp-p25p75-w0.25-seed0` | MLP | p25/p75 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.020 | 0.031 | 0.028 | +0.022 | 0.452 | 55 |
 | `qwen3-0.6b-mlp-w0.25-pairs10-seed0` | MLP | p5/p95 | 0.25 | 10 | 0.003 cosine x15 | 0 | 0.046 | 0.081 | 0.078 | +0.047 | 0.326 | 76 |
+| `qwen3-0.6b-mlp-p10p90-w0.25-pairs10-seed0` | MLP | p10/p90 | 0.25 | 10 | 0.003 cosine x15 | 0 | 0.034 | 0.056 | 0.054 | +0.030 | 0.362 | 77 |
+| `qwen3-0.6b-mlp-p10p90-w0.25-fp16-seed0` | MLP | p10/p90 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.126 | 0.170 | 0.167 | +0.131 | 0.223 | 10 |
 
 ## Fixed start bands (no learning)
 
@@ -24,3 +26,4 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 | `qwen3-0.6b-joint-fixed-p10p90` | MLP + attention | p10/p90 | 1.311 | 1.173 | +1.243 | 0.209 |
 | `qwen3-0.6b-mlp-fixed-p15p85` | MLP | p15/p85 | 0.178 | 0.170 | +0.157 | 0.313 |
 | `qwen3-0.6b-mlp-fixed-p20p80` | MLP | p20/p80 | 0.088 | 0.082 | +0.076 | 0.410 |
+| `qwen3-0.6b-mlp-fixed-random` | MLP | random: lo from p5-p20, hi from p80-p95 | 0.360 | 0.337 | +0.336 | 0.263 |

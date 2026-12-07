@@ -36,8 +36,9 @@ def fixed_row(run: str) -> str:
     heldout = json.loads((Path("runs") / run / "heldout.json").read_text())
     wiki, imdb = heldout["wikitext validation"], heldout["imdb test"]
     writers = " + ".join("MLP" if w == "mlp" else w for w in wiki["kept_share_per_writer"])
-    low, high = re.search(r"fixed-(p[\d.]+)(p[\d.]+)$", run).groups()
-    return (f"| `{run}` | {writers} | {low}/{high} | {wiki['kl']:.3f} | {imdb['kl']:.3f} | "
+    match = re.search(r"fixed-(p[\d.]+)(p[\d.]+)$", run)
+    band = f"{match[1]}/{match[2]}" if match else "random: lo from p5-p20, hi from p80-p95"
+    return (f"| `{run}` | {writers} | {band} | {wiki['kl']:.3f} | {imdb['kl']:.3f} | "
             f"{wiki['loss_change']:+.3f} | {wiki['kept_share']:.3f} |")
 
 
