@@ -1,5 +1,8 @@
 # Sentiment direction in the intact and gated Qwen3-0.6B-Base
 
+**Latest:** the KL hill-climb sweep, its learnings and the planned next runs are in [SWEEP_NOTES.md](SWEEP_NOTES.md) (numbers in [sweep.md](sweep.md)).
+
+
 Question: does a gate learned on general text keep the model's own sentiment representation, or does the gated model
 carry sentiment along a different direction?
 
