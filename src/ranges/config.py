@@ -136,6 +136,16 @@ class BandTraining(LayerRange):
         1, ge=1, description="Batches averaged into one optimizer step during the first `early_epochs` epochs."
     )
     early_epochs: int = Field(0, ge=0)
+    start_open: bool = Field(
+        False,
+        description="Start with every value kept. `low` and `high` then only set the unit of width. See `LearnedBands`.",
+    )
+    sparsity_ramp_epochs: float = Field(
+        0, ge=0, description="Raise the sparsity weight linearly from 0 to `sparsity_weight` over this many epochs."
+    )
+    snapshot_epochs: int | None = Field(
+        None, gt=0, description="Also save the thresholds every this many epochs, as thresholds_epoch<N>.safetensors."
+    )
 
 
 class BandTrainingRunConfig(RunConfig):

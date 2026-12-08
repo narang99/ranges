@@ -27,10 +27,17 @@ Bounded pairs (`BandTraining.pairs > 0`, `MultiBandGate`):
   - A pair inside an open tail therefore gets no gradient (see docs/multi-interval-handoff.md).
 - Start: pair k of n sits at a uniform random point of slice k of the band [start_low, start_high], drawn from
   `init_seed`, with a width of `pair_start_width` kernels.
+
+Open start (`BandTraining.start_open`): every value is kept at step 0, so training starts from the intact model.
+- The poles band still sets the unit of width, since an empty band has none.
+- Without pairs, `lo` and `hi` both start at the replacement, and the replaced band grows outwards from there.
+  - `lo` is held at or below the replacement and `hi` at or above it. A band that closes can then open again, where
+    thresholds that crossed by more than half a kernel would get no gradient ever again.
+- With pairs, the tails start at the poles band and the n pairs tile it, one per slice. Replaced gaps open as pairs shrink.
 """
 
 import math
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -138,8 +145,17 @@ def pair_start_centers(pairs: int, shape: torch.Size, init_seed: int) -> PerPair
     return (slices + jitter) / pairs
 
 
+def tiling_centers(pairs: int, shape: torch.Size) -> PerPairLayerNeuron:
+    """The middle of each of `pairs` equal slices of the band, in units of the start width above `start_low`."""
+    middles = (torch.arange(pairs, dtype=torch.float32) + 0.5) / pairs
+    return middles.view(pairs, *([1] * len(shape))).expand(pairs, *shape).clone()
+
+
 class LearnedBands(nn.Module):
-    """The trainable thresholds of `layers`, started at the band of `poles`, plus `pairs` bounded keep ranges."""
+    """The trainable thresholds of `layers`, plus `pairs` bounded keep ranges.
+
+    They start at the band of `poles`, or with every value kept if `start_open` (module docstring).
+    """
 
     def __init__(
         self,
@@ -149,6 +165,7 @@ class LearnedBands(nn.Module):
         pairs: int = 0,
         pair_start_width: float = 1.0,
         init_seed: int = 0,
+        start_open: bool = False,
     ):
         super().__init__()
         rows = [poles.row(layer) for layer in layers]
@@ -158,13 +175,20 @@ class LearnedBands(nn.Module):
         self.register_buffer("start_high", poles.high[rows].float().clone())
         self.register_buffer("replacement", poles.replacement[rows].float().clone())
         self.register_buffer("width", (self.start_high - self.start_low).clamp(min=MIN_WIDTH))
+        self.grows_from_replacement = start_open and pairs == 0
+        if self.grows_from_replacement:
+            self.start_low = self.replacement.clone()
+            self.start_high = self.replacement.clone()
         self.eps = eps
         self.d_lo = nn.Parameter(torch.zeros_like(self.start_low))
         self.d_hi = nn.Parameter(torch.zeros_like(self.start_high))
         self.pairs = pairs
         if pairs:
-            self.pair_center = nn.Parameter(pair_start_centers(pairs, self.start_low.shape, init_seed))
-            self.pair_half = nn.Parameter(torch.full_like(self.pair_center, pair_start_width * eps / 2))
+            shape = self.start_low.shape
+            centers = tiling_centers(pairs, shape) if start_open else pair_start_centers(pairs, shape, init_seed)
+            half_width = 0.5 / pairs if start_open else pair_start_width * eps / 2
+            self.pair_center = nn.Parameter(centers)
+            self.pair_half = nn.Parameter(torch.full_like(self.pair_center, half_width))
             self.register_buffer("closed_once", torch.zeros_like(self.pair_center, dtype=torch.bool))
             self.register_buffer("reopened", torch.zeros_like(self.pair_center, dtype=torch.bool))
 
@@ -176,7 +200,13 @@ class LearnedBands(nn.Module):
 
     @torch.no_grad()
     def after_step(self) -> None:
-        """Clamp half-widths at 0, and note which pairs closed and which came back afterwards."""
+        """Clamp half-widths at 0, and note which pairs closed and which came back afterwards.
+
+        A band grown from the replacement is clamped to keep containing it.
+        """
+        if self.grows_from_replacement:
+            self.d_lo.clamp_(max=0)
+            self.d_hi.clamp_(min=0)
         if not self.pairs:
             return
         self.pair_half.clamp_(min=0)
@@ -264,6 +294,8 @@ class Step(BaseModel):
     loss: float
     closed_pairs: float | None = None
     """Share of pairs at half-width 0 after this step."""
+    sparsity_weight: float | None = None
+    """The weight this step used, after any ramp."""
 
 
 def batch_loss(
@@ -361,12 +393,24 @@ def window_eps(cfg: BandTraining, batch: int, batches_per_epoch: int) -> float:
     return cfg.eps_start * (cfg.eps / cfg.eps_start) ** progress
 
 
+def ramped_sparsity_weight(cfg: BandTraining, batch: int, batches_per_epoch: int) -> float:
+    """The sparsity weight at `batch`: linear from 0 to `sparsity_weight` over the ramp, then constant."""
+    ramp = round(cfg.sparsity_ramp_epochs * batches_per_epoch)
+    return cfg.sparsity_weight if ramp == 0 else cfg.sparsity_weight * min(batch / ramp, 1.0)
+
+
 def train(
-    model: PreTrainedModel, adapter: ModelAdapter, bands: BandsOrWriters, batches: list[ReadBatch], cfg: BandTraining
+    model: PreTrainedModel,
+    adapter: ModelAdapter,
+    bands: BandsOrWriters,
+    batches: list[ReadBatch],
+    cfg: BandTraining,
+    after_epoch: Callable[[int], None] | None = None,
 ) -> list[Step]:
     """Adam on the thresholds. One `Step` is logged per batch.
 
-    - The lr and the gradient window are set from the batch index at each optimizer step.
+    - The lr, the gradient window and the sparsity weight are set from the batch index at each optimizer step.
+    - `after_epoch` is called with the number of finished epochs.
     - In the first `early_epochs` epochs, `early_batches` batches are averaged into one optimizer step: a less noisy
       gradient while the thresholds make their first, largest moves.
     - With the defaults (no warmup, no window annealing, one batch per step) this is plain per-batch Adam on
@@ -389,7 +433,8 @@ def train(
                     param_group["lr"] = cfg.lr * scheduled_lr_factor(cfg.schedule, len(steps), total, warmup)
                 for b in writers:
                     b.eps = window_eps(cfg, len(steps), len(batches))
-            loss, kl, share = backward_batch(model, adapter, bands, batch, cfg.sparsity_weight, cfg.micro_batch)
+                sparsity_weight = ramped_sparsity_weight(cfg, len(steps), len(batches))
+            loss, kl, share = backward_batch(model, adapter, bands, batch, sparsity_weight, cfg.micro_batch)
             pending += 1
             if pending == group or index == len(batches) - 1:
                 if pending > 1:
@@ -408,6 +453,7 @@ def train(
                     active_share=share.item(),
                     loss=loss.item(),
                     closed_pairs=writers[0].closed_pair_share(),
+                    sparsity_weight=sparsity_weight,
                 )
             )
             if steps[-1].step % cfg.log_every == 0:
@@ -415,9 +461,11 @@ def train(
                 print(
                     f"[train] epoch {epoch} step {step.step}: kl {step.kl:.4f}, active {step.active_share:.4f}, "
                     f"loss {step.loss:.4f}, closed pairs {step.closed_pairs}, eps {writers[0].eps:.3g}, "
-                    f"lr {optimizer.param_groups[0]['lr']:.3g}",
+                    f"lr {optimizer.param_groups[0]['lr']:.3g}, weight {step.sparsity_weight:.3g}",
                     flush=True,  # long runs log to a file; without a flush nothing shows until the run ends
                 )
+        if after_epoch is not None:
+            after_epoch(epoch + 1)
     return steps
 
 

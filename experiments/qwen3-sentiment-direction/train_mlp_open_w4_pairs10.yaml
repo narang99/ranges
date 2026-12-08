@@ -1,0 +1,45 @@
+# Open start with intervals: every MLP value of every layer is kept at step 0. The tails start at p5/p95 and 10 keep
+# intervals tile the range between them. Replaced gaps open as the intervals shrink.
+# Objective KL + w x kept share, w rising from 0 to 4 over 10 epochs. 30 epochs, text as train_mlp_w0.25.yaml.
+# Widths are in units of each neuron's p5-p95 width, about 2.6 times its p20-p80 width (median over neurons). lr 0.005
+# and the final window 0.02 are therefore close, in raw units, to the 0.01 and 0.05 of train_mlp_p20p80_w4_wide.yaml.
+# The gradient window starts at 0.2, two intervals wide, so an interval mostly hears its own and neighbouring values.
+run_id: qwen3-0.6b-mlp-open-w4-pairs10-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+thresholds: runs/qwen3-0.6b-start-bands/mlp.safetensors
+low: p5
+high: p95
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 80000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/qwen3-0.6b-sentiment-text/imdb_train.jsonl
+      tokens: 20000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 4
+  lr: 0.005
+  epochs: 30
+  schedule: cosine
+  micro_batch: 2
+  log_every: 10
+  warmup_epochs: 1
+  eps: 0.02
+  eps_start: 0.2
+  eps_anneal_epochs: 10
+  early_batches: 4
+  early_epochs: 3
+  start_open: true
+  sparsity_ramp_epochs: 10
+  snapshot_epochs: 2
+  pairs: 10

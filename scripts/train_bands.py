@@ -7,6 +7,7 @@
   and `layers`. `scripts/ablation.py` scores it with `low: lo`, `high: hi`, `replacement: replacement`.
 - With `attention_thresholds`, attention-writer bands are trained in the same passes (one loss, one active share
   over both writers) and saved to results/<run_id>/attention_thresholds.safetensors.
+- With `training.snapshot_epochs`, also saves thresholds_epoch<N>.safetensors during training, in the same format.
 - Writes results/<run_id>/training.json: the config, every step, and how the thresholds moved per layer.
 """
 
@@ -32,7 +33,13 @@ def main():
     layers = cfg.training.layers(model.config.num_hidden_layers)
     poles = load_poles(cfg.thresholds, cfg.low, cfg.high, model.device, cfg.replacement, cfg.writer)
     bands = LearnedBands(
-        poles, layers, cfg.training.eps, cfg.training.pairs, cfg.training.pair_start_width, cfg.init_seed
+        poles,
+        layers,
+        cfg.training.eps,
+        cfg.training.pairs,
+        cfg.training.pair_start_width,
+        cfg.init_seed,
+        cfg.training.start_open,
     ).to(model.device)
     writers = [bands]
     if cfg.attention_thresholds is not None:
@@ -41,7 +48,13 @@ def main():
         attention_poles = load_poles(cfg.attention_thresholds, cfg.low, cfg.high, model.device, cfg.replacement, "attention")
         writers.append(
             LearnedBands(
-                attention_poles, layers, cfg.training.eps, cfg.training.pairs, cfg.training.pair_start_width, cfg.init_seed
+                attention_poles,
+                layers,
+                cfg.training.eps,
+                cfg.training.pairs,
+                cfg.training.pair_start_width,
+                cfg.init_seed,
+                cfg.training.start_open,
             ).to(model.device)
         )
 
@@ -50,9 +63,16 @@ def main():
     batches = list(text_batches(windows, tokenizer.pad_token_id, cfg.text.batch_size, cfg.text.skip_first, model.device))
     if not batches:
         raise ValueError("Training text has no readable next-token positions")
-    steps = train(model, adapter, writers, batches, cfg.training)
-
     cfg.result_dir.mkdir(parents=True, exist_ok=True)
+
+    def save_snapshot(epochs_done: int) -> None:
+        every = cfg.training.snapshot_epochs
+        if every is not None and epochs_done % every == 0:
+            for writer_bands, prefix in zip(writers, ("", "attention_")):
+                save_thresholds(writer_bands, cfg.result_dir / f"{prefix}thresholds_epoch{epochs_done}.safetensors")
+
+    steps = train(model, adapter, writers, batches, cfg.training, save_snapshot)
+
     save_thresholds(bands, cfg.result_dir / "thresholds.safetensors")
     if len(writers) > 1:
         save_thresholds(writers[1], cfg.result_dir / "attention_thresholds.safetensors")
