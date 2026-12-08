@@ -1,0 +1,38 @@
+# Wide gradient window + high penalty: MLP writer of every layer of Qwen3-0.6B-Base.
+# Objective KL + 4 x kept share. Start p20/p80 (start_bands.py), replacement p50. Text as train_mlp_w0.25.yaml.
+# Adam at 0.01, 1 epoch warmup then cosine, 15 epochs. The gradient window shrinks from 1.0 to 0.05 start widths over
+# 5 epochs, and 4 batches are averaged per step for the first 3 epochs, so thresholds can move far from the start.
+run_id: qwen3-0.6b-mlp-p20p80-w4-wide-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  dtype: float32
+thresholds: runs/qwen3-0.6b-start-bands/mlp.safetensors
+low: p20
+high: p80
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 80000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/qwen3-0.6b-sentiment-text/imdb_train.jsonl
+      tokens: 20000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 4
+  lr: 0.01
+  epochs: 15
+  schedule: cosine
+  micro_batch: 2
+  log_every: 10
+  warmup_epochs: 1
+  eps_start: 1.0
+  eps_anneal_epochs: 5
+  early_batches: 4
+  early_epochs: 3

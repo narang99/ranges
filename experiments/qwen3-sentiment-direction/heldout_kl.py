@@ -31,8 +31,10 @@ CORPORA = {
 
 @torch.no_grad()
 def evaluate(model, adapter, tokenizer, arms: list[JointAblation]) -> dict:
-    """Per corpus and arm: KL per position, loss change and replaced share per writer. Intact predictions are shared."""
-    layers = list(range(model.config.num_hidden_layers))
+    """Per corpus and arm: KL per position, loss change and replaced share per writer. Intact predictions are shared.
+
+    The replaced share is the mean over the layers the arm gates.
+    """
     results = {}
     for corpus_name, corpus in CORPORA.items():
         sample = TextSample(corpora=[corpus], batch_size=8)
@@ -55,7 +57,10 @@ def evaluate(model, adapter, tokenizer, arms: list[JointAblation]) -> dict:
         results[corpus_name] = {}
         for arm in arms:
             t = totals[arm.name]
-            replaced = {w: sum(part.ablated_fraction().values()) / len(layers) for w, part in arm.parts.items()}
+            replaced = {}
+            for writer, part in arm.parts.items():
+                per_layer = part.ablated_fraction()
+                replaced[writer] = sum(per_layer.values()) / len(per_layer)
             results[corpus_name][arm.name] = {
                 "positions": t["positions"], "kl_per_position": t["kl"] / t["positions"],
                 "loss_intact": t["loss_intact"] / t["positions"], "loss_change": (t["loss_gated"] - t["loss_intact"]) / t["positions"],
