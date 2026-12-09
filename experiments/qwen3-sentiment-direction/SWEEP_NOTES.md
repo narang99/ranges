@@ -56,6 +56,46 @@ Snapshots every 2 epochs (`snapshot_heldout.json`) trace a KL vs kept-share path
   - Fixed p5/p95 keeps a similar share (11.3%) at KL 1.206, so the per-neuron placement is what matters.
 - **Next:** two-threshold open runs at final weight 1 and 0.5, to check the snapshot path with converged runs.
 
+## Open start: seed test (2026-12-09)
+
+Three more two-threshold open runs, seeds 1 to 3, config `train_mlp_open_w4.yaml` unchanged.
+With an open start every threshold starts at its median, so the seed only changes the batch order.
+GPU nondeterminism is the other difference. A same-seed repeat to measure it was not run.
+
+- **The open start reproduces across batch orders.** Held-out results, seeds 1, 2 and 3:
+  - WikiText KL 0.301, 0.302, 0.300 (sd 0.001). Kept share 9.83% in all three (sd 0.01 points).
+  - IMDB KL 0.308, 0.309, 0.305 (sd 0.002).
+  - Seed 0 (T4, poles built on Colab) gave 0.305 at 9.8%.
+- **The snapshot paths overlap.** WikiText KL and kept share, range over the three seeds:
+
+  | epoch | KL | kept share |
+  | ---: | --- | --- |
+  | 2 | 0.028 | 45.8-46.0% |
+  | 4 | 0.108-0.109 | 23.2% |
+  | 8 | 0.202-0.206 | 14.4% |
+  | 10 | 0.237-0.241 | 12.7% |
+  | 14 | 0.272-0.275 | 11.0-11.1% |
+  | 20 | 0.292-0.296 | 10.1% |
+  | 30 | 0.300-0.302 | 9.8% |
+
+  - Seed 0's snapshots were about 0.006 to 0.009 higher at matched epochs: 0.212 at 14.3% (epoch 8), 0.246 at
+    12.6% (epoch 10). This may come from the hardware or the rebuilt poles; it is larger than the seed spread.
+- **This shows the aggregate result is stable, not that the thresholds are the same.** Per-threshold agreement
+  between seeds, swap tests and interpolation are parked.
+- Setup: one H200, the three runs at the same time, 46 minutes each. Inputs rebuilt locally:
+  `scripts/poles.py --config experiments/qwen3-small-generation/poles.yaml` in place of the start-bands file (same
+  p5, p50, p95), and `prepare_text.py`. The runs are local only, not on S3.
+
+  ```
+  for s in 1 2 3; do
+    python scripts/train_bands.py --config experiments/qwen3-sentiment-direction/train_mlp_open_w4.yaml \
+      --thresholds runs/qwen3-0.6b-poles/thresholds.safetensors --seed $s --run-id qwen3-0.6b-mlp-open-w4-seed$s
+    python experiments/qwen3-sentiment-direction/gate_kl.py --run qwen3-0.6b-mlp-open-w4-seed$s
+    python experiments/qwen3-sentiment-direction/snapshot_kl.py --run qwen3-0.6b-mlp-open-w4-seed$s
+  done
+  python experiments/qwen3-sentiment-direction/sweep_table.py qwen3-0.6b-mlp-open-w4-seed{1,2,3} --out seeds_open_w4.md
+  ```
+
 ## Code added
 
 - `src/ranges/learned_bands.py`, `config.py`: `warmup_epochs`, `eps_start` with `eps_anneal_epochs`

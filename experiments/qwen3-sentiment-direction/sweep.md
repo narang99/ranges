@@ -2,6 +2,9 @@
 
 Held-out KL per position against the intact model. Kept share: kept fraction of all gated cells on WikiText validation. Training KL: mean over the last epoch.
 
+Runs before the `open-w4-seed1` to `seed3` rows ran on Colab T4s and L4s. Those three ran on one H200, with the
+poles rebuilt locally (`scripts/poles.py`), so their minutes are not comparable.
+
 | run | writers | layers | start | sparsity | pairs | lr, schedule, epochs | seed | train KL | WikiText KL | IMDB KL | WikiText loss change | kept share | minutes |
 | --- | --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `qwen3-0.6b-mlp-p15p85-w0.25-seed0` | MLP | 0-27 | p15/p85 | 0.25 | 0 | 0.003 cosine x15 | 0 | 0.064 | 0.092 | 0.088 | +0.063 | 0.308 | 55 |
@@ -18,6 +21,9 @@ Held-out KL per position against the intact model. Kept share: kept fraction of 
 | `qwen3-0.6b-mlp-p20p80-w4-wide-seed0` | MLP | 0-27 | p20/p80 | 4.0 | 0 | 0.01 cosine x15 | 0 | 0.176 | 0.232 | 0.231 | +0.184 | 0.137 | 56 |
 | `qwen3-0.6b-mlp-open-w4-seed0` | MLP | 0-27 | open (all kept) | 4.0 | 0 | 0.005 cosine x30 | 0 | 0.218 | 0.305 | 0.305 | +0.243 | 0.098 | 111 |
 | `qwen3-0.6b-mlp-open-w4-pairs10-seed0` | MLP | 0-27 | open (all kept) | 4.0 | 10 | 0.005 cosine x30 | 0 | 0.186 | 0.266 | 0.269 | +0.212 | 0.112 | 154 |
+| `qwen3-0.6b-mlp-open-w4-seed1` | MLP | 0-27 | open (all kept) | 4.0 | 0 | 0.005 cosine x30 | 1 | 0.217 | 0.301 | 0.308 | +0.245 | 0.098 | 46 |
+| `qwen3-0.6b-mlp-open-w4-seed2` | MLP | 0-27 | open (all kept) | 4.0 | 0 | 0.005 cosine x30 | 2 | 0.217 | 0.302 | 0.309 | +0.244 | 0.098 | 46 |
+| `qwen3-0.6b-mlp-open-w4-seed3` | MLP | 0-27 | open (all kept) | 4.0 | 0 | 0.005 cosine x30 | 3 | 0.217 | 0.300 | 0.305 | +0.243 | 0.098 | 46 |
 
 ## Fixed start bands (no learning)
 

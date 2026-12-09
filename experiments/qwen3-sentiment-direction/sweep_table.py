@@ -1,17 +1,18 @@
 """Collect the sweep: one row per run with its settings, training KL and held-out KL. CPU.
 
-    python experiments/qwen3-sentiment-direction/sweep_table.py run_id [run_id ...]
+    python experiments/qwen3-sentiment-direction/sweep_table.py run_id [run_id ...] [--out seeds.md]
 
 Reads `runs/<run>/training.json` and `runs/<run>/heldout.json` (`gate_kl.py`); writes `sweep.md`.
+The table is rebuilt from the runs named, so it holds only those. When older runs are not on this machine, pass
+`--out` and paste the new rows into `sweep.md` by hand.
 Runs named `*-fixed-pLOpHI` are unlearned start bands (`gate_kl.py --thresholds`, no training.json).
 They go in a separate baseline table.
 """
 
-import re
-
+import argparse
 import json
+import re
 import statistics
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -55,8 +56,12 @@ def fixed_row(run: str) -> str:
 
 
 def main() -> None:
-    learned = [run for run in sys.argv[1:] if "-fixed-" not in run]
-    fixed = [run for run in sys.argv[1:] if "-fixed-" in run]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs", nargs="+")
+    parser.add_argument("--out", default="sweep.md", help="File name inside the experiment folder.")
+    args = parser.parse_args()
+    learned = [run for run in args.runs if "-fixed-" not in run]
+    fixed = [run for run in args.runs if "-fixed-" in run]
     lines = ["# Sweep: learned gates for Qwen3-0.6B-Base", "",
              "Held-out KL per position against the intact model. Kept share: kept fraction of all gated cells on WikiText "
              "validation. Training KL: mean over the last epoch.", "",
@@ -69,7 +74,7 @@ def main() -> None:
                   "| run | writers | layers | band | WikiText KL | IMDB KL | WikiText loss change | kept share |",
                   "| --- | --- | --- | --- | ---: | ---: | ---: | ---: |"]
         lines += [fixed_row(run) for run in fixed]
-    (HERE / "sweep.md").write_text("\n".join(lines) + "\n")
+    (HERE / args.out).write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
