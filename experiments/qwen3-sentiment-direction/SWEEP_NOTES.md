@@ -96,6 +96,65 @@ GPU nondeterminism is the other difference. A same-seed repeat to measure it was
   python experiments/qwen3-sentiment-direction/sweep_table.py qwen3-0.6b-mlp-open-w4-seed{1,2,3} --out seeds_open_w4.md
   ```
 
+## Open start: do seeds learn the same thresholds? (2026-12-09)
+
+No. Seeds reach the same KL with different thresholds, and they sit in one connected flat region.
+
+Offsets are (threshold - median) / (p95 - p5), the unit the trainer moves thresholds in
+(`seed_thresholds.py`, statistics from `ranges.seed_agreement` as in `learned-thresholds/compare_seeds.py`).
+
+- **Thresholds differ between seeds.** Seeds 1 to 3 (cosine):
+  - A typical threshold sits 0.60 widths from the median. Its SD across seeds has median 0.073 (about 12%).
+  - 50.4% of neurons have a threshold with SD above 0.1 widths.
+  - Pearson between seeds 0.68. It rises with depth: 0.40 in layer 0, above 0.8 from layer 16, 0.91 in layer 27.
+    The SD is 0.067 to 0.076 in every layer, so late layers differ more between neurons, not less between seeds.
+  - Per layer: `seed_thresholds.json`.
+- **The seeds split during the sparsity ramp, and cosine decay freezes them.**
+
+  | epoch | 2 | 6 | 10 | 14 | 20 | 30 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | seed SD, cosine | 0.003 | 0.044 | 0.069 | 0.077 | 0.075 | 0.0725 |
+  | seed SD, constant lr | 0.003 | 0.046 | 0.079 | 0.097 | 0.108 | 0.120 |
+  | unstable, constant lr | 0% | 12% | 57% | 73% | 79% | 84% |
+
+  - Cosine: thresholds move 0.014 widths per 2 epochs at epoch 20 and 0.0002 at epoch 30. Learning stops with the lr.
+  - Constant lr 0.005 (`--training.schedule constant`, same seeds): the spread keeps growing and thresholds still move
+    0.039 per 2 epochs at epoch 30. More lr does not pull seeds together. They drift apart.
+  - Constant-lr held-out: WikiText KL 0.362, 0.367, 0.362 at 8.0% kept (IMDB 0.380 to 0.385). The penalty kept
+    shrinking the kept share. Its KL is above what the cosine path suggests at 8% (about 0.32 at 0.85 KL per unit of
+    kept share), so the extra noise costs KL.
+  - Adam steps by about lr whatever the gradient size, so thresholds with little KL signal move as far as the others.
+- **No barrier between seeds: one connected flat region.** Held-out KL of gates on straight lines between seeds
+  (`interpolate_seeds.py`, then `gate_kl.py --run`):
+
+  | gate | WikiText KL | kept share |
+  | --- | ---: | ---: |
+  | seed 1 / 2 / 3 | 0.301 / 0.302 / 0.300 | 9.83% |
+  | seed 1 to 2, t = 0.25 / 0.5 / 0.75 | 0.304 / 0.304 / 0.301 | 9.62% / 9.55% / 9.62% |
+  | midpoint 1-3 / 2-3 | 0.298 / 0.303 | 9.54% / 9.53% |
+  | mean of 3 seeds | 0.301 | 9.44% |
+
+  - KL stays within 0.003 of the seeds, while blends keep 0.2 to 0.4 points fewer values. So at matched kept share a
+    blend is slightly better than any seed.
+  - Kept share falls because the share of values beyond a threshold curves in the tail, so averaging thresholds keeps
+    fewer values than averaging kept shares. This is a reading, not a test.
+- **Open:** are the unstable thresholds the ones KL barely depends on? Weight the seed SD by each threshold's KL
+  sensitivity. Only lines between three seeds were tested, so runs from other starts may still sit elsewhere.
+
+  ```
+  python experiments/qwen3-sentiment-direction/seed_thresholds.py
+  for s in 1 2 3; do
+    python scripts/train_bands.py --config experiments/qwen3-sentiment-direction/train_mlp_open_w4.yaml \
+      --thresholds runs/qwen3-0.6b-poles/thresholds.safetensors --training.schedule constant --seed $s \
+      --run-id qwen3-0.6b-mlp-open-w4-const-seed$s
+    python experiments/qwen3-sentiment-direction/gate_kl.py --run qwen3-0.6b-mlp-open-w4-const-seed$s
+  done
+  python experiments/qwen3-sentiment-direction/interpolate_seeds.py
+  for r in line-s1s2-t0.25 line-s1s2-t0.5 line-s1s2-t0.75 line-s1s3-t0.5 line-s2s3-t0.5 mean-s123; do
+    python experiments/qwen3-sentiment-direction/gate_kl.py --run qwen3-0.6b-mlp-open-w4-$r
+  done
+  ```
+
 ## Code added
 
 - `src/ranges/learned_bands.py`, `config.py`: `warmup_epochs`, `eps_start` with `eps_anneal_epochs`

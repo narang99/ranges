@@ -2,7 +2,6 @@
 
 import argparse
 import json
-from itertools import combinations
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -10,9 +9,9 @@ import torch
 from safetensors.torch import load_file
 
 from ranges.learned_bands import MIN_WIDTH
+from ranges.seed_agreement import threshold_agreement
 
 HERE = Path(__file__).resolve().parent
-UNSTABLE = 0.1
 RUNS = {
     "baseline": ["qwen3-trained", "qwen3-baseline-seed1", "qwen3-baseline-seed2"],
     "stable": [f"qwen3-stable-seed{seed}" for seed in range(3)],
@@ -32,35 +31,6 @@ def offsets(runs: list[Path]) -> tuple[torch.Tensor, list[int]]:
     if not torch.isfinite(stack).all():
         raise ValueError("The threshold offsets contain non-finite values")
     return stack, first["layers"].tolist()
-
-
-def threshold_agreement(stack: torch.Tensor, layers: list[int]) -> dict:
-    """Measure spread per threshold and correlation per layer and bound."""
-    spread = stack.std(dim=0)
-    unstable = spread.amax(dim=0) > UNSTABLE
-    centered = stack.double() - stack.double().mean(dim=-1, keepdim=True)
-    unit = torch.nn.functional.normalize(centered, dim=-1)
-    pairs = {(a, b): (unit[a] * unit[b]).sum(dim=-1) for a, b in combinations(range(len(stack)), 2)}
-    correlations = torch.stack(list(pairs.values())).mean(dim=0)
-    return {
-        "median_offset_std": float(spread.median()),
-        "median_absolute_mean_offset": float(stack.mean(dim=0).abs().median()),
-        "mean_pairwise_pearson": float(correlations.mean()),
-        "pearson_by_seed_pair": {f"{a}-{b}": float(corr.mean()) for (a, b), corr in pairs.items()},
-        "unstable_neuron_count": int(unstable.sum()),
-        "unstable_neuron_share": float(unstable.float().mean()),
-        "layers": [
-            {
-                "layer": layer,
-                "lower_median_offset_std": float(spread[0, row].median()),
-                "upper_median_offset_std": float(spread[1, row].median()),
-                "lower_pearson": float(correlations[0, row]),
-                "upper_pearson": float(correlations[1, row]),
-                "unstable_neuron_share": float(unstable[row].float().mean()),
-            }
-            for row, layer in enumerate(layers)
-        ],
-    }
 
 
 def compare(group: str, run_names: list[str], eval_rows: dict[str, dict]) -> dict:
