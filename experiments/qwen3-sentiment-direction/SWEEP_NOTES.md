@@ -35,6 +35,27 @@ Full numbers are in `sweep.md`. Each row's `runs/<run>/` folder is on S3 under `
 - **Fixed random start band** (each neuron's lo drawn from p5/p10/p15/p20, hi from p80/p85/p90/p95, seed 0):
   0.360 at 26.3% kept. The learned run from it was cut off before it finished.
 
+## Open start (2026-12-09)
+
+Every MLP value is kept at step 0. Penalty weight ramps 0 to 4 over 10 epochs, 30 epochs, lr 0.005, fp32 on a T4.
+Snapshots every 2 epochs (`snapshot_heldout.json`) trace a KL vs kept-share path in one run.
+
+- **Open start gives the lowest kept share so far, and the best KL at matched kept share.**
+  - Two thresholds (`qwen3-0.6b-mlp-open-w4-seed0`): 0.305 at 9.8% kept.
+  - Its snapshots: 0.212 at 14.3% (epoch 8) vs p20/p80 wide w4 0.232 at 13.7%; 0.246 at 12.6% (epoch 10) vs p5/p95
+    learned 0.333 at 13.2%. Snapshots are mid-ramp points, not converged runs.
+- **10 intervals add little over two thresholds.**
+  - `qwen3-0.6b-mlp-open-w4-pairs10-seed0`: 0.266 at 11.2% kept. Two thresholds pass 11.0% at 0.281.
+  - At about 14% kept the order flips: two thresholds 0.212, intervals 0.226.
+  - Intervals cost 154 vs 111 minutes and a 15 MB vs 1.7 MB thresholds file.
+- **Both runs converged.** Epochs 20 to 30 move kept share by under 1 point and KL by under 0.02.
+- **Train to held-out gap is about 0.08 in both**, as in earlier runs. IMDB KL matches WikiText.
+- **Learned thresholds sit beyond p5/p95 for the median neuron, but vary a lot across neurons.**
+  - Threshold distance from the median, in units of the neuron's p5-p95 width: about ±0.6 in middle layers, ±0.84
+    in layer 27. Layer 10 lo: p10 -0.82, p90 -0.39.
+  - Fixed p5/p95 keeps a similar share (11.3%) at KL 1.206, so the per-neuron placement is what matters.
+- **Next:** two-threshold open runs at final weight 1 and 0.5, to check the snapshot path with converged runs.
+
 ## Code added
 
 - `src/ranges/learned_bands.py`, `config.py`: `warmup_epochs`, `eps_start` with `eps_anneal_epochs`
