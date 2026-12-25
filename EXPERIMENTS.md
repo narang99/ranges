@@ -18,6 +18,8 @@ Every experiment of this repository: what was done, what came out, what was lear
 - **Kept share:** the fraction of (token, neuron) cells the gate leaves alone.
 - **KL:** KL(intact || gated) per next-token position, in nats, on held-out WikiText-2 unless said otherwise.
 - **Baseline:** the open-start gate, 9.8% kept.
+  - Its KL of 0.304 is from the WikiText sample of 2026-12-24 (24,023 positions). The [experiment README](experiments/open-start/README.md)
+    uses another sample, where the baseline has 0.299.
 - **Intervals after ±** are paired 95% intervals over benchmark items. They leave out rerun noise, which is not small.
   - The same gate at another batch size solved only 12 of 28 GSM8K problems it had solved before.
 - Unless said otherwise: Qwen3-0.6B-Base, float32, MLP writer, all 28 layers, one seed.

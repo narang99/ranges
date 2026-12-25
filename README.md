@@ -10,8 +10,8 @@ On Qwen3-0.6B-Base, with all 28 MLP layers gated and 9.8% of the values kept:
 | | Kept | KL to intact | HumanEval | GSM8K | MMLU | ARC-Easy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Intact model | 100% | 0 | 45.7 | 51.6 | 49.3 | 64.7 |
-| **Learned thresholds** | 9.8% | 0.304 | 26.1 | 14.5 | 41.0 | 63.5 |
-| Fixed 5th and 95th percentiles | 11.3% | 1.204 | 10.9 | 0.0 | 35.0 | 57.0 |
+| **Learned thresholds** | 9.8% | 0.299 | 26.1 | 14.5 | 41.0 | 63.5 |
+| Fixed 5th and 95th percentiles | 11.3% | 1.197 | 10.9 | 0.0 | 35.0 | 57.0 |
 
 Multiple choice mostly survives. Long answers in code and maths do not. The open problem is to fix those without keeping more values.
 
