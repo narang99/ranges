@@ -13,7 +13,7 @@ Examples. Each is a real item from the split that is scored.
 - Every continuation starts with a space.
 - `<- correct` marks the dataset's answer.
 
-MMLU, with `shots=0` as in the goodfire-benchmarks configs:
+MMLU, with `shots=0`:
 
     The following are multiple choice questions (with answers) about abstract algebra.
 

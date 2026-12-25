@@ -16,9 +16,13 @@
 - Use YAML for run settings. Validate settings at the entry point and allow explicit CLI overrides.
 - Record model revisions, data splits, seeds, and other settings needed to reproduce a result. Keep large artifacts in a gitignored `runs/` directory.
 - Carry the key measurements in experiment commit messages.
+- Compare two gates only at the same kept share. A gain that comes from keeping more values does not count.
+- Keep on main only what later work builds on. Everything else goes to a remote branch with a tag `exp/<name>`.
+- Log every experiment in `EXPERIMENTS.md`, failures too: what was done, the result, what was learned, and its tag.
 
 ## Tests
 
+- Run `uv run pytest`, `uv run ruff check .` and `uv run ruff format .` before a commit. They need no GPU and no download.
 - Keep tests in `tests/`. For numerical code, check exact identities where possible and use explicit tolerances for floating-point comparisons.
 - Use small inputs and direct reference calculations. For example, compare an activation hook with a manual forward pass or quantiles with a sorted toy tensor.
 

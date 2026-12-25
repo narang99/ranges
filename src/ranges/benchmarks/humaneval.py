@@ -16,9 +16,8 @@ from pathlib import Path
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from ..config import HumanEval
-from . import ItemScores
-from .gsm8k import greedy_replies
-from .multiple_choice import encode, subsample
+from .base import ItemScores, encode, subsample
+from .decoding import greedy_replies
 
 STOP_STRINGS = ["\ndef ", "\nclass ", "\nif __name__", "\nprint(", "\n#"]
 
@@ -32,12 +31,15 @@ def program(problem: dict, completion: str) -> str:
 
 
 def passes(source: str, timeout: float) -> bool:
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
-        f.write(source)
-    try:
-        return subprocess.run([sys.executable, "-I", f.name], capture_output=True, timeout=timeout).returncode == 0
-    except subprocess.TimeoutExpired:
-        return False
+    """Runs model-written code in its own process and folder. This is not a sandbox: use a throwaway machine."""
+    with tempfile.TemporaryDirectory() as folder:
+        script = Path(folder) / "solution.py"
+        script.write_text(source)
+        try:
+            run = subprocess.run([sys.executable, "-I", script], capture_output=True, timeout=timeout, cwd=folder)
+        except subprocess.TimeoutExpired:
+            return False
+    return run.returncode == 0
 
 
 class HumanEvalBenchmark:

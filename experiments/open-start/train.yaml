@@ -1,0 +1,34 @@
+# The recipe: every MLP value is kept at step 0, and the sparsity weight rises from 0 to 4 over 10 epochs.
+# The WikiText windows start after the 24,000 calibration tokens.
+run_id: qwen3-0.6b-mlp-open-w4-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+poles: runs/qwen3-0.6b-poles/thresholds.safetensors
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 80000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/text/imdb_train.jsonl
+      tokens: 20000
+training:
+  epochs: 30
+  lr: 0.005
+  warmup_epochs: 1
+  sparsity_weight: 4
+  sparsity_ramp_epochs: 10
+  kernel_width: 0.02
+  kernel_width_start: 0.4
+  kernel_anneal_epochs: 10
+  early_epochs: 3
+  early_batches_per_step: 4
+  micro_batch_size: 2
+  snapshot_every_epochs: 2

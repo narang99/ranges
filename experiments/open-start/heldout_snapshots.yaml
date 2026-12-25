@@ -1,0 +1,24 @@
+# KL against kept share along one training run. A new gate is compared with the snapshot that keeps the same share.
+run_id: heldout-snapshots
+results_dir: experiments/open-start
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+snapshots_of: runs/qwen3-0.6b-mlp-open-w4-seed0
+text:
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/text/imdb_test.jsonl
+      tokens: 10000
+    - name: python
+      path: json
+      data_files: runs/text/python_valid.jsonl
+      tokens: 24000
