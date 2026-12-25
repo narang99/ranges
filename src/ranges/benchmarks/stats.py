@@ -23,7 +23,8 @@ class Change(BaseModel):
 
 
 def paired_change(intact: list[bool], ablated: list[bool]) -> Change:
-    assert len(intact) == len(ablated) > 1, "both arms must score the same items"
+    if not len(intact) == len(ablated) > 1:
+        raise ValueError("Both arms must score the same items, and at least two")
     n = len(intact)
     diffs = [int(a) - int(i) for i, a in zip(intact, ablated)]
     mean = sum(diffs) / n

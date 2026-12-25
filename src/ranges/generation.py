@@ -12,9 +12,6 @@ from dataclasses import dataclass
 import torch
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from .config import Qwen3Model
-from .models import adapter_for
-
 THINK_END = "</think>"
 
 
@@ -37,10 +34,6 @@ def default_device() -> str:
     if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
-
-
-def load_model(name: str, revision: str | None = None, device: str | None = None) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
-    return adapter_for(Qwen3Model(name=name, revision=revision)).load(device or default_device())
 
 
 def format_prompt(tokenizer: PreTrainedTokenizerBase, prompt: str, chat: bool, thinking: bool) -> str:

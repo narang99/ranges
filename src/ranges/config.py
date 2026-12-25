@@ -1,4 +1,4 @@
-"""Typed YAML settings shared by calibration, training, and evaluation."""
+"""Typed YAML settings of every script. A flag on the command line overrides the YAML value."""
 
 import argparse
 from collections.abc import Sequence
@@ -9,13 +9,15 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
+Writer = Literal["mlp", "attention"]
+
 
 class Section(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Qwen3Model(Section):
-    name: str = "Qwen/Qwen3-8B"
+class ModelConfig(Section):
+    name: str = "Qwen/Qwen3-0.6B-Base"
     revision: str | None = None
     dtype: Literal["auto", "bfloat16", "float16", "float32"] = Field(
         "auto", description="auto: float32 on CPU, bfloat16 elsewhere. A T4 has no bfloat16: use float32 or float16."
@@ -30,7 +32,7 @@ class CorpusConfig(Section):
     split: str = "train"
     field: str = "text"
     tokens: int = Field(gt=0)
-    skip_tokens: int = Field(0, ge=0)
+    skip_tokens: int = Field(0, ge=0, description="Pass over the windows a run with this many tokens would take.")
     data_files: str | None = Field(
         None, description="A local file for a generic loader, e.g. path `json` with data_files `texts.jsonl`."
     )
@@ -40,18 +42,28 @@ class TextSample(Section):
     corpora: list[CorpusConfig] = Field(min_length=1)
     window: int = Field(256, ge=2)
     min_window: int = Field(32, ge=2)
-    skip_first: int = Field(0, ge=0)
     batch_size: int = Field(4, gt=0)
-    seed: int = 0
+    seed: int = Field(0, description="Shuffles the documents of each corpus.")
 
     @model_validator(mode="after")
-    def check_windows(self) -> "TextSample":
-        if self.window < self.min_window or self.skip_first >= self.min_window - 1:
-            raise ValueError("Expected window >= min_window and at least one readable next token in each window")
+    def check_corpora(self) -> "TextSample":
+        if self.window < self.min_window:
+            raise ValueError("Expected window >= min_window")
+        names = [corpus.name for corpus in self.corpora]
+        if len(set(names)) != len(names):
+            raise ValueError("Corpus names must be unique")
         return self
 
 
-Writer = Literal["mlp", "attention"]
+class LayerRange(Section):
+    start: int = Field(0, ge=0)
+    stop: int | None = Field(None, gt=0, description="Exclusive. Omit to go up to the last layer.")
+
+    def layers(self, n_layers: int) -> list[int]:
+        stop = n_layers if self.stop is None else self.stop
+        if not self.start < stop <= n_layers:
+            raise ValueError(f"Layer range [{self.start}, {stop}) is empty or outside the model's {n_layers} layers")
+        return list(range(self.start, stop))
 
 
 class RunConfig(BaseSettings):
@@ -59,9 +71,10 @@ class RunConfig(BaseSettings):
 
     config: Path | None = None
     run_id: str
-    model: Qwen3Model = Qwen3Model()
+    model: ModelConfig = ModelConfig()
     device: str = "cuda"
     writer: Writer = "mlp"
+    layers: LayerRange = LayerRange()
     results_dir: Path = Path("runs")
 
     @classmethod
@@ -81,19 +94,16 @@ class RunConfig(BaseSettings):
         return self.results_dir / self.run_id
 
 
-class LayerRange(Section):
-    start: int = Field(0, ge=0)
-    stop: int | None = Field(None, gt=0, description="Exclusive. Omit to go up to the last layer.")
-
-    def layers(self, n_layers: int) -> list[int]:
-        stop = n_layers if self.stop is None else self.stop
-        if not self.start < stop <= n_layers:
-            raise ValueError(f"Layer range [{self.start}, {stop}) is empty or outside the model's {n_layers} layers")
-        return list(range(self.start, stop))
+def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequence[str]) -> Config:
+    """Use the YAML values as defaults, with explicit command-line flags on top."""
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--config", type=Path)
+    known, _ = parser.parse_known_args(argv)
+    values = yaml.safe_load(known.config.read_text()) if known.config else {}
+    return config_class(_cli_parse_args=list(argv), **(values or {}))
 
 
 class PolesRunConfig(RunConfig):
-    layers: LayerRange
     text: TextSample
     percentile_step: float | None = Field(
         0.5,
@@ -104,69 +114,44 @@ class PolesRunConfig(RunConfig):
     )
 
 
-LrSchedule = Literal["constant", "linear", "cosine"]
+class BandTraining(Section):
+    """The schedules of `ranges.training.train`. Lengths are in epochs, thresholds in widths (see `ranges.gate`)."""
 
-
-class BandTraining(LayerRange):
-    sparsity_weight: float = Field(ge=0)
-    eps: float = Field(0.05, gt=0)
-    lr: float = Field(0.01, gt=0)
-    epochs: int = Field(1, gt=0)
-    schedule: LrSchedule = "constant"
-    log_every: int = Field(10, gt=0)
-    micro_batch: int | None = Field(
-        None, gt=0, description="Rows per forward pass. The gradient still covers the whole batch. None: the whole batch."
-    )
-    pairs: int = Field(0, ge=0, description="Bounded keep ranges per neuron besides the two tails. 0: the two-tail gate.")
-    pair_start_width: float = Field(
-        1.0, ge=0, description="Starting width of each pair, in gradient windows (eps times the neuron's start width)."
-    )
-    warmup_epochs: float = Field(
-        0, ge=0, description="Linear lr warmup from 0 over this many epochs; `schedule` then runs over the rest."
-    )
-    eps_start: float | None = Field(
-        None,
+    epochs: int = Field(30, gt=0)
+    lr: float = Field(0.005, gt=0)
+    warmup_epochs: float = Field(1, ge=0, description="Linear rise of the lr from 0. A cosine to 0 follows.")
+    sparsity_weight: float = Field(ge=0, description="Weight of the kept share, next to the KL.")
+    sparsity_ramp_epochs: float = Field(10, ge=0, description="Linear rise of the sparsity weight from 0.")
+    kernel_width: float = Field(0.02, gt=0, description="Final gradient window around a threshold.")
+    kernel_width_start: float = Field(
+        0.4,
         gt=0,
-        description="Start gradient window, in start widths. It shrinks geometrically to `eps` over "
-        "`eps_anneal_epochs`. A wide early window hears many cells per batch: a less noisy push, but not a local one. "
-        "None: `eps` throughout.",
+        description="First gradient window. A wide one hears many cells per batch: a less noisy push, but not a local one.",
     )
-    eps_anneal_epochs: float = Field(0, ge=0)
-    early_batches: int = Field(
-        1, ge=1, description="Batches averaged into one optimizer step during the first `early_epochs` epochs."
+    kernel_anneal_epochs: float = Field(10, ge=0, description="Geometric shrink of the gradient window.")
+    early_epochs: int = Field(3, ge=0)
+    early_batches_per_step: int = Field(
+        4, ge=1, description="Batches averaged into one optimizer step during the first `early_epochs` epochs."
     )
-    early_epochs: int = Field(0, ge=0)
-    start_open: bool = Field(
-        False,
-        description="Start with every value kept. `low` and `high` then only set the unit of width. See `LearnedBands`.",
+    micro_batch_size: int | None = Field(
+        None, gt=0, description="Rows per forward pass, to save memory. The gradient still covers the whole batch."
     )
-    sparsity_ramp_epochs: float = Field(
-        0, ge=0, description="Raise the sparsity weight linearly from 0 to `sparsity_weight` over this many epochs."
-    )
-    snapshot_epochs: int | None = Field(
+    log_every: int = Field(10, gt=0)
+    snapshot_every_epochs: int | None = Field(
         None, gt=0, description="Also save the thresholds every this many epochs, as thresholds_epoch<N>.safetensors."
     )
 
 
 class BandTrainingRunConfig(RunConfig):
-    thresholds: Path
-    attention_thresholds: Path | None = Field(
-        None,
-        description="Also learn attention-writer bands jointly with the `writer` bands, started from this attention "
-        "poles run (same `low`, `high`, `replacement` names). Saved as `attention_thresholds.safetensors`.",
-    )
-    low: str = "p5"
-    high: str = "p95"
-    replacement: str = "p50"
+    poles: Path = Field(description="A calibration: p50 is the replacement, p95 - p5 the unit of width.")
     text: TextSample
     training: BandTraining
-    seed: int = 0
-    """Shuffles the training windows once; every epoch repeats that batch order."""
-    init_seed: int = 0
-    """Draws where each pair starts inside its slice of the band. Unused without pairs."""
+    seed: int = Field(0, description="Shuffles the training windows once. Every epoch repeats that order.")
 
 
 class BandArm(Section):
+    """One band per neuron. The default names read a trained gate; p5, p95 and p50 read a fixed band off the poles."""
+
     name: str
     thresholds: Path
     low: str = "lo"
@@ -174,19 +159,30 @@ class BandArm(Section):
     replacement: str = "replacement"
 
 
+class TopKArm(Section):
+    """Per token, keep the `k` writer units with the largest absolute value (arXiv 2610.24521)."""
+
+    name: str
+    k: int = Field(gt=0)
+    medians: Path | None = Field(None, description="A poles file: dropped units get its `p50`. None: 0, as in the paper.")
+
+
 class EvaluationConfig(RunConfig):
-    layers: LayerRange
-    bands: list[BandArm] = Field(default_factory=list, description="Empty: only the intact model.")
+    bands: list[BandArm] = []
+    top_k: list[TopKArm] = []
+    snapshots_of: Path | None = Field(
+        None, description="A training run's folder. Each of its thresholds_epoch<N>.safetensors is an arm `epoch <N>`."
+    )
 
     @model_validator(mode="after")
-    def check_band_names(self) -> "EvaluationConfig":
-        names = {band.name for band in self.bands}
-        if len(names) != len(self.bands) or "intact" in names:
-            raise ValueError("Band names must be unique and may not be 'intact'")
+    def check_arm_names(self) -> "EvaluationConfig":
+        names = [arm.name for arm in [*self.bands, *self.top_k]]
+        if len(set(names)) != len(names) or "intact" in names:
+            raise ValueError("Arm names must be unique and may not be 'intact'")
         return self
 
 
-class AblationRunConfig(EvaluationConfig):
+class HeldoutRunConfig(EvaluationConfig):
     text: TextSample
 
 
@@ -247,52 +243,3 @@ BenchmarkConfig = Annotated[Mmlu | Arc | HellaSwag | WinoGrande | Gsm8k | HumanE
 
 class BenchmarkRunConfig(EvaluationConfig):
     benchmarks: list[BenchmarkConfig] = Field(min_length=1)
-
-
-class CompletionKlConfig(EvaluationConfig):
-    """Per-token KL(intact || ablated) along fixed texts: each problem's prompt followed by the intact completion."""
-
-    problems: Path = Field(description="JSONL with task_id and prompt, in the same order as the completions.")
-    completions: Path = Field(description="`<benchmark>_items.json` from scripts/benchmarks.py; its intact samples are used.")
-    batch_size: int = Field(8, gt=0)
-
-
-class LayerAtlasConfig(RunConfig):
-    """Every neuron of one layer on general text and code, intact model, with examples per range of a gate."""
-
-    layer: int = Field(ge=0)
-    writer: Writer = "mlp"
-    text: TextSample = Field(description="General text, cut into windows.")
-    problems: Path = Field(description="HumanEval JSONL (task_id, prompt).")
-    completions: Path = Field(description="`humaneval_items.json`; each prompt is followed by its intact completion.")
-    gate: BandArm = Field(description="The gate whose ranges split the examples: below low, between, above high.")
-    grid: Path = Field(description="`percentiles.safetensors` of the same writer, to read values as percentiles.")
-    examples: int = Field(30, gt=0, description="Per neuron and range: this many most extreme and this many random tokens.")
-    batch_size: int = Field(8, gt=0)
-
-
-def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequence[str]) -> Config:
-    """Use the YAML values as defaults, with explicit command-line flags on top."""
-    parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--config", type=Path)
-    known, _ = parser.parse_known_args(argv)
-    values = yaml.safe_load(known.config.read_text()) if known.config else {}
-    return config_class(_cli_parse_args=list(argv), **(values or {}))
-
-
-class GateComparisonConfig(RunConfig):
-    """Seed agreement and merged ranges of saved gates, on intact activations of held-out text."""
-
-    layers: LayerRange
-    text: TextSample
-    runs: dict[str, Path] = Field(min_length=1, description="Run name to its thresholds.safetensors.")
-    comparisons: list[tuple[str, str]] = Field(default_factory=list, description="Pairs of run names to compare.")
-    two_tail: str | None = Field(None, description="The two-tail run in `runs` for the p75 readout.")
-    min_pair_coverage: float = Field(0.01, ge=0, le=1, description="Share of tokens for 'meaningful' pair coverage.")
-
-    @model_validator(mode="after")
-    def check_names(self) -> "GateComparisonConfig":
-        named = {name for pair in self.comparisons for name in pair} | ({self.two_tail} if self.two_tail else set())
-        if missing := named - set(self.runs):
-            raise ValueError(f"Comparisons name runs that are not in `runs`: {sorted(missing)}")
-        return self

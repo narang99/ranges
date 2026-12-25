@@ -1,0 +1,14 @@
+# The one calibration for this model. Reuse its output (S3: see ranges.env) instead of running it again.
+run_id: qwen3-0.6b-poles
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+text:
+  batch_size: 12
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 24000

@@ -10,7 +10,9 @@ See `ranges.generation` for base vs chat models and thinking mode.
 import argparse
 from pathlib import Path
 
-from ranges.generation import generate, load_model
+from ranges.config import ModelConfig
+from ranges.generation import default_device, generate
+from ranges.model import load_model
 
 
 def main() -> None:
@@ -30,10 +32,16 @@ def main() -> None:
     if prompt is None:
         parser.error("give --prompt or --prompt-file")
 
-    model, tokenizer = load_model(args.model, args.revision, args.device)
+    model, tokenizer = load_model(ModelConfig(name=args.model, revision=args.revision), args.device or default_device())
     out = generate(
-        model, tokenizer, prompt, chat=args.chat, thinking=not args.no_thinking,
-        max_new_tokens=args.max_new_tokens, temperature=args.temperature, stop=args.stop,
+        model,
+        tokenizer,
+        prompt,
+        chat=args.chat,
+        thinking=not args.no_thinking,
+        max_new_tokens=args.max_new_tokens,
+        temperature=args.temperature,
+        stop=args.stop,
     )
     print("=== prompt as the model saw it ===")
     print(out.prompt)

@@ -30,7 +30,6 @@ Scoring example for the ARC question `What causes sound?`. The log-probabilities
 - WinoGrande reports only `acc`. Its two continuations are equal, so dividing would change nothing.
 """
 
-import random
 from collections.abc import Callable
 from typing import NamedTuple
 
@@ -40,10 +39,9 @@ from pydantic import BaseModel
 from torch import Tensor
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from ..ablation import ReadBatch
-from ..batching import Batch, batches, longest_first, map_rows
+from ..batching import Batch, ReadBatch, batches, longest_first, map_rows
 from ..config import BenchmarkSample
-from . import ItemScores
+from .base import ItemScores, encode, subsample
 
 
 class Option(NamedTuple):
@@ -65,23 +63,12 @@ class TokenizedOption(NamedTuple):
     continuation: list[int]
 
 
-def encode(tokenizer: PreTrainedTokenizerBase, text: str) -> list[int]:
-    return tokenizer(text, add_special_tokens=False)["input_ids"]
-
-
 def tokenize_option(tokenizer: PreTrainedTokenizerBase, option: Option) -> TokenizedOption:
     """Context and continuation are encoded apart, so the scored tokens are exactly the continuation's."""
     tokens = TokenizedOption(encode(tokenizer, option.context), encode(tokenizer, option.continuation))
-    assert tokens.context and tokens.continuation, f"empty context or continuation: {option}"
+    if not tokens.context or not tokens.continuation:
+        raise ValueError(f"Empty context or continuation: {option}")
     return tokens
-
-
-def subsample[T](items: list[T], n_items: int | None, seed: int) -> list[T]:
-    """A fixed random subset, kept in the dataset's order."""
-    if n_items is None or n_items >= len(items):
-        return items
-    keep = sorted(random.Random(seed).sample(range(len(items)), n_items))
-    return [items[i] for i in keep]
 
 
 def continuation_batch(batch: Batch, rows: list[TokenizedOption]) -> ReadBatch:

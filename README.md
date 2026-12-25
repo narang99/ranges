@@ -1,51 +1,66 @@
 # ranges
 
-Learn per-neuron activation thresholds on a frozen language model and measure how the learned bands affect it.
+Which activation values does a language model need?
 
-The [Qwen3-8B experiment](experiments/learned-thresholds/README.md) covers calibration, threshold fitting, held-out loss and KL, and benchmark evaluation.
-The [attention writer experiment](experiments/attention-writer/README.md) applies the same method to the channels entering the attention output projection.
+This repository learns two thresholds per neuron on a frozen model. A value between them is replaced by the neuron's median. Training
+pushes the thresholds apart while the model's next-token predictions must stay close to the original.
 
-## Where learned thresholds fall
+On Qwen3-0.6B-Base, with all 28 MLP layers gated and 9.8% of the values kept:
 
-These results use the 30-epoch, seed-0 Qwen3-8B fits for layers 28–35.
-Each threshold's percentile rank is the fraction of that channel's activations at or below it on the original 24,066 WikiText-2 calibration tokens.
-The attention writer has 32,768 channels across the eight layers. The MLP writer has 98,304.
+| | Kept | KL to intact | HumanEval | GSM8K | MMLU | ARC-Easy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Intact model | 100% | 0 | 45.7 | 51.6 | 49.3 | 64.7 |
+| **Learned thresholds** | 9.8% | 0.299 | 26.1 | 14.5 | 41.0 | 63.5 |
+| Fixed 5th and 95th percentiles | 11.3% | 1.197 | 10.9 | 0.0 | 35.0 | 57.0 |
 
-### Upper thresholds
+Multiple choice mostly survives. Long answers in code and maths do not. The open problem is to fix those without keeping more values.
 
-The median upper threshold lands at p97.40 for attention and p96.04 for the MLP.
+## Where to look
 
-| Percentile range | Attention `o_proj` | MLP `down_proj` |
-| --- | ---: | ---: |
-| p50–<p90 | 80 (0.24%) | 445 (0.45%) |
-| p90–<p95 | 689 (2.10%) | 11,777 (11.98%) |
-| p95–<p97 | 10,336 (31.54%) | 68,696 (69.88%) |
-| p97–<p99 | 20,634 (62.97%) | 16,274 (16.55%) |
-| p99 and above | 1,029 (3.14%) | 1,112 (1.13%) |
+- [experiments/open-start](experiments/open-start/README.md): the recipe, its commands and its results.
+- [EXPERIMENTS.md](EXPERIMENTS.md): every experiment so far, what it showed, and the tag that holds its code.
+- [docs](docs): related work, validation ideas, and notes on what to optimise for reasoning.
 
-### Lower thresholds
+## Run it
 
-The median lower threshold lands at p2.59 for attention and p3.96 for the MLP.
+```
+uv sync
+uv run pytest
+```
 
-| Percentile range | Attention `o_proj` | MLP `down_proj` |
-| --- | ---: | ---: |
-| Below p1 | 1,001 (3.05%) | 1,163 (1.18%) |
-| p1–<p3 | 20,681 (63.11%) | 16,215 (16.49%) |
-| p3–<p5 | 10,290 (31.40%) | 69,058 (70.25%) |
-| p5–<p10 | 713 (2.18%) | 11,403 (11.60%) |
-| p10–<p50 | 83 (0.25%) | 465 (0.47%) |
+The tests run on a CPU in seconds, without downloads. Everything else needs a GPU. Run the scripts from the repository root:
 
-### Middle percentile ranges
+| Script | What it does |
+| --- | --- |
+| `scripts/poles.py` | Measures the 5th, 50th and 95th percentile of every neuron |
+| `scripts/prepare_text.py` | Builds the IMDB and Python text files |
+| `scripts/train_bands.py` | Learns the thresholds |
+| `scripts/heldout.py` | KL, loss and kept share on held-out text |
+| `scripts/benchmarks.py` | HumanEval, GSM8K, MMLU, ARC, HellaSwag and WinoGrande |
+| `scripts/generate.py` | Prints what a model writes for a prompt |
 
-Counts are shown for the thresholds in p10–<p50 on the lower side and p50–<p90 on the upper side.
+- All but `prepare_text.py` and `generate.py` take a YAML config. Any setting can be overridden: `--seed 3 --training.epochs 5`.
+- HumanEval runs code that the model wrote. Use a throwaway machine.
 
-| Lower percentile range | Attention | MLP | Upper percentile range | Attention | MLP |
-| --- | ---: | ---: | --- | ---: | ---: |
-| p40–<p50 | 0 | 5 | p50–<p60 | 0 | 5 |
-| p35–<p40 | 0 | 9 | p60–<p65 | 0 | 11 |
-| p30–<p35 | 1 | 18 | p65–<p70 | 1 | 22 |
-| p25–<p30 | 4 | 35 | p70–<p75 | 3 | 32 |
-| p20–<p25 | 9 | 57 | p75–<p80 | 14 | 59 |
-| p15–<p20 | 24 | 84 | p80–<p85 | 24 | 82 |
-| p10–<p15 | 45 | 257 | p85–<p90 | 38 | 234 |
-| **Total** | **83** | **465** | **Total** | **80** | **445** |
+## Layout
+
+```
+src/ranges/
+  config.py          run settings
+  model.py           loading, and hooks on the activations a layer writes
+  corpus.py          token windows from text datasets
+  batching.py        padded batches
+  prepared_text.py   balanced IMDB and Python excerpts
+  poles.py           percentiles of every neuron
+  thresholds.py      threshold files
+  gate.py            the trainable gate and its gradient
+  training.py        schedules and the training loop
+  ablation.py        what an evaluation compares: bands and top-k
+  metrics.py         KL, loss and kept share
+  benchmarks/        capability benchmarks and paired statistics
+  generation.py      text from a model
+  artifacts.py       paths under runs/, and their S3 copies
+```
+
+Large outputs go to `runs/<run_id>/`, which is gitignored. `ranges.env` names the S3 folder that mirrors it. A missing file raises an
+error with the command that fetches it.

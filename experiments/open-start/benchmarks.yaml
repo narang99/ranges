@@ -1,0 +1,22 @@
+run_id: benchmarks
+results_dir: experiments/open-start
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: open start
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+benchmarks:
+  - {kind: humaneval, problems: data/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}
+  - {kind: arc, subset: easy, n_items: 1000, batch_size: 16}
+  - {kind: arc, subset: challenge, n_items: 1000, batch_size: 16}
+  - {kind: winogrande, n_items: 1000, batch_size: 32}
+  - {kind: hellaswag, n_items: 1000, batch_size: 16}
+  - {kind: mmlu, n_items: 1000, batch_size: 4}
+  - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}

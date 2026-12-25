@@ -1,84 +1,80 @@
-"""Collect writer activation quantiles at real token positions."""
+"""Calibration: per-neuron percentiles of the writer activations at real tokens ("poles")."""
 
 import torch
-from jaxtyping import Float, Int
+from jaxtyping import Float
 from torch import Tensor
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedModel
 
-from .batching import batches
-from .config import TextSample, Writer
-from .corpus import corpus_windows
-from .models import ModelAdapter, hooks
+from .batching import Batch, batches
+from .config import Writer
+from .model import Activations, hooks, writer_projection
 
 NEURON_CHUNK = 256
-"""Neurons sorted at once on the GPU; 512 warned of memory on an L4."""
-
-
-def collect_windows(cfg: TextSample, tokenizer: PreTrainedTokenizerBase) -> list[list[int]]:
-    windows = []
-    for corpus in cfg.corpora:
-        start = len(windows)
-        windows += [w for _, w in corpus_windows(corpus, tokenizer, cfg.window, cfg.min_window, cfg.seed)]
-        print(f"[corpus] {corpus.name}: {len(windows) - start} windows, {sum(len(w) for w in windows[start:])} tokens")
-    if not windows:
-        raise ValueError("No corpus windows matched the sampling settings")
-    return windows
+"""Neurons sorted at once on the GPU. 512 ran short of memory on an L4."""
 
 
 class StopForward(Exception):
-    """The projection hook has captured the activations it needs."""
+    """The hook has captured the activations. The layers above are not needed."""
 
 
-def read_neurons(
-    model: PreTrainedModel,
-    adapter: ModelAdapter,
-    layer: int,
-    input_ids: Int[Tensor, "batch seq"],
-    attention_mask: Int[Tensor, "batch seq"],
-    writer: Writer = "mlp",
-) -> Float[Tensor, "batch seq neuron"]:
-    acts: dict[str, Tensor] = {}
+def writer_activations(model: PreTrainedModel, batch: Batch, layer: int, writer: Writer) -> Activations:
+    captured: list[Activations] = []
 
-    def store_and_stop(_module, args) -> None:
-        acts["a"] = args[0].detach()
+    def capture_and_stop(_module, args) -> None:
+        captured.append(args[0].detach())
         raise StopForward
 
-    handle = adapter.writer_projection(model, layer, writer).register_forward_pre_hook(store_and_stop)
-    with hooks([handle]):
+    with hooks([writer_projection(model, layer, writer).register_forward_pre_hook(capture_and_stop)]):
         try:
-            model(input_ids=input_ids, attention_mask=attention_mask, use_cache=False)
+            model(input_ids=batch.input_ids, attention_mask=batch.attention_mask, use_cache=False)
         except StopForward:
-            return acts["a"]
+            return captured[0]
     raise RuntimeError(f"{writer} projection did not run at layer {layer}")
 
 
 @torch.no_grad()
 def layer_activations(
-    model: PreTrainedModel,
-    adapter: ModelAdapter,
-    windows: list[list[int]],
-    cfg: TextSample,
-    layer: int,
-    pad_id: int,
-    writer: Writer = "mlp",
+    model: PreTrainedModel, windows: list[list[int]], layer: int, writer: Writer, pad_id: int, batch_size: int
 ) -> Float[Tensor, "token neuron"]:
-    """All units of one layer at every kept token, in fp16 on the CPU (210k x 12288 is about 5 GB)."""
+    """Every neuron of one layer at every real token, in float16 on the CPU."""
     rows = []
-    for batch in batches(windows, pad_id, cfg.batch_size, model.device):
-        a = read_neurons(model, adapter, layer, batch.input_ids, batch.attention_mask, writer)
-        keep = batch.attention_mask.bool().to(a.device)
-        keep[:, : cfg.skip_first] = False
-        rows.append(a[keep].half().cpu())
+    for batch in batches(windows, pad_id, batch_size, model.device):
+        values = writer_activations(model, batch, layer, writer)
+        rows.append(values[batch.attention_mask.bool()].half().cpu())
     return torch.cat(rows)
 
 
 def quantiles_per_neuron(
-    acts: Float[Tensor, "token neuron"], quantiles: list[float], device: str | torch.device = "cpu"
+    activations: Float[Tensor, "token neuron"], quantiles: list[float], device: str | torch.device = "cpu"
 ) -> Float[Tensor, "quantile neuron"]:
-    """The k-th smallest value per neuron, k = int(q * n_tokens), sorted in chunks of neurons."""
-    ranks = torch.tensor([max(1, int(q * len(acts))) - 1 for q in quantiles], device=device)
-    out = torch.empty(len(quantiles), acts.shape[1])
-    for c in range(0, acts.shape[1], NEURON_CHUNK):
-        chunk = acts[:, c : c + NEURON_CHUNK].to(device).float()
-        out[:, c : c + NEURON_CHUNK] = chunk.sort(0).values[ranks].cpu()
+    """The k-th smallest value per neuron, with k = int(quantile * tokens). Sorts a chunk of neurons at a time."""
+    tokens, neurons = activations.shape
+    ranks = torch.tensor([max(1, int(quantile * tokens)) - 1 for quantile in quantiles], device=device)
+    out = torch.empty(len(quantiles), neurons)
+    for start in range(0, neurons, NEURON_CHUNK):
+        chunk = activations[:, start : start + NEURON_CHUNK].to(device).float()
+        out[:, start : start + NEURON_CHUNK] = chunk.sort(0).values[ranks].cpu()
     return out
+
+
+def percentile_levels(step: float) -> Float[Tensor, " level"]:
+    """0, step, 2 * step, ..., 100."""
+    return torch.linspace(0, 100, round(100 / step) + 1)
+
+
+def percentile_from_grid(
+    levels: Float[Tensor, " level"], grid: Float[Tensor, "level neuron"], values: Float[Tensor, "row neuron"]
+) -> Float[Tensor, "row neuron"]:
+    """Read each value as a percentile of its neuron, interpolating linearly between grid points.
+
+    - `grid[i, n]` is neuron n's value at percentile `levels[i]`: one layer of `percentiles.safetensors`.
+    - Values below the p0 point read as 0, and values above the p100 point as 100.
+    - Where grid points tie (a neuron with repeated values), the lowest tied level is used.
+    """
+    points = grid.T.contiguous().float()
+    wanted = values.T.contiguous().float()
+    upper = torch.searchsorted(points, wanted, side="left").clamp(1, len(levels) - 1)
+    lower = upper - 1
+    value_below, value_above = points.gather(1, lower), points.gather(1, upper)
+    share = ((wanted - value_below) / (value_above - value_below).clamp(min=1e-12)).clamp(0, 1)
+    return (levels[lower] + share * (levels[upper] - levels[lower])).T

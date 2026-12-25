@@ -1,0 +1,14 @@
+# Benchmark scores at 17.2%, 14.3% and 11.6% kept (WikiText): the reference for a gate that keeps more than the final one.
+run_id: benchmarks-snapshots
+results_dir: experiments/open-start
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+bands:
+  - {name: open epoch 6, thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds_epoch6.safetensors}
+  - {name: open epoch 8, thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds_epoch8.safetensors}
+  - {name: open epoch 12, thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds_epoch12.safetensors}
+benchmarks:
+  - {kind: humaneval, problems: data/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}
+  - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
