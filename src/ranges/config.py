@@ -143,9 +143,28 @@ class BandTraining(LayerRange):
     sparsity_ramp_epochs: float = Field(
         0, ge=0, description="Raise the sparsity weight linearly from 0 to `sparsity_weight` over this many epochs."
     )
+    attention_weight: float = Field(
+        0, ge=0, description="Weight of KL(intact || gated) of the attention patterns, a mean over layers, heads and tokens."
+    )
+    residual_weight: float = Field(
+        0, ge=0, description="Weight of the residual stream FVU, a mean over `residual_layers`. See `ranges.residual_fvu`."
+    )
+    residual_layers: list[int] = Field(
+        default_factory=list, description="Checkpoints: the residual stream is compared after each of these layers."
+    )
     snapshot_epochs: int | None = Field(
         None, gt=0, description="Also save the thresholds every this many epochs, as thresholds_epoch<N>.safetensors."
     )
+
+    @model_validator(mode="after")
+    def check_residual_term(self) -> "BandTraining":
+        if bool(self.residual_weight) != bool(self.residual_layers):
+            raise ValueError("Set residual_weight and residual_layers together")
+        if len(set(self.residual_layers)) != len(self.residual_layers):
+            raise ValueError("residual_layers must be unique")
+        if self.residual_weight and self.attention_weight:
+            raise ValueError("The residual and attention terms cannot be trained together")
+        return self
 
 
 class BandTrainingRunConfig(RunConfig):
@@ -166,6 +185,72 @@ class BandTrainingRunConfig(RunConfig):
     """Draws where each pair starts inside its slice of the band. Unused without pairs."""
 
 
+class TopKTraining(Section):
+    """Output maps after a top-k MLP, trained on per-layer FVU plus the final KL. See `ranges.topk`."""
+
+    k: int = Field(gt=0)
+    medians: Path | None = Field(None, description="A poles file: dropped units get its `p50`. None: 0, as in the paper.")
+    lr: float = Field(0.003, gt=0)
+    warmup_steps: int = Field(50, ge=0)
+    batches_per_step: int = Field(2, gt=0, description="Text batches averaged into one optimizer step.")
+    max_steps: int | None = Field(None, gt=0, description="Stop early, for learning rate pilots. None: all the text once.")
+    validation_windows: int = Field(64, gt=0, description="Windows held out from the end of each corpus.")
+    validate_every: int = Field(50, gt=0)
+    autocast: bool = Field(True, description="bfloat16 autocast in training. Validation always runs in the model's dtype.")
+
+
+class TopKTrainingRunConfig(RunConfig):
+    text: TextSample
+    training: TopKTraining
+    seed: int = 0
+
+
+class RolloutTraining(LayerRange):
+    """KL training on generated continuations. See `ranges.rollouts`.
+
+    Starts from trained thresholds (`start` in the run config), or with every value kept if the run config has no `start`.
+    From the open start, `eps_start`, `eps_anneal_steps` and `sparsity_ramp_steps` repeat the schedules of the open-start
+    band training (`BandTraining`), counted in steps instead of epochs.
+    """
+
+    writer_model: Literal["gated", "intact", "corpus"] = Field(
+        description="Who writes the continuations. gated: the model in training, so it sees its own mistakes. "
+        "intact: the control, text of the same length without them. corpus: nothing is generated; the KL is read at every "
+        "token of real text, `prompt_tokens + rollout_tokens` long, as in `learned_bands`."
+    )
+    prompt_tokens: int = Field(128, gt=0)
+    rollout_tokens: int = Field(gt=0, description="K: generated tokens per prompt. The KL is read at these only.")
+    steps: int = Field(300, gt=0)
+    batch_size: int = Field(8, gt=0)
+    micro_batch: int = Field(4, gt=0)
+    refresh_steps: int = Field(4, gt=0, description="Rollouts for this many steps are written at once, by the current gate.")
+    greedy_share: float = Field(0.5, ge=0, le=1, description="Rows written greedily. The rest are sampled at temperature 1.")
+    sparsity_weight: float = Field(4, ge=0)
+    attention_weight: float = Field(
+        0, ge=0, description="Weight of KL(intact || gated) of the attention patterns, a mean over layers, heads and tokens."
+    )
+    lr: float = Field(0.002, gt=0)
+    warmup_steps: int = Field(20, ge=0)
+    eps: float = Field(0.05, gt=0)
+    eps_start: float | None = Field(None, gt=0, description="Gradient window at step 0; shrinks geometrically to `eps`.")
+    eps_anneal_steps: int = Field(0, ge=0)
+    sparsity_ramp_steps: int = Field(0, ge=0, description="The sparsity weight rises linearly from 0 over these steps.")
+    validation_prompts: int = Field(32, gt=0)
+    validate_every: int = Field(75, gt=0)
+    log_every: int = Field(10, gt=0)
+
+
+class RolloutTrainingRunConfig(RunConfig):
+    thresholds: Path = Field(description="The poles file that sets each neuron's unit of width, as in the first training run.")
+    low: str = "p5"
+    high: str = "p95"
+    replacement: str = "p50"
+    start: Path | None = Field(None, description="Trained thresholds to continue from. None: every value kept at step 0.")
+    text: TextSample
+    training: RolloutTraining
+    seed: int = 0
+
+
 class BandArm(Section):
     name: str
     thresholds: Path
@@ -174,15 +259,25 @@ class BandArm(Section):
     replacement: str = "replacement"
 
 
+class TopKArm(Section):
+    """Per token, keep the `k` writer units with the largest absolute value (arXiv 2610.24521). See `ranges.topk`."""
+
+    name: str
+    k: int = Field(gt=0)
+    medians: Path | None = Field(None, description="A poles file: dropped units get its `p50`. None: 0, as in the paper.")
+    correction: Path | None = Field(None, description="Trained output maps from scripts/train_topk_correction.py.")
+
+
 class EvaluationConfig(RunConfig):
     layers: LayerRange
-    bands: list[BandArm] = Field(default_factory=list, description="Empty: only the intact model.")
+    bands: list[BandArm] = Field(default_factory=list, description="No `bands` and no `top_k`: only the intact model.")
+    top_k: list[TopKArm] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def check_band_names(self) -> "EvaluationConfig":
-        names = {band.name for band in self.bands}
-        if len(names) != len(self.bands) or "intact" in names:
-            raise ValueError("Band names must be unique and may not be 'intact'")
+    def check_arm_names(self) -> "EvaluationConfig":
+        names = [arm.name for arm in [*self.bands, *self.top_k]]
+        if len(set(names)) != len(names) or "intact" in names:
+            raise ValueError("Arm names must be unique and may not be 'intact'")
         return self
 
 

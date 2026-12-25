@@ -226,8 +226,11 @@ def ablation_result(name: str, ablation: MeanAblation, fractions: dict[int, floa
 
 
 def configured_ablations(cfg: EvaluationConfig, model: PreTrainedModel) -> dict[str, MeanAblation]:
+    from .topk import load_top_k  # topk builds on this module
+
     layers = cfg.layers.layers(model.config.num_hidden_layers)
-    return {
+    arms = {
         arm.name: MeanAblation(load_poles(arm.thresholds, arm.low, arm.high, model.device, arm.replacement, cfg.writer), layers)
         for arm in cfg.bands
     }
+    return arms | {arm.name: load_top_k(arm, model, layers, cfg.writer) for arm in cfg.top_k}
