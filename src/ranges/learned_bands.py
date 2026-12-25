@@ -34,6 +34,11 @@ Open start (`BandTraining.start_open`): every value is kept at step 0, so traini
   - `lo` is held at or below the replacement and `hi` at or above it. A band that closes can then open again, where
     thresholds that crossed by more than half a kernel would get no gradient ever again.
 - With pairs, the tails start at the poles band and the n pairs tile it, one per slice. Replaced gaps open as pairs shrink.
+
+Attention term (`attention_weight`): adds KL(intact || gated) of every head's attention pattern, a mean over layers, heads
+and real tokens. The output KL alone does not stop the heads from looking elsewhere.
+
+Residual term (`residual_weight`): adds the FVU of the residual stream at a few checkpoint layers. See `ranges.residual_fvu`.
 """
 
 import math
@@ -43,7 +48,7 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from jaxtyping import Bool, Float
+from jaxtyping import Bool, Float, Int
 from pydantic import BaseModel
 from safetensors.torch import save_file
 from torch import Tensor, nn
@@ -52,11 +57,14 @@ from transformers import PreTrainedModel
 from .ablation import Neurons, Poles, ReadBatch, band_mask, next_token_log_probs, pair_mask, replaced_mask
 from .config import BandTraining, LrSchedule
 from .models import ModelAdapter, hooks
+from .residual_fvu import ResidualCheckpoints, recorded_residuals, residual_checkpoints
 
 PerNeuron = Float[Tensor, " neuron"]
 PerLayerNeuron = Float[Tensor, "layer neuron"]
 PerPairNeuron = Float[Tensor, "pair neuron"]
 PerPairLayerNeuron = Float[Tensor, "pair layer neuron"]
+
+Pattern = Float[Tensor, "batch head query key"]
 
 MIN_WIDTH = 1e-6
 """A neuron with a constant value has a start width of 0; the kernel divides by the width."""
@@ -296,6 +304,9 @@ class Step(BaseModel):
     """Share of pairs at half-width 0 after this step."""
     sparsity_weight: float | None = None
     """The weight this step used, after any ramp."""
+    attention_kl: float | None = None
+    residual_fvu: list[float] | None = None
+    """One value per checkpoint layer, in the order of `residual_layers`."""
 
 
 def batch_loss(
@@ -353,6 +364,87 @@ def backward_batch(
         del intact, ablated
     kl, share = torch.tensor(kl_total / positions), torch.tensor(active_total / cells)
     return kl + sparsity_weight * share, kl, share
+
+
+@contextmanager
+def recorded_patterns(model: PreTrainedModel) -> Iterator[list[Pattern]]:
+    """Every layer's attention weights, in layer order. Only the eager implementation returns them."""
+    before = model.config._attn_implementation
+    patterns: list[Pattern] = []
+    model.set_attn_implementation("eager")
+    try:
+        with hooks([layer.self_attn.register_forward_hook(lambda _m, _a, out: patterns.append(out[1])) for layer in model.model.layers]):
+            yield patterns
+    finally:
+        model.set_attn_implementation(before)
+
+
+def summed_pattern_kl(intact: list[Pattern], other: list[Pattern], tokens: Int[Tensor, "batch seq"]) -> Float[Tensor, ""]:
+    """KL(intact || other) of the patterns, averaged over layers and heads and summed over real query tokens."""
+    tiny = 1e-20
+    total = torch.zeros((), device=tokens.device)
+    for p, q in zip(intact, other, strict=True):
+        kl = (p * (p.clamp_min(tiny).log() - q.clamp_min(tiny).log())).sum(-1)
+        total = total + (kl.mean(1) * tokens).sum()
+    return total / len(intact)
+
+
+def backward_with_attention(
+    model: PreTrainedModel,
+    adapter: ModelAdapter,
+    bands: BandsOrWriters,
+    batch: ReadBatch,
+    sparsity_weight: float,
+    attention_weight: float,
+    micro_batch: int | None = None,
+) -> tuple[float, float, float]:
+    """`backward_batch` with the attention term added. Returns (output KL, active share, attention KL)."""
+    positions, tokens = int(batch.read.sum()), int(batch.attention_mask.sum())
+    cells = tokens * gated_cells_per_token(bands)
+    kl, active, attention = 0.0, 0.0, 0.0
+    for chunk in micro_batches(batch, micro_batch or len(batch.input_ids)):
+        with torch.no_grad(), recorded_patterns(model) as intact_patterns:
+            intact = next_token_log_probs(model, chunk)
+        count = ActiveCount(chunk.attention_mask.bool())
+        with recorded_patterns(model) as patterns, gated(model, adapter, bands, count):
+            ablated = next_token_log_probs(model, chunk)
+        kl_sum = F.kl_div(ablated, intact, log_target=True, reduction="sum")
+        attention_sum = summed_pattern_kl(intact_patterns, patterns, chunk.attention_mask)
+        loss = kl_sum / positions + sparsity_weight * count.active / cells + attention_weight * attention_sum / tokens
+        loss.backward()
+        kl, active, attention = kl + float(kl_sum.detach()), active + float(count.active.detach()), attention + float(attention_sum.detach())
+        del intact, ablated, intact_patterns, patterns, loss, kl_sum, attention_sum
+    return kl / positions, active / cells, attention / tokens
+
+
+def backward_with_residual(
+    model: PreTrainedModel,
+    adapter: ModelAdapter,
+    bands: BandsOrWriters,
+    batch: ReadBatch,
+    sparsity_weight: float,
+    residual_weight: float,
+    checkpoints: ResidualCheckpoints,
+    micro_batch: int | None = None,
+) -> tuple[float, float, list[float]]:
+    """`backward_batch` with the residual term added. Returns (output KL, active share, FVU per checkpoint)."""
+    positions, tokens = int(batch.read.sum()), int(batch.attention_mask.sum())
+    cells = tokens * gated_cells_per_token(bands)
+    compared = checkpoints.compared_tokens(batch)
+    kl, active, fvu = 0.0, 0.0, torch.zeros(len(checkpoints.layers))
+    for chunk in micro_batches(batch, micro_batch or len(batch.input_ids)):
+        with torch.no_grad(), recorded_residuals(model, checkpoints.layers) as intact_residuals:
+            intact = next_token_log_probs(model, chunk)
+        count = ActiveCount(chunk.attention_mask.bool())
+        with recorded_residuals(model, checkpoints.layers) as residuals, gated(model, adapter, bands, count):
+            ablated = next_token_log_probs(model, chunk)
+        kl_sum = F.kl_div(ablated, intact, log_target=True, reduction="sum")
+        chunk_fvu = checkpoints.summed_fvu(intact_residuals, residuals, chunk) / compared
+        loss = kl_sum / positions + sparsity_weight * count.active / cells + residual_weight * chunk_fvu.mean()
+        loss.backward()
+        kl, active, fvu = kl + float(kl_sum.detach()), active + float(count.active.detach()), fvu + chunk_fvu.detach().cpu()
+        del intact, ablated, intact_residuals, residuals, loss, kl_sum, chunk_fvu
+    return kl / positions, active / cells, fvu.tolist()
 
 
 def lr_factor(schedule: LrSchedule, step: int, total: int) -> float:
@@ -422,6 +514,7 @@ def train(
     optimizer = torch.optim.Adam(parameters, lr=cfg.lr)
     total = cfg.epochs * len(batches)
     warmup = round(cfg.warmup_epochs * len(batches))
+    checkpoints = residual_checkpoints(model, batches, cfg.residual_layers) if cfg.residual_weight else None
     steps = []
     pending = 0
     for epoch in range(cfg.epochs):
@@ -434,7 +527,19 @@ def train(
                 for b in writers:
                     b.eps = window_eps(cfg, len(steps), len(batches))
                 sparsity_weight = ramped_sparsity_weight(cfg, len(steps), len(batches))
-            loss, kl, share = backward_batch(model, adapter, bands, batch, sparsity_weight, cfg.micro_batch)
+            attention_kl, residual_fvu = None, None
+            if checkpoints is not None:
+                kl, share, residual_fvu = backward_with_residual(
+                    model, adapter, bands, batch, sparsity_weight, cfg.residual_weight, checkpoints, cfg.micro_batch
+                )
+                loss = kl + sparsity_weight * share + cfg.residual_weight * sum(residual_fvu) / len(residual_fvu)
+            elif cfg.attention_weight:
+                kl, share, attention_kl = backward_with_attention(
+                    model, adapter, bands, batch, sparsity_weight, cfg.attention_weight, cfg.micro_batch
+                )
+                loss = kl + sparsity_weight * share + cfg.attention_weight * attention_kl
+            else:
+                loss, kl, share = (float(x) for x in backward_batch(model, adapter, bands, batch, sparsity_weight, cfg.micro_batch))
             pending += 1
             if pending == group or index == len(batches) - 1:
                 if pending > 1:
@@ -449,9 +554,11 @@ def train(
                 Step(
                     step=len(steps),
                     positions=int(batch.read.sum()),
-                    kl=kl.item(),
-                    active_share=share.item(),
-                    loss=loss.item(),
+                    kl=kl,
+                    active_share=share,
+                    loss=loss,
+                    attention_kl=attention_kl,
+                    residual_fvu=residual_fvu,
                     closed_pairs=writers[0].closed_pair_share(),
                     sparsity_weight=sparsity_weight,
                 )
@@ -461,7 +568,8 @@ def train(
                 print(
                     f"[train] epoch {epoch} step {step.step}: kl {step.kl:.4f}, active {step.active_share:.4f}, "
                     f"loss {step.loss:.4f}, closed pairs {step.closed_pairs}, eps {writers[0].eps:.3g}, "
-                    f"lr {optimizer.param_groups[0]['lr']:.3g}, weight {step.sparsity_weight:.3g}",
+                    f"lr {optimizer.param_groups[0]['lr']:.3g}, weight {step.sparsity_weight:.3g}, attention KL {step.attention_kl}, "
+                    f"residual FVU {step.residual_fvu and [round(x, 4) for x in step.residual_fvu]}",
                     flush=True,  # long runs log to a file; without a flush nothing shows until the run ends
                 )
         if after_epoch is not None:
