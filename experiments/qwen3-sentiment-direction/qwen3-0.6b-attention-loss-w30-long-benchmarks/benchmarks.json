@@ -1,0 +1,78 @@
+{
+  "config": {
+    "config": "experiments/qwen3-sentiment-direction/benchmarks_attention_w30_long.yaml",
+    "run_id": "qwen3-0.6b-attention-loss-w30-long-benchmarks",
+    "model": {
+      "name": "Qwen/Qwen3-0.6B-Base",
+      "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+      "dtype": "float32"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/qwen3-sentiment-direction",
+    "layers": {
+      "start": 0,
+      "stop": null
+    },
+    "bands": [
+      {
+        "name": "attention loss w30-long",
+        "thresholds": "runs/qwen3-0.6b-attention-loss-w30-long-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "top_k": [],
+    "benchmarks": [
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 12,
+        "kind": "humaneval",
+        "problems": "experiments/qwen3-small-generation/humaneval_first92.jsonl",
+        "max_new_tokens": 512,
+        "test_timeout": 10.0
+      },
+      {
+        "n_items": 256,
+        "seed": 0,
+        "batch_size": 8,
+        "kind": "gsm8k",
+        "shots": 5,
+        "max_new_tokens": 256
+      }
+    ]
+  },
+  "benchmarks": {
+    "humaneval": {
+      "attention loss w30-long": {
+        "pass": {
+          "n": 92,
+          "intact": 45.65217391304348,
+          "ablated": 23.91304347826087,
+          "change": -21.73913043478261,
+          "sem": 4.323870939989974
+        }
+      }
+    },
+    "gsm8k": {
+      "attention loss w30-long": {
+        "strict": {
+          "n": 256,
+          "intact": 51.5625,
+          "ablated": 16.015625,
+          "change": -35.546875,
+          "sem": 3.1470385567052888
+        },
+        "flexible": {
+          "n": 256,
+          "intact": 51.953125,
+          "ablated": 16.015625,
+          "change": -35.9375,
+          "sem": 3.153971100213252
+        }
+      }
+    }
+  }
+}

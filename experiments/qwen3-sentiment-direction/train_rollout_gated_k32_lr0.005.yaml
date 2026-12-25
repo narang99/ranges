@@ -1,0 +1,36 @@
+# Continue the open-start two-threshold gate on text the gated model writes: 128 tokens of real text, then K = 32 generated.
+# The KL is read at the generated tokens only. Prompts: WikiText, IMDB and Python files, never a benchmark.
+#   python scripts/train_rollout_bands.py --config experiments/qwen3-sentiment-direction/train_rollout_gated_k32.yaml
+run_id: qwen3-0.6b-rollout-gated-k32-lr0.005-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+thresholds: runs/qwen3-0.6b-start-bands/mlp.safetensors
+start: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+text:
+  window: 128
+  min_window: 128
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 120000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/qwen3-0.6b-sentiment-text/imdb_train.jsonl
+      tokens: 40000
+    - name: python
+      path: json
+      data_files: runs/qwen3-0.6b-code-text/python_train.jsonl
+      tokens: 120000
+training:
+  start: 0
+  stop: 28
+  writer_model: gated
+  rollout_tokens: 32
+  batch_size: 16
+  micro_batch: 8
+  lr: 0.005

@@ -1,0 +1,22 @@
+# Held-out wikitext KL of the code-mix gate next to the prose gate (scripts/ablation.py).
+run_id: qwen3-0.6b-heldout-wikitext-codemix
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: open two-threshold
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+  - name: open two-threshold code mix
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-codemix-seed0/thresholds.safetensors
+text:
+  batch_size: 4
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000

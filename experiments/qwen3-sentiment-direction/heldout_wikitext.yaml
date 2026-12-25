@@ -1,0 +1,31 @@
+# Held-out wikitext KL of the gates and untrained top-k, every layer (scripts/ablation.py).
+run_id: qwen3-0.6b-heldout-wikitext
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: open two-threshold
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+  - name: open 10 intervals
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-pairs10-seed0/thresholds.safetensors
+top_k:
+  - {name: top-300 zero, k: 300}
+  - {name: top-300 median, k: 300, medians: runs/qwen3-0.6b-poles/thresholds.safetensors}
+  - {name: top-64 zero, k: 64}
+text:
+  batch_size: 4
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000

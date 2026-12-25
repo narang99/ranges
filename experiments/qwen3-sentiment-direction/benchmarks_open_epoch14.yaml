@@ -1,0 +1,14 @@
+# Capability benchmarks of the gate at epoch 14 of train_mlp_open_w4 (11.0% kept), to match the kept share of train_attention_w30. Same items and settings as benchmarks_open.yaml.
+run_id: qwen3-0.6b-open-epoch14-benchmarks
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: open epoch 14
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds_epoch14.safetensors
+benchmarks:
+  - {kind: humaneval, problems: experiments/qwen3-small-generation/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}
+  - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}

@@ -1,0 +1,19 @@
+# Top-300 with median fill and trained output maps. Same text as heldout_wikitext_recon.yaml.
+run_id: qwen3-0.6b-heldout-wikitext-median-recon
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+top_k:
+  - {name: top-300 median trained map, k: 300, medians: runs/qwen3-0.6b-poles/thresholds.safetensors, correction: runs/qwen3-0.6b-topk300-median-recon/output_maps.safetensors}
+text:
+  batch_size: 4
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000

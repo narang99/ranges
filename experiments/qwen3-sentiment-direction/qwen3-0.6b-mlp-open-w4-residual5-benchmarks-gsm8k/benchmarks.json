@@ -1,0 +1,58 @@
+{
+  "config": {
+    "config": "bench_gsm8k.yaml",
+    "run_id": "qwen3-0.6b-mlp-open-w4-residual5-benchmarks-gsm8k",
+    "model": {
+      "name": "Qwen/Qwen3-0.6B-Base",
+      "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+      "dtype": "float32"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/qwen3-sentiment-direction",
+    "layers": {
+      "start": 0,
+      "stop": null
+    },
+    "bands": [
+      {
+        "name": "open, residual 5",
+        "thresholds": "runs/qwen3-0.6b-mlp-open-w4-residual5-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "top_k": [],
+    "benchmarks": [
+      {
+        "n_items": 256,
+        "seed": 0,
+        "batch_size": 8,
+        "kind": "gsm8k",
+        "shots": 5,
+        "max_new_tokens": 256
+      }
+    ]
+  },
+  "benchmarks": {
+    "gsm8k": {
+      "open, residual 5": {
+        "strict": {
+          "n": 256,
+          "intact": 51.5625,
+          "ablated": 22.65625,
+          "change": -28.90625,
+          "sem": 3.470140818150485
+        },
+        "flexible": {
+          "n": 256,
+          "intact": 51.953125,
+          "ablated": 23.046875,
+          "change": -28.90625,
+          "sem": 3.470140818150485
+        }
+      }
+    }
+  }
+}

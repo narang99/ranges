@@ -90,6 +90,12 @@ Snapshots every 2 epochs (`snapshot_heldout.json`) trace a KL vs kept-share path
    - Risk to verify: different examples may use different parts of a neuron's range.
      Then the full range is spread over examples and concepts, and no sparse per-neuron band exists.
    - Sentiment direction checks are on hold while we have low-KL gates.
+6. **Parked 2026-12-13.**
+   - Open start on attention writers alone, and on MLP plus attention together.
+   - Threshold drift after convergence: take a converged open-start seed, train 10 more epochs, and list which
+     neurons' thresholds move. Those moves separate drift from signal.
+   - Write up the open-start seed runs (averaging thresholds across seeds gave similar KL and loss) and the
+     per-layer kept share of the open-start gate. Neither is in the repo yet.
 
 ## Running it
 

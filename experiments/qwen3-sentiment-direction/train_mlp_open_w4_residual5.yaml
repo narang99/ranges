@@ -1,0 +1,46 @@
+# train_mlp_open_w4.yaml with one change: residual stream FVU at weight 2, from the fully open start on. No attention term.
+# Loss: output KL + w x kept share (w from 0 to 4 over 10 epochs) + 2 x mean FVU after layers 4, 8, 12, 16 and 22.
+# - Question: do a few checkpoints keep the whole stream close, or does the damage move between them?
+# - The baseline's error grows until layer 8 and stays high until 15. Layer 12 feeds layer 13, its worst layer for attention KL.
+#   python scripts/train_bands.py --config experiments/qwen3-sentiment-direction/train_mlp_open_w4_residual5.yaml
+run_id: qwen3-0.6b-mlp-open-w4-residual5-seed0
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+thresholds: runs/qwen3-0.6b-start-bands/mlp.safetensors
+low: p5
+high: p95
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 80000
+      skip_tokens: 24000
+    - name: imdb
+      path: json
+      data_files: runs/qwen3-0.6b-sentiment-text/imdb_train.jsonl
+      tokens: 20000
+training:
+  start: 0
+  stop: 28
+  sparsity_weight: 4
+  residual_weight: 2
+  residual_layers: [4, 8, 12, 16, 22]
+  lr: 0.005
+  epochs: 30
+  schedule: cosine
+  micro_batch: 2
+  log_every: 10
+  warmup_epochs: 1
+  eps: 0.02
+  eps_start: 0.4
+  eps_anneal_epochs: 10
+  early_batches: 4
+  early_epochs: 3
+  start_open: true
+  sparsity_ramp_epochs: 10
+  snapshot_epochs: 2
