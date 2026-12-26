@@ -12,6 +12,9 @@ Every arm fills the replaced or dropped neurons with the same calibration median
 value minus median, in every arm. A neuron that is a node in the intact graph and not in the gate graph is one the gate
 replaced.
 
+A long prompt can limit nodes to its last part (`first`): the MLP outputs before it are error nodes. The token nodes and
+the attention from those positions stay in the graph.
+
 Graphs keep at most `max_nodes` nodes. The nodes are chosen by their influence in the full graph (`full_graph_credit`),
 and the rest go to the error nodes (`LimitedTranscoders`), so the scores stay honest. `circuit-tracer`'s own pruning then
 picks the nodes and edges that the viewer draws.
@@ -40,6 +43,7 @@ from .neuron_graphs import (
     LimitedTranscoders,
     NeuronValues,
     all_layers,
+    band_transcoders,
     full_graph_credit,
     graph_score,
     neuron_transcoder_set,
@@ -65,11 +69,35 @@ def keep_largest_offsets(k: int, fill: Float[Tensor, " neuron"]):
     return rule
 
 
-def intact_transcoders(model: Qwen3ForCausalLM, fill: Float[Tensor, "layer neuron"], top_k: int | None) -> TranscoderSet:
-    """Every neuron as a node (`top_k` None), or the `top_k` furthest from the fill at each token and layer."""
+def intact_transcoders(
+    model: Qwen3ForCausalLM, fill: Float[Tensor, "layer neuron"], top_k: int | None, first: int = 0
+) -> TranscoderSet:
+    """Every neuron as a node (`top_k` None), or the `top_k` furthest from the fill at each token and layer.
+
+    No node before position `first`.
+    """
     layers = all_layers(model)
-    rules = [keep_all if top_k is None else keep_largest_offsets(top_k, fill[layer]) for layer in layers]
+    rules = [from_position(keep_all if top_k is None else keep_largest_offsets(top_k, fill[layer]), first) for layer in layers]
     return neuron_transcoder_set(model, rules, fill)
+
+
+def from_position(rule, first: int):
+    """The same rule, with no node before position `first`. Those MLP outputs go to the error nodes."""
+
+    def limited(values: NeuronValues) -> Bool[Tensor, "token neuron"]:
+        kept = rule(values)
+        kept[:first] = False
+        return kept
+
+    return limited
+
+
+def band_transcoders_from(model: Qwen3ForCausalLM, poles: Poles, first: int) -> TranscoderSet:
+    """`band_transcoders` with no node before position `first`."""
+    transcoders = band_transcoders(model, poles)
+    for layer in all_layers(model):
+        transcoders[layer].keep = from_position(transcoders[layer].keep, first)
+    return transcoders
 
 
 @contextmanager

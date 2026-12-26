@@ -54,4 +54,5 @@ intact_top_k: {capital: null, jimmy: 1000}
 max_nodes: 7500
 node_threshold: 0.8
 edge_threshold: 0.98
-attribution_batch: 64
+attribution_batch: {capital: 64, jimmy: 16}
+nodes_from_question: {jimmy: true}

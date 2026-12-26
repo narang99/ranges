@@ -24,10 +24,16 @@ from safetensors.torch import save_file
 from transformers import PreTrainedTokenizerBase
 
 from ranges.ablation import load_poles
-from ranges.attribution_graphs import gated_forward, graph_nodes, intact_transcoders, ranked_graph, write_viewer_files
+from ranges.attribution_graphs import (
+    band_transcoders_from,
+    gated_forward,
+    graph_nodes,
+    intact_transcoders,
+    ranked_graph,
+    write_viewer_files,
+)
 from ranges.config import BandArm, Gsm8k, RunConfig, Section, load_run_config
 from ranges.models import adapter_for
-from ranges.neuron_graphs import band_transcoders
 
 Arm = Literal["intact", "gate", "gate-forward"]
 
@@ -56,10 +62,15 @@ class AttributionGraphsConfig(RunConfig):
     max_new_tokens: int = 256
     arms: list[Arm]
     intact_top_k: dict[str, int | None] = Field(description="Per prompt: None, every neuron a node; k, the k furthest from the fill.")
+    nodes_from_question: dict[str, bool] = Field(
+        default_factory=dict, description="Per prompt: True, neuron nodes only from the last 'Question:' on; the shots are error."
+    )
     max_nodes: int = Field(7500, gt=0)
     node_threshold: float = 0.8
     edge_threshold: float = 0.98
-    attribution_batch: int = Field(64, gt=0)
+    attribution_batch: dict[str, int] = Field(
+        description="Per prompt: nodes whose incoming edges one backward pass finds. Long prompts need small batches."
+    )
 
     @property
     def prompts_path(self) -> Path:
@@ -122,12 +133,13 @@ def main() -> None:
             started = time.time()
             folder = cfg.result_dir / "graphs" / name / arm
             folder.mkdir(parents=True, exist_ok=True)
+            first = prompt.get("question_start", 0) if cfg.nodes_from_question.get(name, False) else 0
             if arm == "intact":
-                transcoders = intact_transcoders(model, fill, cfg.intact_top_k.get(name))
+                transcoders = intact_transcoders(model, fill, cfg.intact_top_k.get(name), first)
             else:
-                transcoders = band_transcoders(model, poles)
+                transcoders = band_transcoders_from(model, poles, first)
             with gated_forward(model, adapter, poles) if arm == "gate-forward" else nullcontext():
-                ranked = ranked_graph(model, tokenizer, transcoders, tokens, targets, cfg.max_nodes, cfg.attribution_batch)
+                ranked = ranked_graph(model, tokenizer, transcoders, tokens, targets, cfg.max_nodes, cfg.attribution_batch[name])
             graph = ranked.graph
             graph.to("cpu")
             graph.to_pt(str(folder / "graph.pt"))
@@ -147,6 +159,7 @@ def main() -> None:
                 "targets": [target.token_str for target in graph.logit_targets],
                 "target_probabilities": graph.logit_probabilities.tolist(),
                 "intact_top_k": cfg.intact_top_k.get(name) if arm == "intact" else None,
+                "first_node_position": first,
                 "seconds": round(time.time() - started, 1),
             }
             with scores_path.open("a") as file:
