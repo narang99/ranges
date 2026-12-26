@@ -1,0 +1,28 @@
+{
+ "wikitext validation": {
+  "kl": 0.2734132547667941,
+  "loss_change": 0.21754742728648066,
+  "kept_share": 0.11007844550268986,
+  "kept_share_all_layers": 0.11007844550268986,
+  "gated_layers": [
+   0,
+   27
+  ],
+  "kept_share_per_writer": {
+   "mlp": 0.11007844550268986
+  }
+ },
+ "imdb test": {
+  "kl": 0.2753531388886738,
+  "loss_change": 0.26718295109638257,
+  "kept_share": 0.10905495711735314,
+  "kept_share_all_layers": 0.10905495711735314,
+  "gated_layers": [
+   0,
+   27
+  ],
+  "kept_share_per_writer": {
+   "mlp": 0.10905495711735314
+  }
+ }
+}
