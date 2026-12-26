@@ -1,0 +1,29 @@
+# Held-out WikiText-2 validation KL (scripts/ablation.py), every layer: the open-start gate with the shrinking window
+# (train_mlp_open_w4.yaml) against the same recipe with a constant window (train_mlp_open_w4_fixed_eps.yaml).
+# Text as heldout_wikitext.yaml.
+run_id: qwen3-0.6b-heldout-wikitext-fixed-eps
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-0.6b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: open two-threshold
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+  - name: open two-threshold fixed window
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-fixed-eps-seed0/thresholds.safetensors
+text:
+  batch_size: 4
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000
