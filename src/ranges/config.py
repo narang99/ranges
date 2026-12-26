@@ -268,14 +268,24 @@ class TopKArm(Section):
     correction: Path | None = Field(None, description="Trained output maps from scripts/train_topk_correction.py.")
 
 
+class TranscoderArm(Section):
+    """Public per-layer transcoders in place of every MLP, with no error added back. See `ranges.transcoders`."""
+
+    name: str
+    repo: str
+    revision: str
+    keep_first_token: bool = Field(True, description="The MLP outputs at each text's first real token stay the model's own.")
+
+
 class EvaluationConfig(RunConfig):
     layers: LayerRange
     bands: list[BandArm] = Field(default_factory=list, description="No `bands` and no `top_k`: only the intact model.")
     top_k: list[TopKArm] = Field(default_factory=list)
+    transcoders: list[TranscoderArm] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_arm_names(self) -> "EvaluationConfig":
-        names = [arm.name for arm in [*self.bands, *self.top_k]]
+        names = [arm.name for arm in [*self.bands, *self.top_k, *self.transcoders]]
         if len(set(names)) != len(names) or "intact" in names:
             raise ValueError("Arm names must be unique and may not be 'intact'")
         return self

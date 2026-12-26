@@ -1,0 +1,55 @@
+# Attribution graphs of the band gate and the intact model on two prompts (see README.md).
+#   python experiments/attribution-graphs/prompt_checks.py --config experiments/attribution-graphs/config.yaml
+#   python scripts/attribution_graphs.py --config experiments/attribution-graphs/config.yaml
+run_id: attribution-graphs
+results_dir: runs
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+gate:
+  name: open two-threshold
+  thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+
+# Step 0. "arora" is the question of Arora et al. (arXiv 2601.22594, App. G.2) with "Answer:" prefilled, written as the base
+# model's Question/Answer format instead of the Llama chat template. "lindsey" is the sentence of Lindsey et al. (2025).
+capital_templates:
+  arora: "Question: What is the capital of the state containing {city}?\nAnswer:"
+  arora_chat: "<|im_start|>user\nWhat is the capital of the state containing {city}?<|im_end|>\n<|im_start|>assistant\nAnswer:"
+  lindsey: "Fact: the capital of the state containing {city} is"
+  single_hop: "Fact: the capital of {state} is"
+capitals:
+  - {city: Dallas, state: Texas, capital: Austin}
+  - {city: Houston, state: Texas, capital: Austin}
+  - {city: Chicago, state: Illinois, capital: Springfield}
+  - {city: Seattle, state: Washington, capital: Olympia}
+  - {city: Miami, state: Florida, capital: Tallahassee}
+  - {city: Los Angeles, state: California, capital: Sacramento}
+  - {city: Detroit, state: Michigan, capital: Lansing}
+  - {city: Philadelphia, state: Pennsylvania, capital: Harrisburg}
+  - {city: Buffalo, state: New York, capital: Albany}
+capital_graph_order:
+  - [arora, Dallas]
+  - [lindsey, Dallas]
+  - [arora_chat, Dallas]
+  - [arora, Chicago]
+  - [lindsey, Chicago]
+  - [arora, Seattle]
+  - [lindsey, Seattle]
+  - [arora, Miami]
+  - [lindsey, Miami]
+  - [single_hop, Dallas]
+
+# Step 1. The settings of the gsm8k entry of experiments/qwen3-sentiment-direction/benchmarks_open.yaml.
+gsm8k: {n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
+gsm8k_question: "If Ethal has $8"
+shot_counts: [5, 2, 1, 0]
+max_new_tokens: 256
+
+# Step 2.
+arms: [intact, gate, gate-forward]
+intact_top_k: {capital: null, jimmy: 1000}
+max_nodes: 7500
+node_threshold: 0.8
+edge_threshold: 0.98
+attribution_batch: 64

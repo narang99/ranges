@@ -1,0 +1,6 @@
+{
+  "source": "experiments/qwen3-sentiment-direction/qwen3-0.6b-open-benchmarks/gsm8k_items.json (benchmarks_open.yaml run, user branch)",
+  "item": 36,
+  "intact": " Twice the money Ethel has is 2 * 8 = $<<2*8=16>>16.\nJimmy has $2 more than twice the money Ethel has, so he has 16 + 2 = $<<16+2=18>>18.\n#### 18\n\n",
+  "gate": " Jimmy has $2 more than twice the money Ethel has, so he has 2 * $8 = $<<2*8=16>>16.\n#### 16\n\n"
+}

@@ -11,6 +11,7 @@ from ranges.benchmarks import benchmark_for
 from ranges.benchmarks.stats import paired_change
 from ranges.config import BenchmarkRunConfig, load_run_config
 from ranges.models import adapter_for
+from ranges.transcoders import load_replacement
 
 
 @torch.no_grad()
@@ -18,7 +19,7 @@ def main() -> None:
     cfg = load_run_config(BenchmarkRunConfig, sys.argv[1:])
     adapter = adapter_for(cfg.model)
     model, tokenizer = adapter.load(cfg.device)
-    arms = configured_ablations(cfg, model)
+    arms = configured_ablations(cfg, model) | {arm.name: load_replacement(arm, model) for arm in cfg.transcoders}
     cfg.result_dir.mkdir(parents=True, exist_ok=True)
     path = cfg.result_dir / "benchmarks.json"
     out = {"config": cfg.model_dump(mode="json"), "benchmarks": {}}
