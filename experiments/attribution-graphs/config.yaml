@@ -49,8 +49,8 @@ shot_subsets: [[0, 1, 2, 3, 4], [3, 4], [0], [1], [2], [3], [4], [0, 1], [1, 2],
 max_new_tokens: 256
 
 # Step 2.
-arms: [intact, gate, gate-forward]
-intact_top_k: {capital: null, jimmy: 1000}
+arms: [gate, gate-forward, intact]  # the costly intact arm last
+intact_top_k: {capital: null, jimmy: 500}
 max_nodes: 7500
 node_threshold: 0.8
 edge_threshold: 0.98
