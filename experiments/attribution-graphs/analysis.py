@@ -21,8 +21,12 @@ HERE = Path(__file__).parent
 
 
 def load_config(argv: list[str]) -> dict:
+    """The YAML, with an optional `--run-id` on top."""
     path = Path(argv[argv.index("--config") + 1])
-    return yaml.safe_load(path.read_text())
+    values = yaml.safe_load(path.read_text())
+    if "--run-id" in argv:
+        values["run_id"] = argv[argv.index("--run-id") + 1]
+    return values
 
 
 def kept_set(folder: Path) -> set[tuple[int, int, int]]:

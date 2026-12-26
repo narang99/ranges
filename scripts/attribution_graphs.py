@@ -149,7 +149,7 @@ def main() -> None:
             nodes = graph_nodes(graph, cfg.node_threshold, cfg.edge_threshold)
             (folder / "nodes.json").write_text(json.dumps([node.model_dump() for node in nodes]) + "\n")
             slug = f"{name}--{arm}"
-            write_viewer_files(graph, slug, viewer, "./features/neurons", cfg.node_threshold, cfg.edge_threshold)
+            write_viewer_files(graph, slug, viewer, "./neuron-features", cfg.node_threshold, cfg.edge_threshold)
             pruned = [node for node in nodes if node.kept_after_pruning]
             row = {
                 "prompt": name, "arm": arm, "full": ranked.full.model_dump(), "limited": ranked.limited.model_dump(),
