@@ -80,10 +80,11 @@ def capital_check(cfg, model, tokenizer, adapter, poles) -> tuple[list[dict], di
 
 
 def capital_table(rows: list[dict]) -> str:
-    lines = ["| Template | City | Capital | Intact top 1 | Intact p(capital) | Gate top 1 | Gate p(capital) |",
+    lines = ["| Template | Asked about | Capital | Intact top 1 | Intact p(capital) | Gate top 1 | Gate p(capital) |",
              "|---|---|---|---|---:|---|---:|"]
     for row in rows:
-        lines.append(f"| {row['template']} | {row['city']} | {row['capital']} | {row['intact']['top5'][0][0]!r} "
+        subject = row["state"] if row["template"].startswith("single_hop") else row["city"]
+        lines.append(f"| {row['template']} | {subject} | {row['capital']} | {row['intact']['top5'][0][0]!r} "
                      f"{row['intact']['top5'][0][1]:.2f} | {row['intact']['p_capital']:.3f} | {row['gate']['top5'][0][0]!r} "
                      f"{row['gate']['top5'][0][1]:.2f} | {row['gate']['p_capital']:.3f} |")
     return "\n".join(lines) + "\n"
@@ -127,10 +128,11 @@ def jimmy_divergence(cfg, model, tokenizer, adapter, poles) -> tuple[dict, dict]
 
     question = tokenizer.decode(prompt).split("Question: ")[-1]
     shots = tokenizer.decode(prompt).split("Question: ")[1:-1]
-    for count in cfg.shot_counts:
-        text = "".join(f"Question: {shot}" for shot in shots[len(shots) - count :]) + f"Question: {question}"
+    for subset in cfg.shot_subsets:
+        key = ",".join(map(str, subset)) or "none"
+        text = "".join(f"Question: {shots[index]}" for index in subset) + f"Question: {question}"
         ids = tokenizer(text, add_special_tokens=False).input_ids + generated["intact"][:shared]
-        if count == len(shots):
+        if subset == list(range(len(shots))):
             assert ids[: len(prompt)] == prompt, "the full-shot prompt must be the benchmark's"
         tokens = graph_tokens(tokenizer, ids)
         readings = {}
@@ -138,19 +140,21 @@ def jimmy_divergence(cfg, model, tokenizer, adapter, poles) -> tuple[dict, dict]
             with gated_forward(model, adapter, poles) if arm == "gate" else nullcontext():
                 readings[arm] = next_token_reading(model, tokenizer, tokens, [intact_next, gate_next])
         reproduces = readings["intact"]["top1_id"] == intact_next and readings["gate"]["top1_id"] == gate_next
-        found["shots"][count] = {"tokens": len(tokens), "reproduces": reproduces, "text": text, "graph_tokens": tokens,
-                                 **{arm: {key: readings[arm][key] for key in ("top5", "watched")} for arm in readings}}
-        print(f"[jimmy] {count} shots, {len(tokens)} tokens: reproduces {reproduces}; intact {readings['intact']['top5'][:2]}, "
+        found["shots"][key] = {"shots": subset, "tokens": len(tokens), "reproduces": reproduces, "text": text, "graph_tokens": tokens,
+                               **{arm: {k: readings[arm][k] for k in ("top5", "watched")} for arm in readings}}
+        print(f"[jimmy] shots {key}, {len(tokens)} tokens: reproduces {reproduces}; intact {readings['intact']['top5'][:2]}, "
               f"gate {readings['gate']['top5'][:2]}", flush=True)
-    working = [count for count in cfg.shot_counts if found["shots"][count]["reproduces"]]
+    working = [key for key, reading in found["shots"].items() if reading["reproduces"]]
     if not working:
-        raise RuntimeError("No shot count reproduces the divergence")
-    fewest = min(working)
-    chosen = found["shots"][fewest]
+        raise RuntimeError("No shot subset reproduces the divergence")
+    shortest = min(working, key=lambda key: found["shots"][key]["tokens"])
+    chosen = found["shots"][shortest]
     targets = [intact_next, gate_next]
     graph_prompt = {"text": chosen["text"], "graph_tokens": chosen["graph_tokens"], "target_ids": targets,
-                    "targets": [tokenizer.decode([t]) for t in targets], "choice": f"{fewest} shots"}
-    found["graph_shots"] = fewest
+                    "targets": [tokenizer.decode([t]) for t in targets], "choice": f"shots {shortest} of the benchmark's 5",
+                    "question_start": len(graph_tokens(tokenizer, tokenizer(chosen["text"].rsplit("Question: ", 1)[0], add_special_tokens=False).input_ids))}
+    found["graph_shots"] = shortest
+    found["full_shots"] = ",".join(map(str, range(len(shots))))
     return found, graph_prompt
 
 

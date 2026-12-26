@@ -49,7 +49,10 @@ class AttributionGraphsConfig(RunConfig):
     )
     gsm8k: Gsm8k
     gsm8k_question: str = Field(description="A phrase that picks one item of the benchmark's sample.")
-    shot_counts: list[int] = Field(description="Shot counts to try for the GSM8K graph prompt, fewest kept that reproduce.")
+    shot_subsets: list[list[int]] = Field(
+        description="Subsets of the benchmark's shots (indices, in order) to try for the GSM8K graph prompt. The shortest that"
+        " reproduces the divergence is graphed."
+    )
     max_new_tokens: int = 256
     arms: list[Arm]
     intact_top_k: dict[str, int | None] = Field(description="Per prompt: None, every neuron a node; k, the k furthest from the fill.")
@@ -134,7 +137,7 @@ def main() -> None:
             nodes = graph_nodes(graph, cfg.node_threshold, cfg.edge_threshold)
             (folder / "nodes.json").write_text(json.dumps([node.model_dump() for node in nodes]) + "\n")
             slug = f"{name}--{arm}"
-            write_viewer_files(graph, slug, viewer, f"./features/{arm}", cfg.node_threshold, cfg.edge_threshold)
+            write_viewer_files(graph, slug, viewer, "./features/neurons", cfg.node_threshold, cfg.edge_threshold)
             pruned = [node for node in nodes if node.kept_after_pruning]
             row = {
                 "prompt": name, "arm": arm, "full": ranked.full.model_dump(), "limited": ranked.limited.model_dump(),

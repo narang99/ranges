@@ -18,6 +18,7 @@ capital_templates:
   arora_chat: "<|im_start|>user\nWhat is the capital of the state containing {city}?<|im_end|>\n<|im_start|>assistant\nAnswer:"
   lindsey: "Fact: the capital of the state containing {city} is"
   single_hop: "Fact: the capital of {state} is"
+  single_hop_qa: "Question: What is the capital of {state}?\nAnswer:"
 capitals:
   - {city: Dallas, state: Texas, capital: Austin}
   - {city: Houston, state: Texas, capital: Austin}
@@ -43,7 +44,8 @@ capital_graph_order:
 # Step 1. The settings of the gsm8k entry of experiments/qwen3-sentiment-direction/benchmarks_open.yaml.
 gsm8k: {n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
 gsm8k_question: "If Ethal has $8"
-shot_counts: [5, 2, 1, 0]
+# Shot subsets by index into the benchmark's five shots; [] is zero-shot.
+shot_subsets: [[0, 1, 2, 3, 4], [3, 4], [0], [1], [2], [3], [4], [0, 1], [1, 2], [2, 3], []]
 max_new_tokens: 256
 
 # Step 2.
