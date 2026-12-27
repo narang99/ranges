@@ -8,11 +8,10 @@ See `ranges.attention_swap`. Writes to <results_dir>/<run_id>/, after each bench
 - `<benchmark>_items.json`: per arm the score of every item, and every reply.
 """
 
-import json
 import sys
 
 from ranges.ablation import configured_arms
-from ranges.artifacts import write_json
+from ranges.artifacts import update_json_entry, write_json
 from ranges.attention_swap import swapped_scores
 from ranges.benchmarks import benchmark_for
 from ranges.benchmarks.base import GenerationBenchmark
@@ -32,8 +31,6 @@ def main() -> None:
     arms = configured_arms(cfg, model)
     running, donor = arms[cfg.running], arms[cfg.donor] if cfg.donor is not None else None
     swap_name = f"{cfg.running} with {cfg.donor or 'intact'} patterns"
-    summary_path = cfg.result_dir / "benchmarks.json"
-    results = json.loads(summary_path.read_text())["benchmarks"] if summary_path.exists() else {}
     for benchmark in benchmarks:
         items, changes = compare_arms(benchmark, model, tokenizer, {cfg.running: running})
         items[swap_name] = swapped_scores(model, tokenizer, benchmark, donor, running)
@@ -43,11 +40,12 @@ def main() -> None:
         }
         for metric, change in changes[swap_name].items():
             print(f"[{benchmark.name}] {swap_name}: {metric} {change.intact:.1f} → {change.ablated:.1f}%", flush=True)
-        results[benchmark.name] = {
+        summary = {
             arm: {metric: change.model_dump() for metric, change in by_metric.items()} for arm, by_metric in changes.items()
         }
         write_json(cfg.result_dir / f"{benchmark.name}_items.json", {arm: scores.model_dump() for arm, scores in items.items()})
-        write_json(summary_path, {"config": cfg.model_dump(mode="json"), "benchmarks": results})
+        header = {"config": cfg.model_dump(mode="json")}
+        update_json_entry(cfg.result_dir / "benchmarks.json", "benchmarks", benchmark.name, summary, header)
 
 
 if __name__ == "__main__":

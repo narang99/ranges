@@ -24,3 +24,14 @@ def write_json(path: Path, content: dict) -> None:
     pending.write_text(json.dumps(content, indent=1) + "\n")
     pending.replace(path)
     print(f"[saved] {path}", flush=True)
+
+
+def update_json_entry(path: Path, section: str, key: str, value: dict, header: dict) -> None:
+    """Set `content[section][key]`, keeping every other entry of the file, and `header` at the top level.
+
+    The file is read right before the write, so two runs that fill different keys of one file do not undo each other.
+    """
+    content = json.loads(path.read_text()) if path.exists() else {}
+    content |= header
+    content[section] = content.get(section, {}) | {key: value}
+    write_json(path, content)
