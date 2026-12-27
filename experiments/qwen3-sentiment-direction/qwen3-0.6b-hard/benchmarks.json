@@ -1,0 +1,220 @@
+{
+  "config": {
+    "config": "experiments/qwen3-sentiment-direction/benchmarks_qwen3_06b_hard.yaml",
+    "run_id": "qwen3-0.6b-hard",
+    "model": {
+      "name": "Qwen/Qwen3-0.6B-Base",
+      "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+      "dtype": "float32",
+      "matmul_precision": "highest"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/qwen3-sentiment-direction",
+    "layers": {
+      "start": 0,
+      "stop": null
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-0.6b-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      },
+      {
+        "name": "open two-threshold",
+        "thresholds": "runs/qwen3-0.6b-mlp-open-w4-seed0-h200/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "top_k": [],
+    "benchmarks": [
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 64,
+        "kind": "cruxeval_output",
+        "max_new_tokens": 128
+      },
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 32,
+        "kind": "humaneval_plus",
+        "max_new_tokens": 512,
+        "test_timeout": 60.0
+      },
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 32,
+        "kind": "mbpp_plus",
+        "max_new_tokens": 512,
+        "test_timeout": 60.0
+      },
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 48,
+        "kind": "math500",
+        "max_new_tokens": 1024
+      }
+    ]
+  },
+  "benchmarks": {
+    "cruxeval_output": {
+      "p5/p95": {
+        "correct": {
+          "n": 800,
+          "intact": 26.625,
+          "ablated": 3.125,
+          "change": -23.5,
+          "sem": 1.561324651805453
+        }
+      },
+      "open two-threshold": {
+        "correct": {
+          "n": 800,
+          "intact": 26.625,
+          "ablated": 18.625,
+          "change": -8.0,
+          "sem": 1.4418212651715456
+        }
+      }
+    },
+    "humaneval_plus": {
+      "p5/p95": {
+        "base": {
+          "n": 164,
+          "intact": 28.658536585365855,
+          "ablated": 7.926829268292683,
+          "change": -20.73170731707317,
+          "sem": 3.2909228785041633
+        },
+        "plus": {
+          "n": 164,
+          "intact": 23.170731707317074,
+          "ablated": 5.487804878048781,
+          "change": -17.682926829268293,
+          "sem": 3.1109917945808694
+        },
+        "plus_unfenced": {
+          "n": 164,
+          "intact": 23.170731707317074,
+          "ablated": 5.487804878048781,
+          "change": -17.682926829268293,
+          "sem": 3.1109917945808694
+        }
+      },
+      "open two-threshold": {
+        "base": {
+          "n": 164,
+          "intact": 28.658536585365855,
+          "ablated": 14.024390243902438,
+          "change": -14.634146341463413,
+          "sem": 3.026629089323576
+        },
+        "plus": {
+          "n": 164,
+          "intact": 23.170731707317074,
+          "ablated": 12.195121951219512,
+          "change": -10.975609756097562,
+          "sem": 2.8703590171422033
+        },
+        "plus_unfenced": {
+          "n": 164,
+          "intact": 23.170731707317074,
+          "ablated": 12.195121951219512,
+          "change": -10.975609756097562,
+          "sem": 2.8703590171422033
+        }
+      }
+    },
+    "mbpp_plus": {
+      "p5/p95": {
+        "base": {
+          "n": 378,
+          "intact": 50.264550264550266,
+          "ablated": 7.407407407407407,
+          "change": -42.857142857142854,
+          "sem": 2.708881114904665
+        },
+        "plus": {
+          "n": 378,
+          "intact": 42.857142857142854,
+          "ablated": 5.291005291005291,
+          "change": -37.56613756613756,
+          "sem": 2.5772567941077167
+        },
+        "plus_unfenced": {
+          "n": 378,
+          "intact": 42.857142857142854,
+          "ablated": 5.291005291005291,
+          "change": -37.56613756613756,
+          "sem": 2.5772567941077167
+        }
+      },
+      "open two-threshold": {
+        "base": {
+          "n": 378,
+          "intact": 50.264550264550266,
+          "ablated": 24.074074074074073,
+          "change": -26.190476190476193,
+          "sem": 2.414400233893919
+        },
+        "plus": {
+          "n": 378,
+          "intact": 42.857142857142854,
+          "ablated": 19.841269841269842,
+          "change": -23.015873015873016,
+          "sem": 2.3541358201798075
+        },
+        "plus_unfenced": {
+          "n": 378,
+          "intact": 42.857142857142854,
+          "ablated": 19.841269841269842,
+          "change": -23.015873015873016,
+          "sem": 2.3541358201798075
+        }
+      }
+    },
+    "math500": {
+      "p5/p95": {
+        "correct": {
+          "n": 500,
+          "intact": 33.2,
+          "ablated": 0.6,
+          "change": -32.6,
+          "sem": 2.0984009562393675
+        },
+        "finished": {
+          "n": 500,
+          "intact": 88.4,
+          "ablated": 15.8,
+          "change": -72.6,
+          "sem": 2.0363628230485324
+        }
+      },
+      "open two-threshold": {
+        "correct": {
+          "n": 500,
+          "intact": 33.2,
+          "ablated": 6.6,
+          "change": -26.6,
+          "sem": 2.1151424669063363
+        },
+        "finished": {
+          "n": 500,
+          "intact": 88.4,
+          "ablated": 44.0,
+          "change": -44.4,
+          "sem": 2.4143193400524927
+        }
+      }
+    }
+  }
+}

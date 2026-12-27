@@ -9,6 +9,7 @@ EXP=experiments/qwen3-sentiment-direction
 REV=49e3418fbbbca6ecbdf9608b4d22e5a407081db4
 RUN=runs/qwen3-8b-mlp-open-w4-seed0
 OUT=$EXP/qwen3-8b-mlp-open-w4-seed0
+RESULTS_TGZ=${RESULTS_TGZ:-/tmp/qwen3-8b-results.tgz}
 export PYTHONUNBUFFERED=1 MPLBACKEND=Agg
 stages=("$@")
 [ ${#stages[@]} -eq 0 ] && stages=(text poles bands train snapshots heldout edges benchmarks pack)
@@ -52,16 +53,21 @@ for s in "${stages[@]}"; do
         --poles runs/qwen3-8b-poles/thresholds.safetensors --out $OUT ;;
     benchmarks)
       stage benchmarks
-      python scripts/benchmarks.py --config $EXP/benchmarks_qwen3_8b.yaml ${EXTRA_ARGS:-} ;;
+      # The lock lets a second GPU run this stage early: the later caller waits, then skips. gsm8k is the last benchmark.
+      mkdir -p runs
+      (
+        flock 9
+        [ -f $EXP/qwen3-8b-benchmarks/gsm8k_items.json ] || python scripts/benchmarks.py --config $EXP/benchmarks_qwen3_8b.yaml ${EXTRA_ARGS:-}
+      ) 9> runs/qwen3-8b-benchmarks.lock ;;
     pack)
       stage pack
       mkdir -p $OUT
       cp $RUN/training.json $RUN/run.log $OUT/ 2>/dev/null || true
       [ -f $RUN/snapshot_heldout.json ] && cp $RUN/snapshot_heldout.json $OUT/
       cp runs/qwen3-8b-poles/meta.json $OUT/poles_meta.json
-      tar czf /tmp/qwen3-8b-results.tgz $OUT $EXP/qwen3-8b-heldout-* $EXP/qwen3-8b-benchmarks \
+      tar czf "$RESULTS_TGZ" $OUT $EXP/qwen3-8b-heldout-* $EXP/qwen3-8b-benchmarks \
         $RUN/thresholds*.safetensors runs/qwen3-8b-poles runs/qwen3-8b-start-bands 2>/dev/null || true
-      ls -la /tmp/qwen3-8b-results.tgz ;;
+      ls -la "$RESULTS_TGZ" ;;
     *) echo "unknown stage $s"; exit 2 ;;
   esac
 done

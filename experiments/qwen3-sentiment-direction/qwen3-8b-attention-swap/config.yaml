@@ -1,0 +1,43 @@
+bands:
+- high: p95
+  low: p5
+  name: p5/p95
+  replacement: p50
+  thresholds: runs/qwen3-8b-poles/thresholds.safetensors
+- high: hi
+  low: lo
+  name: open two-threshold
+  replacement: replacement
+  thresholds: runs/qwen3-8b-mlp-open-w4-seed0/thresholds.safetensors
+benchmarks:
+- batch_size: 64
+  kind: cruxeval_output
+  max_new_tokens: 128
+  n_items: null
+  seed: 0
+- batch_size: 32
+  kind: humaneval_plus
+  max_new_tokens: 512
+  n_items: null
+  seed: 0
+  test_timeout: 60.0
+- batch_size: 32
+  kind: mbpp_plus
+  max_new_tokens: 512
+  n_items: null
+  seed: 0
+  test_timeout: 60.0
+config: experiments/qwen3-sentiment-direction/benchmarks_qwen3_8b_hard_code.yaml
+device: cuda
+layers:
+  start: 0
+  stop: null
+model:
+  dtype: float32
+  matmul_precision: highest
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+results_dir: experiments/qwen3-sentiment-direction
+run_id: qwen3-8b-hard-code
+top_k: []
+writer: mlp

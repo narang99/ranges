@@ -1,0 +1,81 @@
+{
+  "config": {
+    "config": "experiments/qwen3-sentiment-direction/benchmarks_qwen3_8b_hard_math.yaml",
+    "run_id": "qwen3-8b-hard-math",
+    "model": {
+      "name": "Qwen/Qwen3-8B-Base",
+      "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+      "dtype": "float32",
+      "matmul_precision": "highest"
+    },
+    "device": "cuda",
+    "writer": "mlp",
+    "results_dir": "experiments/qwen3-sentiment-direction",
+    "layers": {
+      "start": 0,
+      "stop": null
+    },
+    "bands": [
+      {
+        "name": "p5/p95",
+        "thresholds": "runs/qwen3-8b-poles/thresholds.safetensors",
+        "low": "p5",
+        "high": "p95",
+        "replacement": "p50"
+      },
+      {
+        "name": "open two-threshold",
+        "thresholds": "runs/qwen3-8b-mlp-open-w4-seed0/thresholds.safetensors",
+        "low": "lo",
+        "high": "hi",
+        "replacement": "replacement"
+      }
+    ],
+    "top_k": [],
+    "benchmarks": [
+      {
+        "n_items": null,
+        "seed": 0,
+        "batch_size": 48,
+        "kind": "math500",
+        "max_new_tokens": 1024
+      }
+    ]
+  },
+  "benchmarks": {
+    "math500": {
+      "p5/p95": {
+        "correct": {
+          "n": 500,
+          "intact": 56.2,
+          "ablated": 8.6,
+          "change": -47.599999999999994,
+          "sem": 2.2888769988428086
+        },
+        "finished": {
+          "n": 500,
+          "intact": 93.6,
+          "ablated": 32.8,
+          "change": -60.8,
+          "sem": 2.2037315775138
+        }
+      },
+      "open two-threshold": {
+        "correct": {
+          "n": 500,
+          "intact": 56.2,
+          "ablated": 42.4,
+          "change": -13.8,
+          "sem": 2.056106794478487
+        },
+        "finished": {
+          "n": 500,
+          "intact": 93.6,
+          "ablated": 87.2,
+          "change": -6.4,
+          "sem": 1.6010016904505913
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Harder generation benchmarks, chosen from the base-model table of the Qwen3 report (arXiv 2505.09388): MATH-500, long reasoning.
+# The easy suite is in benchmarks_qwen3_8b.yaml. Same arms: intact, fixed p5/p95 band, learned gate.
+#   python scripts/benchmarks.py --config experiments/qwen3-sentiment-direction/benchmarks_qwen3_8b_hard_math.yaml
+run_id: qwen3-8b-hard-math
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-8b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: open two-threshold
+    thresholds: runs/qwen3-8b-mlp-open-w4-seed0/thresholds.safetensors
+benchmarks:
+  - {kind: math500, batch_size: 48, max_new_tokens: 1024}

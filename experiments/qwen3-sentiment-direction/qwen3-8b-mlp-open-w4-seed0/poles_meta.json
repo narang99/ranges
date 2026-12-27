@@ -1,0 +1,71 @@
+{
+  "config": "experiments/qwen3-sentiment-direction/poles_qwen3_8b.yaml",
+  "run_id": "qwen3-8b-poles",
+  "model": {
+    "name": "Qwen/Qwen3-8B-Base",
+    "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+    "dtype": "float32",
+    "matmul_precision": "highest"
+  },
+  "device": "cuda",
+  "writer": "mlp",
+  "results_dir": "runs",
+  "layers": {
+    "start": 0,
+    "stop": null
+  },
+  "text": {
+    "corpora": [
+      {
+        "name": "wikitext",
+        "path": "Salesforce/wikitext",
+        "config": "wikitext-2-raw-v1",
+        "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+        "split": "train",
+        "field": "text",
+        "tokens": 14400,
+        "skip_tokens": 0,
+        "data_files": null
+      },
+      {
+        "name": "fineweb-edu",
+        "path": "json",
+        "config": null,
+        "revision": null,
+        "split": "train",
+        "field": "text",
+        "tokens": 9600,
+        "skip_tokens": 0,
+        "data_files": "runs/qwen3-8b-mix-text/fineweb_train.jsonl"
+      },
+      {
+        "name": "python",
+        "path": "json",
+        "config": null,
+        "revision": null,
+        "split": "train",
+        "field": "text",
+        "tokens": 12000,
+        "skip_tokens": 0,
+        "data_files": "runs/qwen3-0.6b-code-text/python_train.jsonl"
+      },
+      {
+        "name": "open-web-math",
+        "path": "json",
+        "config": null,
+        "revision": null,
+        "split": "train",
+        "field": "text",
+        "tokens": 12000,
+        "skip_tokens": 0,
+        "data_files": "runs/qwen3-8b-mix-text/math_train.jsonl"
+      }
+    ],
+    "window": 256,
+    "min_window": 32,
+    "skip_first": 0,
+    "batch_size": 12,
+    "seed": 0
+  },
+  "percentile_step": 0.5
+}
