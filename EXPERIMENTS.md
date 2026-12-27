@@ -4,13 +4,19 @@ Every experiment of this repository: what was done, what came out, what was lear
 
 ## Where things are
 
-- **On main:** one experiment, [open-start](experiments/open-start/README.md). It is the recipe to build on.
+- **On main:** what the post needs, nothing else.
+  - [open-start](experiments/open-start/README.md): the learned band, its held-out KL and benchmarks.
+  - [trained-map](experiments/trained-map/README.md): the top-k plus trained map arm of [Topk](#topk).
+  - [attention-swap](experiments/attention-swap/README.md): the test of [Attention swap](#attention-swap), on whole benchmarks.
+  - [qwen3-8b](experiments/qwen3-8b/README.md): results copied from the branch `qwen3-8b-gates`.
 - **Everything else:** the remote branch `archive`, with one tag `exp/<name>` per experiment.
   - Its code, configs and outputs are complete there, and run with the library as it was at that tag.
   - Get the tags: `git fetch origin --tags`.
   - Read one file: `git show exp/topk:src/ranges/topk.py`.
   - Work in it: `git worktree add ../ranges-topk exp/topk`.
-- **Large outputs:** `runs/<run_id>/`, gitignored. The S3 column of the last table says which are saved.
+- **Unreviewed work of 2026-12-26 to 12-28** (transcoders, chat models, neuron graphs, ablation tests): the local branch
+  `parked/experiments-2026-12-28`. Not pushed, since it carries the raw research log.
+- **Large outputs:** `runs/<run_id>/`, gitignored. The last table says which were saved.
 
 ## Words used here
 
