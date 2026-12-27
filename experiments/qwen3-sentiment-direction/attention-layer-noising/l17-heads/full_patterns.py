@@ -1,0 +1,98 @@
+"""Layer-17 patterns of both models over question and reply, with the 5 worked examples collapsed, for a viewer.
+
+    python experiments/qwen3-sentiment-direction/attention-layer-noising/l17-heads/full_patterns.py \
+        --config experiments/qwen3-sentiment-direction/attention-layer-noising/l17-heads/config.yaml --reply intact
+    ... --reply l17
+
+- Problems whose question is at most `--max-question` tokens (72 by default).
+- `--reply intact`: the text is the prompt plus the intact model's saved correct reply (as in the teacher pass).
+- `--reply l17`: the prompt plus the reply the `L17` arm of the main run wrote (`main/generate.jsonl`). Only
+  problems that arm got wrong. The reply string is re-tokenized, so its tokens can differ slightly from the ones generated.
+  In the L17 arm, layer 17 used the gated pattern, so `gated` here is what that arm attended with.
+- Both models read the same text. Each model's own pattern; nothing patched.
+- Queries: every question and reply token. Key columns, in order:
+  the first token, then one column per worked example (the sum of its weights), then every question and reply token.
+- Saved as float16 in `runs/attention-layer-noising/l17-heads/full_patterns_<reply>_reply.npz` with keys
+  `<name>/intact` and `<name>/gated` (head, query, column), `<name>/tokens` (question + reply tokens),
+  `<name>/n_question`, and `layout` (names of the leading columns).
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import run  # noqa: E402  (the noising runner: model, gate and problems)
+
+LAYER = 17
+LEADING = ["first_token"] + [f"example_{i}" for i in range(1, 6)]
+
+
+def example_starts(pieces: list[str], question_start: int) -> list[int]:
+    """Positions of the `Question` token that opens each worked example."""
+    starts = [i for i, p in enumerate(pieces[:question_start]) if p == "Question"]
+    assert len(starts) == 5 and starts[0] == 0, f"expected 5 worked examples, found starts {starts}"
+    return starts
+
+
+def collapse(pattern: torch.Tensor, starts: list[int], question_start: int) -> torch.Tensor:
+    """(head, query, key) -> (head, query, 6 + keys from the question on)."""
+    bounds = starts[1:] + [question_start]
+    columns = [pattern[..., :1]] + [pattern[..., max(a, 1) : b].sum(-1, keepdim=True) for a, b in zip(starts, bounds)]
+    return torch.cat(columns + [pattern[..., question_start:]], -1)
+
+
+@torch.no_grad()
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--reply", choices=["intact", "l17"], required=True)
+    parser.add_argument("--max-question", type=int, default=72)
+    args = parser.parse_args()
+    cfg = run.NoisingConfig(**yaml.safe_load(args.config.read_text()))
+    runner = run.Runner(cfg)
+    tokenizer = runner.tokenizer
+    l17_replies = {}
+    if args.reply == "l17":
+        for line in (cfg.out_dir / "main" / "generate.jsonl").read_text().splitlines():
+            record = json.loads(line)
+            if record["arm"] == "L17" and not record["right"]:
+                l17_replies[record["name"]] = record["reply"]
+    saved = {"layout": np.array(LEADING)}
+    count = 0
+    with runner.patterns.installed():
+        for row in run.problems(runner):
+            first, answer = row["question"], row["answer"]
+            if answer - first > args.max_question:
+                continue
+            if args.reply == "l17":
+                if row["name"] not in l17_replies:
+                    continue
+                ids = row["ids"][:answer] + tokenizer(l17_replies[row["name"]], add_special_tokens=False)["input_ids"]
+            else:
+                ids = row["ids"]
+            pieces = tokenizer.convert_ids_to_tokens(ids)
+            starts = example_starts(pieces, first)
+            tokens = torch.tensor([ids], device="cuda")
+            for model, gate in [("intact", False), ("gated", True)]:
+                with runner.patterns.record(layers={LAYER}) as recorded:
+                    runner.step(gate, tokens, None)
+                pattern = recorded[LAYER][0, :, first:].float()
+                saved[f"{row['name']}/{model}"] = collapse(pattern, starts, first).half().cpu().numpy()
+            saved[f"{row['name']}/tokens"] = np.array(pieces[first:])
+            saved[f"{row['name']}/n_question"] = np.array(answer - first)
+            count += 1
+            print(f"[full] {row['name']} question {answer - first} reply {len(ids) - answer}", flush=True)
+    path = cfg.out_dir / cfg.tag / f"full_patterns_{args.reply}_reply.npz"
+    np.savez_compressed(path, **saved)
+    print(f"[final] {count} problems -> {path}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
