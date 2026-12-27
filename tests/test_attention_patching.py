@@ -127,3 +127,21 @@ def test_one_prompt_copied_to_every_row():
     step = model(input_ids=following, past_key_values=cache, use_cache=True).logits[:, -1]
     full = model(input_ids=torch.cat([prompt.repeat(2, 1), following], 1), use_cache=False).logits[:, -1]
     assert torch.allclose(step, full, atol=1e-5)
+
+
+@torch.no_grad()
+def test_patterns_recorded_on_another_device_patch_the_same():
+    model, donor_model = tiny_qwen3(0), tiny_qwen3(1)
+    ids = torch.randint(0, 128, (1, 10))
+    patterns = AttentionPatterns()
+    with patterns.installed():
+        with patterns.record("cpu") as donor:
+            logits(donor_model, ids)
+        assert donor[0].device.type == "cpu"
+        with patterns.patch(donor, rows_by_layer([(0, 1)], 3)):
+            patched = logits(model, ids)
+        with patterns.record() as donor_again:
+            logits(donor_model, ids)
+        with patterns.patch(donor_again, rows_by_layer([(0, 1)], 3)):
+            again = logits(model, ids)
+    assert torch.equal(patched, again)

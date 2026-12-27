@@ -111,7 +111,7 @@ class Runner:
         ids = torch.tensor([prompt], device="cuda")
         capacity = len(prompt) + self.cfg.max_new_tokens
         prompt_cache = DynamicCache()
-        with self.patterns.record() as donor:
+        with self.patterns.record("cpu") as donor:
             donor_logits = self.step(True, ids, prompt_cache)
         donor_cache = preallocated_cache(prompt_cache, rows, capacity)
         copy_prompt(donor_cache, slice(None), prompt_cache)
@@ -161,7 +161,7 @@ class Runner:
             log_probs = logits[:, :-1].log_softmax(-1)
             return log_probs.gather(-1, targets[None, :, None].expand(len(logits), -1, -1))[..., 0].sum(-1)
 
-        with self.patterns.record() as donor:
+        with self.patterns.record("cpu") as donor:
             gated_sum = float(summed(self.step(True, tokens, None, keep))[0])
         patched = rows_by_layer([a.patched_layers for a in arms], NUM_LAYERS, "cuda")
         with self.patterns.patch(donor, patched):

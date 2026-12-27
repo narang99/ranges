@@ -29,6 +29,7 @@ class AttentionPatterns:
 
     def __init__(self):
         self.recorded: dict[int, AttentionWeights] | None = None
+        self.record_device: str | None = None
         self.donor: dict[int, AttentionWeights] | None = None
         self.patched_rows: dict[int, Bool[Tensor, " batch"]] | None = None
 
@@ -46,11 +47,11 @@ class AttentionPatterns:
         weights = torch.nn.functional.softmax(scores, dim=-1, dtype=torch.float32).to(query.dtype)
         layer = module.layer_idx
         if self.recorded is not None:
-            self.recorded[layer] = weights
+            self.recorded[layer] = weights if self.record_device is None else weights.to(self.record_device)
         if self.patched_rows is not None and layer in self.patched_rows:
             rows = self.patched_rows[layer].to(weights.device)
             # Donor weights may have batch size 1 (one recorded prompt shared by every row); `where` broadcasts it.
-            weights = torch.where(rows[:, None, None, None], self.donor[layer].to(weights.dtype), weights)
+            weights = torch.where(rows[:, None, None, None], self.donor[layer].to(weights.device, weights.dtype), weights)
         output = (weights.reshape(batch, key_heads, -1, keys) @ value).view(batch, query_heads, queries, head_dim)
         return output.transpose(1, 2).contiguous(), weights
 
@@ -64,13 +65,17 @@ class AttentionPatterns:
             qwen3.eager_attention_forward = original
 
     @contextmanager
-    def record(self) -> Iterator[dict[int, AttentionWeights]]:
-        """Yields a dict that fills with every layer's weights during the forward passes inside the block."""
-        self.recorded = {}
+    def record(self, device: str | None = None) -> Iterator[dict[int, AttentionWeights]]:
+        """Yields a dict that fills with every layer's weights during the forward passes inside the block.
+
+        `device="cpu"` keeps long prompts' weights (28 layers x 16 heads x 1,400^2 floats is 3.5 GB) off the GPU.
+        A patch moves each layer back when it is used.
+        """
+        self.recorded, self.record_device = {}, device
         try:
             yield self.recorded
         finally:
-            self.recorded = None
+            self.recorded, self.record_device = None, None
 
     @contextmanager
     def patch(self, donor: dict[int, AttentionWeights], patched_rows: dict[int, Bool[Tensor, " batch"]]) -> Iterator[None]:
