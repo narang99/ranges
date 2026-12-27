@@ -25,6 +25,9 @@ Needs `circuit-tracer`, which is not a dependency of this package.
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import NamedTuple
+
+import einops
 
 import torch
 from circuit_tracer import attribute
@@ -54,24 +57,52 @@ from .neuron_graphs import (
 NodeIndex = Int[Tensor, "node 3"]
 
 
+class PositionPlan(NamedTuple):
+    """One layer's nodes, grouped by position and padded, so one batched product scores them all."""
+
+    positions: Int[Tensor, " position"]
+    writes: Float[Tensor, "position slot d_model"]
+    filled: Int[Tensor, " node"]
+    """Flat index (position * slots + slot) of each real node; the other slots are padding."""
+    rows: Int[Tensor, " node"]
+    """Buffer row of each real node, in the order of `filled`."""
+
+
+def position_plan(self: AttributionContext, layer: int) -> PositionPlan | None:
+    node_layers, node_positions = self.decoder_locations
+    in_layer = (node_layers == layer).nonzero()[:, 0]
+    if len(in_layer) == 0:
+        return None
+    positions = node_positions[in_layer]
+    order = positions.argsort(stable=True)
+    in_layer, positions = in_layer[order], positions[order]
+    unique, counts = positions.unique_consecutive(return_counts=True)
+    slots = int(counts.max())
+    starts = counts.cumsum(0) - counts
+    slot = torch.arange(len(positions), device=positions.device) - starts.repeat_interleave(counts)
+    group = torch.arange(len(unique), device=positions.device).repeat_interleave(counts)
+    writes = self.decoder_vecs.new_zeros(len(unique), slots, self.decoder_vecs.shape[1])
+    writes[group, slot] = self.decoder_vecs[in_layer]
+    return PositionPlan(unique, writes, group * slots + slot, self.encoder_to_decoder_map[in_layer].long())
+
+
 def grouped_feature_scores(self: AttributionContext, layer: int, grads: Float[Tensor, "batch position d_model"]) -> None:
-    """`AttributionContext.compute_feature_attributions` with the same result, grouped by position.
+    """`AttributionContext.compute_feature_attributions` with the same result, as one batched product per layer.
 
     The library gathers each node's gradient row before the product, a batch x nodes x d_model tensor per layer and
-    backward pass. With hundreds of thousands of neuron nodes that copy dominates the run time (hours on a T4). One
-    matrix product per position gives the same rows. tests/test_attribution_graphs.py checks the two agree.
+    backward pass. With hundreds of thousands of neuron nodes that copy dominates the run time (hours on a T4). Grouping
+    the nodes by position gives the same rows from one `bmm`. The grouping is built once per context and layer.
+    tests/test_attribution_graphs.py checks the result against the library.
     """
-    node_layers, node_positions = self.decoder_locations
-    in_layer = node_layers == layer
-    if not in_layer.any():
+    plans = self.__dict__.setdefault("_position_plans", {})
+    if layer not in plans:
+        plans[layer] = position_plan(self, layer)
+    plan = plans[layer]
+    if plan is None:
         return
-    writes = self.decoder_vecs[in_layer]
-    rows = self.encoder_to_decoder_map[in_layer]
-    positions = node_positions[in_layer]
-    grads = grads.to(writes.dtype)
-    for position in positions.unique().tolist():
-        here = positions == position
-        self._batch_buffer[rows[here]] += writes[here] @ grads[:, position].T
+    read = einops.rearrange(grads[:, plan.positions].to(plan.writes.dtype), "batch position d_model -> position d_model batch")
+    scores = torch.bmm(plan.writes, read).flatten(0, 1)[plan.filled]
+    self._batch_buffer.index_add_(0, plan.rows, scores.to(self._batch_buffer.dtype))
 
 
 @contextmanager
