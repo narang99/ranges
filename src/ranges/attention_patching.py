@@ -6,6 +6,9 @@
 - Needs `model.set_attn_implementation("eager")`, the only implementation that computes the weights explicitly.
 - Works by replacing `eager_attention_forward` in the Qwen3 modelling module while `installed()` is open.
   Qwen3 looks the function up at call time, so the replacement takes effect without touching the model.
+  The replacement is the same maths with grouped heads; it matches the original to float rounding, not bit for bit.
+- `PreallocatedLayer` caches keys and values in fixed buffers. Long generations then append in place instead of
+  copying the whole cache at every step, which dominated the step time at batch 8 with 1,400-token prompts.
 """
 
 from collections.abc import Iterator
@@ -16,6 +19,7 @@ import transformers.models.qwen3.modeling_qwen3 as qwen3
 from jaxtyping import Bool, Float
 from torch import Tensor
 from transformers import DynamicCache
+from transformers.cache_utils import Cache, DynamicLayer
 
 AttentionWeights = Float[Tensor, "batch head query key"]
 
@@ -28,8 +32,18 @@ class AttentionPatterns:
         self.donor: dict[int, AttentionWeights] | None = None
         self.patched_rows: dict[int, Bool[Tensor, " batch"]] | None = None
 
-    def attention(self, original, module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
-        output, weights = original(module, query, key, value, attention_mask, scaling, dropout, **kwargs)
+    def attention(self, module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
+        """Eager attention with the query heads grouped by key head, so keys and values are never copied per head.
+
+        Same maths as `eager_attention_forward`; `repeat_kv` would copy every cached key and value twice per step.
+        """
+        batch, query_heads, queries, head_dim = query.shape
+        key_heads, keys = key.shape[1], key.shape[2]
+        grouped = query.reshape(batch, key_heads, query_heads // key_heads * queries, head_dim)
+        scores = (grouped @ key.transpose(2, 3) * scaling).view(batch, query_heads, queries, keys)
+        if attention_mask is not None:
+            scores = scores + attention_mask
+        weights = torch.nn.functional.softmax(scores, dim=-1, dtype=torch.float32).to(query.dtype)
         layer = module.layer_idx
         if self.recorded is not None:
             self.recorded[layer] = weights
@@ -37,19 +51,13 @@ class AttentionPatterns:
             rows = self.patched_rows[layer].to(weights.device)
             # Donor weights may have batch size 1 (one recorded prompt shared by every row); `where` broadcasts it.
             weights = torch.where(rows[:, None, None, None], self.donor[layer].to(weights.dtype), weights)
-            # Same two operations as the original, so a patch with the model's own weights is an exact no-op.
-            output = torch.matmul(weights, qwen3.repeat_kv(value, module.num_key_value_groups))
-            output = output.transpose(1, 2).contiguous()
-        return output, weights
+        output = (weights.reshape(batch, key_heads, -1, keys) @ value).view(batch, query_heads, queries, head_dim)
+        return output.transpose(1, 2).contiguous(), weights
 
     @contextmanager
     def installed(self) -> Iterator["AttentionPatterns"]:
         original = qwen3.eager_attention_forward
-
-        def attention(*args, **kwargs):
-            return self.attention(original, *args, **kwargs)
-
-        qwen3.eager_attention_forward = attention
+        qwen3.eager_attention_forward = self.attention
         try:
             yield self
         finally:
@@ -84,14 +92,50 @@ def rows_by_layer(patched_layers: list[tuple[int, ...]], num_layers: int, device
     return {layer: rows[layer].to(device) for layer in range(num_layers) if rows[layer].any()}
 
 
-def stack_caches(caches: list[DynamicCache]) -> DynamicCache:
-    """One cache whose batch rows are the given caches' rows, in order. All must hold the same number of tokens.
+class PreallocatedLayer(DynamicLayer):
+    """A dynamic cache layer whose keys and values are views into buffers allocated once, `capacity` tokens long."""
 
-    Lets each row's prompt pass run alone at batch size 1, so the prompt never depends on what shares its batch.
-    Reuses the first cache's layer objects and overwrites their tensors.
+    def __init__(self, key_buffer: Tensor, value_buffer: Tensor):
+        super().__init__()
+        self.key_buffer, self.value_buffer = key_buffer, value_buffer
+        self.device = key_buffer.device
+        self.is_initialized = True
+        self.set_length(0)
+
+    def set_length(self, length: int) -> None:
+        self.length = length
+        self.keys = self.key_buffer[:, :, :length]
+        self.values = self.value_buffer[:, :, :length]
+
+    def update(self, key_states: Tensor, value_states: Tensor, *args, **kwargs) -> tuple[Tensor, Tensor]:
+        end = self.length + key_states.shape[-2]
+        assert end <= self.key_buffer.shape[-2], "cache capacity exceeded"
+        self.key_buffer[:, :, self.length : end] = key_states
+        self.value_buffer[:, :, self.length : end] = value_states
+        self.set_length(end)
+        return self.keys, self.values
+
+    def get_seq_length(self) -> int:
+        return self.length
+
+
+def preallocated_cache(source: DynamicCache, rows: int, capacity: int) -> Cache:
+    """An empty cache for `rows` rows, shaped like `source` (any batch size), that can hold `capacity` tokens."""
+    layers = []
+    for layer in source.layers:
+        _, heads, _, head_dim = layer.keys.shape
+        shape = (rows, heads, capacity, head_dim)
+        layers.append(PreallocatedLayer(layer.keys.new_zeros(shape), layer.values.new_zeros(shape)))
+    return Cache(layers=layers)
+
+
+def copy_prompt(target: Cache, rows: slice | int, source: DynamicCache) -> None:
+    """Writes `source`'s cached prompt into `rows` of `target`; a one-row source fills every selected row.
+
+    Every row of a target must hold the same number of tokens, so all rows should get prompts of one length.
     """
-    merged = caches[0]
-    for index, layer in enumerate(merged.layers):
-        layer.keys = torch.cat([c.layers[index].keys for c in caches])
-        layer.values = torch.cat([c.layers[index].values for c in caches])
-    return merged
+    for into, layer in zip(target.layers, source.layers):
+        length = layer.keys.shape[-2]
+        into.key_buffer[rows, :, :length] = layer.keys if isinstance(rows, slice) else layer.keys[0]
+        into.value_buffer[rows, :, :length] = layer.values if isinstance(rows, slice) else layer.values[0]
+        into.set_length(length)

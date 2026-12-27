@@ -1,7 +1,7 @@
 import torch
 from transformers import DynamicCache, Qwen3Config, Qwen3ForCausalLM
 
-from ranges.attention_patching import AttentionPatterns, rows_by_layer, stack_caches
+from ranges.attention_patching import AttentionPatterns, copy_prompt, preallocated_cache, rows_by_layer
 
 
 def tiny_qwen3(seed: int) -> Qwen3ForCausalLM:
@@ -30,8 +30,8 @@ def test_no_patched_layer_reproduces_the_plain_forward_exactly():
             recorded = logits(model, ids)
         with patterns.patch(own, rows_by_layer([(), ()], 3)):
             patched_nothing = logits(model, ids)
-    assert torch.equal(plain, recorded)
-    assert torch.equal(plain, patched_nothing)
+    assert torch.allclose(plain, recorded, atol=1e-5)  # grouped heads: same maths as eager, up to rounding
+    assert torch.equal(recorded, patched_nothing)
 
 
 @torch.no_grad()
@@ -62,7 +62,7 @@ def test_each_row_takes_the_donor_only_in_its_own_layers():
             alone_layer1 = logits(model, ids[:1])
         with patterns.record() as donor_layers_alone:
             donor_alone = logits(donor_model, ids[:1])
-    plain = logits(model, ids[:1])
+        plain = logits(model, ids[:1])
     assert torch.allclose(batch[0], plain[0], atol=1e-6)
     assert torch.allclose(batch[1], alone_layer1[0], atol=1e-6)
     assert not torch.allclose(batch[1], plain[0], atol=1e-3)
@@ -95,16 +95,35 @@ def test_rows_by_layer_leaves_out_unpatched_layers():
 
 
 @torch.no_grad()
-def test_stacked_prompt_caches_decode_like_one_batch():
+def test_preallocated_cache_decodes_like_a_full_forward():
+    """Prompts read at batch size 1, copied into rows of one preallocated cache, then two decoding steps."""
     model = tiny_qwen3(0)
-    prompts = torch.randint(0, 128, (2, 10))
-    following = torch.randint(0, 128, (2, 1))
-    caches = []
-    for row in prompts:
-        cache = DynamicCache()
-        model(input_ids=row[None], past_key_values=cache, use_cache=True)
-        caches.append(cache)
-    stacked = stack_caches(caches)
-    step = model(input_ids=following, past_key_values=stacked, use_cache=True).logits[:, -1]
-    full = model(input_ids=torch.cat([prompts, following], 1), use_cache=False).logits[:, -1]
+    prompts = torch.randint(0, 128, (3, 10))
+    following = torch.randint(0, 128, (3, 2))
+    patterns = AttentionPatterns()
+    with patterns.installed():
+        cache = None
+        for row, prompt in enumerate(prompts):
+            single = DynamicCache()
+            model(input_ids=prompt[None], past_key_values=single, use_cache=True)
+            cache = cache or preallocated_cache(single, rows=3, capacity=16)
+            copy_prompt(cache, row, single)
+        model(input_ids=following[:, :1], past_key_values=cache, use_cache=True)
+        step = model(input_ids=following[:, 1:], past_key_values=cache, use_cache=True).logits[:, -1]
+        full = model(input_ids=torch.cat([prompts, following], 1), use_cache=False).logits[:, -1]
+    assert cache.get_seq_length() == 12
+    assert torch.allclose(step, full, atol=1e-5)
+
+
+@torch.no_grad()
+def test_one_prompt_copied_to_every_row():
+    model = tiny_qwen3(0)
+    prompt = torch.randint(0, 128, (1, 10))
+    single = DynamicCache()
+    model(input_ids=prompt, past_key_values=single, use_cache=True)
+    cache = preallocated_cache(single, rows=2, capacity=12)
+    copy_prompt(cache, slice(None), single)
+    following = torch.tensor([[5], [7]])
+    step = model(input_ids=following, past_key_values=cache, use_cache=True).logits[:, -1]
+    full = model(input_ids=torch.cat([prompt.repeat(2, 1), following], 1), use_cache=False).logits[:, -1]
     assert torch.allclose(step, full, atol=1e-5)
