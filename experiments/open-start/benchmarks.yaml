@@ -1,5 +1,7 @@
+# Every capability number of the post for Qwen3-0.6B: intact, the fixed p5/p95 band, the learned band and the trained map,
+# on the same items and batch sizes. Long; split it with `--only`, see the README.
 run_id: benchmarks
-results_dir: experiments/open-start
+results_dir: experiments/open-start/results
 model:
   name: Qwen/Qwen3-0.6B-Base
   revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
@@ -10,13 +12,22 @@ bands:
     low: p5
     high: p95
     replacement: p50
-  - name: open start
+  - name: learned band
     thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+top_k:
+  - {name: trained map, k: 300, output_map: runs/qwen3-0.6b-trained-map/output_maps.safetensors}
 benchmarks:
-  - {kind: humaneval, problems: data/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}
+  # Multiple choice, scored by log-likelihood.
   - {kind: arc, subset: easy, n_items: 1000, batch_size: 16}
   - {kind: arc, subset: challenge, n_items: 1000, batch_size: 16}
   - {kind: winogrande, n_items: 1000, batch_size: 32}
   - {kind: hellaswag, n_items: 1000, batch_size: 16}
   - {kind: mmlu, n_items: 1000, batch_size: 4}
+  # Written answers, greedy.
   - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
+  - {kind: math500, batch_size: 48, max_new_tokens: 1024}
+  - {kind: mbpp_plus, batch_size: 32, max_new_tokens: 512}
+  - {kind: cruxeval_output, batch_size: 64, max_new_tokens: 128}
+  - {kind: humaneval_plus, batch_size: 32, max_new_tokens: 512}
+  # The first 92 HumanEval problems, the set of the earlier comparisons.
+  - {kind: humaneval, problems: data/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}

@@ -46,4 +46,3 @@ class OutputMaps(nn.Module):
                 maps.weight[row].copy_(tensors["weight"][row])
                 maps.bias[row].copy_(tensors["bias"][row])
         return maps.requires_grad_(False)
-

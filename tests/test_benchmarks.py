@@ -7,10 +7,11 @@ import torch
 
 from ranges.ablation import TopKAblation
 from ranges.benchmarks.base import ItemScores, subsample
+from ranges.benchmarks.code_execution import passes
 from ranges.benchmarks.comparison import compare_arms
 from ranges.benchmarks.decoding import StopOnStrings, cut_at_stop, greedy_replies
 from ranges.benchmarks.gsm8k import flexible_answer, strict_answer, target
-from ranges.benchmarks.humaneval import passes, program
+from ranges.benchmarks.humaneval import program
 from ranges.benchmarks.multiple_choice import TokenizedOption, continuation_log_probs
 from ranges.benchmarks.stats import paired_change
 

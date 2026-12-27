@@ -1,6 +1,8 @@
-# The trained gate against two gates without training. Top-300 of 3,072 keeps the same share (9.8%).
+# KL, loss change and kept share on held-out text: the learned band against the fixed band and the top-k arms.
+# Top-300 of 3,072 neurons keeps the share the learned band keeps on WikiText (9.8%).
+# None of the arms saw this text in calibration or training. The training text has no code.
 run_id: heldout
-results_dir: experiments/open-start
+results_dir: experiments/open-start/results
 model:
   name: Qwen/Qwen3-0.6B-Base
   revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
@@ -11,11 +13,12 @@ bands:
     low: p5
     high: p95
     replacement: p50
-  - name: open start
+  - name: learned band
     thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
 top_k:
   - {name: top-300 zero, k: 300}
   - {name: top-300 median, k: 300, medians: runs/qwen3-0.6b-poles/thresholds.safetensors}
+  - {name: trained map, k: 300, output_map: runs/qwen3-0.6b-trained-map/output_maps.safetensors}
 text:
   corpora:
     - name: wikitext

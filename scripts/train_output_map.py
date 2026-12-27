@@ -46,7 +46,9 @@ def main() -> None:
     cfg.result_dir.mkdir(parents=True, exist_ok=True)
 
     def save_best(step: int, kl: float) -> None:
-        maps.save(cfg.result_dir / "output_maps.safetensors", {"step": str(step), "validation_kl": str(kl), "k": str(cfg.training.k)})
+        maps.save(
+            cfg.result_dir / "output_maps.safetensors", {"step": str(step), "validation_kl": str(kl), "k": str(cfg.training.k)}
+        )
 
     steps, validated = train_output_maps(model, ablation, as_batches(training), as_batches(validation), cfg.training, save_best)
     seconds = time.time() - started

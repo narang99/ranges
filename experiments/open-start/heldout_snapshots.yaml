@@ -1,6 +1,6 @@
 # KL against kept share along one training run. A new gate is compared with the snapshot that keeps the same share.
 run_id: heldout-snapshots
-results_dir: experiments/open-start
+results_dir: experiments/open-start/results
 model:
   name: Qwen/Qwen3-0.6B-Base
   revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
