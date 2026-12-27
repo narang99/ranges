@@ -17,7 +17,7 @@ Question: do training seeds learn the same band edges, neuron by neuron?
 - `init_seed` only places interval starts, which this recipe does not use. The open start has no random init:
   both edges start at the median.
 - So the seeds differ only in batch order, plus GPU non-determinism.
-- Seed 0 trained on a Colab T4. Seeds 1 and 2 trained on HF Jobs L4s. Same data, same start bands
+- Interim runs: seed 0 trained on a Colab T4, seeds 1 and 2 on HF Jobs L4s. Final runs: all three on one H200. Same data, same start bands
   (`runs/qwen3-0.6b-start-bands/mlp.safetensors`, whose p5/p50/p95 equal `runs/qwen3-0.6b-poles` exactly).
 
 ## Metric
@@ -50,11 +50,48 @@ uv run --with matplotlib python $exp/seed_reproducibility.py --config $exp/seed_
 
 ## Results
 
-**Status: incomplete.** Both HF Jobs (seed 1 `6b30e592b24e6835cb6f8276`, seed 2 `6b30e593b24e6835cb6f827a`, L4) were
-cancelled on 2026-12-27 between 10:38 and 10:53 UTC (started 10:17). Their last upload, at 10:38, held the epoch-12
-snapshots; at that pace the 30 epochs would have taken about 50 minutes. The cancel came from the account, not from
-this script. The Qwen3-8B job on the same account was cancelled the same morning. No final thresholds and no held-out KL exist yet for seeds 1 and 2.
-`seed_reproducibility.yaml` is the final analysis; run it once both runs finish.
+### Final: three finished seeds (`h200/`, `seed_reproducibility_h200.yaml`)
+
+- All three ran the full 30 epochs on one H200. Seed 0 is a rerun, because the original T4 seed 0 was not on that machine.
+- Files: `narang99/ranges-runs`, `qwen3-0.6b-seeds/runs/qwen3-0.6b-mlp-open-w4-{seed0-h200,seed1,seed2}/`.
+- These replaced the epoch 2 to 12 snapshots of the cancelled HF jobs. The old files are at dataset revision
+  `c4e9de33fb499356949a75a0b05bd6f5be5b61ef`.
+
+| seed | WikiText KL | WikiText kept | IMDB KL | IMDB kept |
+| --- | ---: | ---: | ---: | ---: |
+| 0 (rerun) | 0.298 | 9.83% | 0.308 | 9.74% |
+| 1 | 0.299 | 9.85% | 0.304 | 9.75% |
+| 2 | 0.298 | 9.86% | 0.308 | 9.73% |
+
+- The seeds agree on quality, not on edges. Mean pairwise Pearson is 0.68, median SD is 0.073 widths, and 50.8% of
+  neurons have an edge SD above 0.1.
+- Only 2.1% of edges agree within 0.02 widths across the three seeds. The median edge moved 0.60 widths from its start.
+- This matches the earlier test (Pearson 0.68, median SD 0.073, 50.4% unstable).
+- The fixed p10/p90 comparison was not rerun. Its final numbers are in the interim section below.
+
+#### Spread across seeds (share of edges within each spread, in widths)
+
+| comparison | edge | <= 0.01 | <= 0.02 | <= 0.05 | <= 0.1 | <= 0.2 | <= 0.5 | median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| open start, seeds 0-1-2 | low | 0.7% | 2.1% | 10.7% | 32.4% | 73.0% | 99.8% | 0.139 |
+| open start, seeds 0-1-2 | high | 0.7% | 2.2% | 10.7% | 32.1% | 72.9% | 99.8% | 0.139 |
+| open start, seeds 0-1 | low | 7.3% | 14.1% | 32.9% | 58.5% | 87.1% | 99.9% | 0.082 |
+| open start, seeds 0-1 | high | 7.3% | 14.0% | 32.8% | 58.2% | 87.0% | 99.9% | 0.082 |
+| open start, seeds 0-2 | low | 7.4% | 14.2% | 33.1% | 58.3% | 87.1% | 99.9% | 0.082 |
+| open start, seeds 0-2 | high | 7.3% | 14.2% | 32.9% | 58.3% | 87.0% | 99.9% | 0.082 |
+| open start, seeds 1-2 | low | 7.3% | 14.1% | 33.2% | 58.3% | 87.1% | 99.9% | 0.082 |
+| open start, seeds 1-2 | high | 7.2% | 14.0% | 32.6% | 58.1% | 87.1% | 99.9% | 0.082 |
+
+#### Control: distance of each edge from its start
+
+| comparison | edge | <= 0.01 | <= 0.02 | <= 0.05 | <= 0.1 | <= 0.2 | <= 0.5 | median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| open start, seed 0: distance from start | low | 0.0% | 0.0% | 0.0% | 0.1% | 1.4% | 31.6% | 0.598 |
+| open start, seed 1: distance from start | low | 0.0% | 0.0% | 0.0% | 0.1% | 1.4% | 31.6% | 0.598 |
+| open start, seed 2: distance from start | low | 0.0% | 0.0% | 0.0% | 0.1% | 1.4% | 31.8% | 0.596 |
+| open start, seed 0: distance from start | high | 0.0% | 0.0% | 0.0% | 0.1% | 1.3% | 31.9% | 0.596 |
+| open start, seed 1: distance from start | high | 0.0% | 0.0% | 0.0% | 0.1% | 1.4% | 31.8% | 0.597 |
+| open start, seed 2: distance from start | high | 0.0% | 0.0% | 0.0% | 0.1% | 1.4% | 32.0% | 0.595 |
 
 ### Interim: all three seeds at epoch 12 (`interim-epoch12/`, `seed_reproducibility_epoch12.yaml`)
 
@@ -92,7 +129,7 @@ Continuity with the earlier test (old: Pearson 0.68, median SD 0.073, 50.4% of n
 | open start, epoch 8 | 0.65 | 0.060 | 30.8% |
 | fixed p10/p90 start, final | 0.80 | 0.020 | 1.4% |
 
-Readings (interim):
+Readings (interim, epoch 12):
 
 - Open start: almost no edge agrees within the final window. 1.5% of edges are within 0.02 widths across three seeds,
   12-13% for any pair. Yet every edge moved about 0.54 widths from the median, so the disagreement is real, not a
