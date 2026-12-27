@@ -12,5 +12,6 @@ saved_answers: experiments/qwen3-sentiment-direction/qwen3-0.6b-open-benchmarks/
 out_dir: runs/attention-layer-noising
 tag: main
 arms: [intact, gated, all, layers]  # layers = L0 ... L27
-chunk_size: 16
+chunk_size: 8              # arms per decoding batch; 16 runs out of memory on a T4
+teacher_chunk_size: 4      # arms per teacher-forced pass
 max_new_tokens: 256

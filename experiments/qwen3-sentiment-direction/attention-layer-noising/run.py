@@ -9,7 +9,8 @@
   arm has written so far. Both models are the same weights; the gate is a set of forward hooks.
 - One problem at a time. Its arms are split into chunks of `chunk_size` rows that share one batch.
   Every row holds the same prompt, so there is no padding at all.
-  The donor prompt pass runs once at batch size 1 and its cache is copied to each row.
+- Prompt passes run at batch size 1: the donor once, its cache copied to each row; the intact model once per distinct
+  patch, its caches stacked. So the prompt never depends on the chunk size. Only the decoding steps are batched.
 - `generate`: greedy answers, up to `max_new_tokens`, scored by the strict `#### N` answer against the intact model's
   saved correct answer. Rows that finish keep receiving pad tokens, which no other row can see.
 - `teacher`: one pass over prompt + the intact model's saved correct answer. Log-probability of the answer tokens.
@@ -30,7 +31,7 @@ from pydantic import BaseModel, ConfigDict
 from transformers import DynamicCache
 
 from ranges.ablation import MeanAblation, load_poles
-from ranges.attention_patching import AttentionPatterns, rows_by_layer
+from ranges.attention_patching import AttentionPatterns, rows_by_layer, stack_caches
 from ranges.benchmarks import gsm8k
 from ranges.config import Qwen3Model
 from ranges.models import adapter_for
@@ -51,6 +52,7 @@ class NoisingConfig(BaseModel):
     tag: str
     arms: list[str]
     chunk_size: int
+    teacher_chunk_size: int = 4
     max_new_tokens: int = 256
     limit: int | None = None
 
@@ -105,13 +107,12 @@ class Runner:
         patched = rows_by_layer([a.patched_layers for a in arms], NUM_LAYERS, "cuda")
         gated_speaks = torch.tensor([a.gated_speaks for a in arms], device="cuda")
         ids = torch.tensor([prompt], device="cuda")
-        donor_cache, own_cache = DynamicCache(), DynamicCache()
+        donor_cache = DynamicCache()
         with self.patterns.record() as donor:
             donor_logits = self.step(True, ids, donor_cache)
         donor_cache.batch_repeat_interleave(rows)
         donor_logits = donor_logits.expand(rows, -1, -1)
-        with self.patterns.patch(donor, patched):
-            own_logits = self.step(False, ids.expand(rows, -1), own_cache)
+        own_logits, own_cache = self.prompt_pass(ids, arms, donor)
         del donor
         ids = ids.expand(rows, -1)
         stop = gsm8k.StopOnStrings(self.tokenizer, len(prompt), gsm8k.STOP_STRINGS)
@@ -129,6 +130,16 @@ class Runner:
                 own_logits = self.step(False, new, own_cache)
         replies = [[t for t in row if t not in self.ends.tolist()] for row in ids[:, len(prompt) :].tolist()]
         return [gsm8k.cut_at_stop(self.tokenizer.decode(r), gsm8k.STOP_STRINGS) for r in replies]
+
+    def prompt_pass(self, ids, arms: list[Arm], donor) -> tuple[torch.Tensor, DynamicCache]:
+        """The intact model reads the prompt once per distinct patch, at batch size 1, then the rows are stacked."""
+        passes = {}
+        for layers in dict.fromkeys(a.patched_layers for a in arms):
+            cache = DynamicCache()
+            with self.patterns.patch(donor, rows_by_layer([layers], NUM_LAYERS, "cuda")):
+                passes[layers] = (self.step(False, ids, cache), cache)
+        logits = torch.cat([passes[a.patched_layers][0] for a in arms])
+        return logits, stack_caches([passes[a.patched_layers][1] for a in arms])
 
     @torch.no_grad()
     def answer_log_probs(self, ids: list[int], answer_start: int, arms: list[Arm]) -> list[tuple[float, int]]:
@@ -190,8 +201,9 @@ def run_problems(runner: Runner, arms: list[Arm], mode: str, out: Path) -> None:
         if row["name"] in done:
             continue
         records = []
-        for start in range(0, len(arms), cfg.chunk_size):
-            chunk = arms[start : start + cfg.chunk_size]
+        size = cfg.chunk_size if mode == "generate" else cfg.teacher_chunk_size
+        for start in range(0, len(arms), size):
+            chunk = arms[start : start + size]
             if mode == "generate":
                 replies = runner.generate(row["ids"][: row["answer"]], chunk)
                 for arm, reply in zip(chunk, replies):

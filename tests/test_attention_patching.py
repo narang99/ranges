@@ -1,7 +1,7 @@
 import torch
-from transformers import Qwen3Config, Qwen3ForCausalLM
+from transformers import DynamicCache, Qwen3Config, Qwen3ForCausalLM
 
-from ranges.attention_patching import AttentionPatterns, rows_by_layer
+from ranges.attention_patching import AttentionPatterns, rows_by_layer, stack_caches
 
 
 def tiny_qwen3(seed: int) -> Qwen3ForCausalLM:
@@ -92,3 +92,19 @@ def test_rows_by_layer_leaves_out_unpatched_layers():
     assert sorted(rows) == [0, 2]
     assert rows[0].tolist() == [False, False, True]
     assert rows[2].tolist() == [False, True, True]
+
+
+@torch.no_grad()
+def test_stacked_prompt_caches_decode_like_one_batch():
+    model = tiny_qwen3(0)
+    prompts = torch.randint(0, 128, (2, 10))
+    following = torch.randint(0, 128, (2, 1))
+    caches = []
+    for row in prompts:
+        cache = DynamicCache()
+        model(input_ids=row[None], past_key_values=cache, use_cache=True)
+        caches.append(cache)
+    stacked = stack_caches(caches)
+    step = model(input_ids=following, past_key_values=stacked, use_cache=True).logits[:, -1]
+    full = model(input_ids=torch.cat([prompts, following], 1), use_cache=False).logits[:, -1]
+    assert torch.allclose(step, full, atol=1e-5)

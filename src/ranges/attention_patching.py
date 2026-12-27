@@ -15,6 +15,7 @@ import torch
 import transformers.models.qwen3.modeling_qwen3 as qwen3
 from jaxtyping import Bool, Float
 from torch import Tensor
+from transformers import DynamicCache
 
 AttentionWeights = Float[Tensor, "batch head query key"]
 
@@ -81,3 +82,16 @@ def rows_by_layer(patched_layers: list[tuple[int, ...]], num_layers: int, device
     for row, layers in enumerate(patched_layers):
         rows[list(layers), row] = True
     return {layer: rows[layer].to(device) for layer in range(num_layers) if rows[layer].any()}
+
+
+def stack_caches(caches: list[DynamicCache]) -> DynamicCache:
+    """One cache whose batch rows are the given caches' rows, in order. All must hold the same number of tokens.
+
+    Lets each row's prompt pass run alone at batch size 1, so the prompt never depends on what shares its batch.
+    Reuses the first cache's layer objects and overwrites their tensors.
+    """
+    merged = caches[0]
+    for index, layer in enumerate(merged.layers):
+        layer.keys = torch.cat([c.layers[index].keys for c in caches])
+        layer.values = torch.cat([c.layers[index].values for c in caches])
+    return merged
