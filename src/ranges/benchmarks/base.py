@@ -19,7 +19,11 @@ class ItemScores(BaseModel):
 
 
 class Benchmark(Protocol):
-    """A benchmark never knows about ablation. The caller wraps `evaluate` in an arm's hooks."""
+    """A benchmark never knows about ablation. The caller wraps `evaluate` in an arm's hooks.
+
+    Multiple choice (`multiple_choice.MultipleChoice`) implements only this protocol. Generation benchmarks share
+    `GenerationBenchmark`, which also exposes their prompts and scoring.
+    """
 
     name: str
 

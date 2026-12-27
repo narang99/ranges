@@ -18,7 +18,20 @@ Problems found during the refactor of 2026-12-28. Each says what was wrong, what
      code takes 23,916 positions from the same split, the sample the 8B numbers use.
    - Done: the regenerated numbers use the current sample for both models.
 
+4. **The 8B swap figure mixes baselines.** Only its GSM8K learned-band count comes from the swap run's own plain run;
+   the other plain counts come from the benchmark runs, with other batch sizes and attention kernels. The figure note
+   now says so. The new 0.6B swap run scores its own baselines.
+5. **"Lost X% of the problems" is a net drop.** It is (intact solved - gated solved) / intact solved, so problems the
+   gate newly solves offset lost ones. `post/numbers.md` now calls it a net drop.
+
 ## In the code
 
-4. **HumanEval+ loads the original HumanEval tests without a pinned revision** (`src/ranges/benchmarks/evalplus.py`).
+6. **HumanEval+ loads the original HumanEval tests without a pinned revision** (`src/ranges/benchmarks/evalplus.py`).
    Every other dataset of the benchmarks is pinned. Low risk, since that dataset has not changed in years.
+7. **`scripts/prepare_text.py` imported a name the refactor had removed** (found by review, before any run). Fixed, and
+   `tests/test_scripts.py` now imports every script.
+8. **Parallel test runs could time out correct programs.** The code runner started 24 programs at once whatever the
+   number of CPU cores, so on a small machine an infinite loop could starve a correct program into its timeout. This
+   affected HumanEval+ and MBPP+ on the 8B branch (60 s timeouts make it unlikely there). It now starts at most one
+   program per core.
+9. **Old trained-map files have no `layers` key.** `OutputMaps.load` now assumes every layer from 0 for them.

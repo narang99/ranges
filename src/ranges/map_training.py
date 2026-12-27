@@ -45,27 +45,33 @@ class MapStep(BaseModel):
     lr: float
 
 
-def layer_fvus(model: PreTrainedModel, ablation: TopKAblation, batch: ReadBatch, scale: float) -> tuple[float, float]:
-    """Backpropagate `scale` times the FVU term layer by layer. Returns (mean FVU, KL) of the batch.
+def backward_batch(
+    model: PreTrainedModel, ablation: TopKAblation, batch: ReadBatch, scale: float, autocast: bool
+) -> tuple[float, float]:
+    """Accumulate `scale` times the gradient of one batch's loss. Returns (mean FVU, KL) of the batch.
 
-    One layer's graph is freed before the next is built, so memory does not grow with the number of layers.
+    - The FVU term is backpropagated layer by layer. One layer's graph is freed before the next is built, so memory does
+      not grow with the number of layers.
+    - The forward passes run under bfloat16 autocast if asked. The KL backward runs outside it, as in the original code.
     """
+    context = torch.autocast(model.device.type, dtype=torch.bfloat16) if autocast else nullcontext()
     maps = ablation.output_map
     real = batch.real_tokens()
-    with torch.no_grad(), captured_writers(model, ablation.writer, ablation.layers) as seen:
-        intact = next_token_log_probs(model, batch)
     fvu = 0.0
-    for row, layer in enumerate(ablation.layers):
-        activations, target = (tensor[real] for tensor in seen.pop(layer))
-        with torch.no_grad():
-            kept = torch.where(outside_top_k(activations, ablation.k), 0.0, activations)
-            top_k_output = F.linear(kept, writer_projection(model, layer, ablation.writer).weight)
-        layer_fvu = unexplained_variance(maps.apply_to(top_k_output, row), target) / len(ablation.layers)
-        (scale * layer_fvu).backward()
-        fvu += float(layer_fvu)
-    with ablation.applied(model):
-        replaced = next_token_log_probs(model, batch)
-    kl = summed_kl(intact, replaced) / len(intact)
+    with context:
+        with torch.no_grad(), captured_writers(model, ablation.writer, ablation.layers) as seen:
+            intact = next_token_log_probs(model, batch)
+        for row, layer in enumerate(ablation.layers):
+            activations, target = (tensor[real] for tensor in seen.pop(layer))
+            with torch.no_grad():
+                kept = torch.where(outside_top_k(activations, ablation.k), 0.0, activations)
+                top_k_output = F.linear(kept, writer_projection(model, layer, ablation.writer).weight)
+            layer_fvu = unexplained_variance(maps.apply_to(top_k_output, row), target) / len(ablation.layers)
+            (scale * layer_fvu).backward()
+            fvu += layer_fvu.detach().item()
+        with ablation.applied(model):
+            replaced = next_token_log_probs(model, batch)
+        kl = summed_kl(intact, replaced) / len(intact)
     (scale * fvu / max(float(kl), 1e-6) * kl).backward()
     return fvu, float(kl)
 
@@ -102,7 +108,6 @@ def train_output_maps(
         torch.optim.Adam(list(maps.bias), lr=cfg.lr),
     ]
     groups = [batches[i : i + cfg.batches_per_step] for i in range(0, len(batches), cfg.batches_per_step)][: cfg.max_steps]
-    autocast = torch.autocast(model.device.type, dtype=torch.bfloat16) if cfg.autocast else nullcontext()
     steps: list[MapStep] = []
     validated: dict[int, float] = {}
     tokens = 0
@@ -119,8 +124,7 @@ def train_output_maps(
             optimizer.zero_grad()
             optimizer.param_groups[0]["lr"] = lr
         group = groups[step]
-        with autocast:
-            losses = [layer_fvus(model, ablation, batch, 1 / len(group)) for batch in group]
+        losses = [backward_batch(model, ablation, batch, 1 / len(group), cfg.autocast) for batch in group]
         fvu, kl = (sum(values) / len(group) for values in zip(*losses))
         if not math.isfinite(fvu + kl):
             raise ValueError(f"The loss is not finite at step {step}: fvu {fvu}, kl {kl}")

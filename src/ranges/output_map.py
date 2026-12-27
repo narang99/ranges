@@ -40,7 +40,10 @@ class OutputMaps(nn.Module):
     @classmethod
     def load(cls, path: Path, device: str | torch.device) -> "OutputMaps":
         tensors = load_file(str(required(path)), device=str(device))
-        maps = cls(tensors["layers"].tolist(), tensors["bias"].shape[-1]).to(device)
+        n_layers, d_model = tensors["bias"].shape
+        # Files from before the refactor of 2026-12-28 have no `layers`. They always covered every layer from 0.
+        layers = tensors["layers"].tolist() if "layers" in tensors else list(range(n_layers))
+        maps = cls(layers, d_model).to(device)
         with torch.no_grad():
             for row in range(len(maps.layers)):
                 maps.weight[row].copy_(tensors["weight"][row])

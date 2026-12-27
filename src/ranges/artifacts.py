@@ -7,6 +7,8 @@ Large outputs (calibrations, gates, maps) go to `runs/<run_id>/`, which is gitig
 import json
 from pathlib import Path
 
+RUNS = Path("runs")
+
 
 def required(path: Path) -> Path:
     """`path`, or an error that says where to look for the command that writes it."""

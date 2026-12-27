@@ -21,8 +21,10 @@ Both read only result files. This table says where each part of the post comes f
 - Where two dots fall on one spot, the dot drawn later hides the other:
   - attention swap, 8B: on HumanEval+ the purple dot (72) covers most of the blue one (73).
   - OVERLAPS_SMALL
-- The 8B swap figure uses the flexible GSM8K score for every marker, because the swap run scored only that. Its
-  learned-band GSM8K count (195) is the swap run's own plain run, against 197 strict in the benchmark run.
+- The 8B swap figure mixes baselines. Intact, p5/p95 and the learned band come from the benchmark runs, except the
+  learned band on GSM8K: that count (195, flexible) is the swap run's own plain run, against 197 strict in the
+  benchmark run. GSM8K uses the flexible score for every marker, because the swap run scored only that.
+  The 0.6B swap run in `numbers.md` takes all its baselines from its own run.
 
 ## Not regenerated
 

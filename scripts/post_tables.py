@@ -6,11 +6,14 @@ Writes post/numbers.md, in the order of the post. Each section names the result 
 """
 
 from pathlib import Path
+from typing import NamedTuple
 
 from ranges import post
 from ranges.post import BenchmarkRow, HeldoutScore, Solved
 
 OUT = Path("post/numbers.md")
+SNAPSHOT_EPOCH = 12
+"""The 0.6B snapshot the post quotes: a kept share close to 8B's."""
 
 GOODFIRE = ("GoodFire, Qwen3.6-35B-A3B", "p5/p95", "11.2%", "0.162", "+0.091")
 """Quoted from GoodFire's post (expert neurons only, 8.4M tokens of web text). Not measured here."""
@@ -34,8 +37,8 @@ def change(value: float) -> str:
     return f"{value:+.3f}"
 
 
-def lost(intact: Solved, arm: Solved) -> str:
-    """The share of the intact model's solved count that the arm no longer reaches."""
+def net_drop(intact: Solved, arm: Solved) -> str:
+    """The drop in solved count as a share of the intact count. Problems the arm newly solves offset lost ones."""
     return f"{100 * (intact.solved - arm.solved) / intact.solved:.0f}%"
 
 
@@ -86,61 +89,63 @@ def results(scores: Heldout) -> str:
         ],
     ]
     python_positions = (scores.large_python[large_learned].positions, scores.small_python[small_learned].positions)
-    snapshot = post.snapshot_heldout(post.SMALL / "heldout-snapshots" / "heldout.json", "wikitext")[12]
+    snapshot = post.snapshot_heldout(post.SMALL / "heldout-snapshots" / "heldout.json", "wikitext")[SNAPSHOT_EPOCH]
     return (
         "## Results: the learned band on both models\n\n"
         + table(["", "Qwen3-8B", "Qwen3-0.6B"], rows)
         + f"\nPython positions: {python_positions[0]:,} for 8B, {python_positions[1]:,} for 0.6B. "
+        "Both are CodeParrot excerpts from one file, but not the same excerpts: 8B read the first 8,000 tokens of an "
+        "earlier copy, 0.6B reads 24,000 tokens built by `scripts/prepare_text.py`. "
         "The 8B training text had Python in it; the 0.6B training text had none.\n\n"
-        f"0.6B snapshot at epoch 12 of 30: kept {share(snapshot.kept_share)}, WikiText KL {nats(snapshot.kl)}.\n"
+        f"0.6B snapshot at epoch {SNAPSHOT_EPOCH} of 30: kept {share(snapshot.kept_share)}, WikiText KL {nats(snapshot.kl)}.\n"
     )
 
 
-def benchmark_counts() -> tuple[str, dict]:
+class ByModel(NamedTuple):
+    """One benchmark's solved counts per arm, for each model."""
+
+    large: dict[str, Solved]
+    small: dict[str, Solved]
+
+
+def benchmark_counts() -> tuple[str, dict[str, ByModel]]:
     rows = post.MULTIPLE_CHOICE + post.WRITTEN
-    small_folders, small_arms = [post.SMALL / "benchmarks"], post.SMALL_ARMS
-    large_arms = post.LARGE_ARMS
+    small_arms, large_arms = post.SMALL_ARMS, post.LARGE_ARMS
     lines, solved = [], {}
     for row in rows:
-        large, small = post.solved(post.LARGE_BENCHMARKS, row), post.solved(small_folders, row)
-        solved[row.label] = (large, small)
-        if large["intact"].items != small["intact"].items:
+        by_model = ByModel(post.solved(post.LARGE_BENCHMARKS, row), post.solved([post.SMALL / "benchmarks"], row))
+        solved[row.label] = by_model
+        if by_model.large["intact"].items != by_model.small["intact"].items:
             raise ValueError(f"{row.label}: 8B and 0.6B scored different numbers of items")
         lines.append(
-            [row.label, f"{large['intact'].items:,}"]
-            + [str(large[arm].solved) for arm in ("intact", large_arms.fixed, large_arms.learned)]
-            + [str(small[arm].solved) for arm in ("intact", small_arms.fixed, small_arms.learned)]
+            [row.label, f"{by_model.large['intact'].items:,}"]
+            + [str(by_model.large[arm].solved) for arm in ("intact", large_arms.fixed, large_arms.learned)]
+            + [str(by_model.small[arm].solved) for arm in ("intact", small_arms.fixed, small_arms.learned)]
         )
     header = ["", "Items", "8B intact", "8B p5/p95", "8B learned", "0.6B intact", "0.6B p5/p95", "0.6B learned"]
     return "## Benchmark counts, Qwen3-8B and Qwen3-0.6B\n\nProblems solved.\n\n" + table(header, lines), solved
 
 
-def benchmark_bullets(solved: dict) -> str:
-    """The claims under the benchmark figure."""
-    choice = [row.label for row in post.MULTIPLE_CHOICE]
+def kept_fraction(counts: dict[str, Solved], learned: str) -> float:
+    """The learned band's solved count over the intact model's."""
+    return counts[learned].solved / counts["intact"].solved
 
-    def worst(model: int) -> str:
-        arm = (post.LARGE_ARMS, post.SMALL_ARMS)[model].learned
-        losses = [
-            (by[model]["intact"].solved - by[model][arm].solved) / by[model]["intact"].solved
-            for label, by in solved.items()
-            if label in choice
-        ]
-        return f"{100 * max(losses):.0f}%"
 
+def benchmark_bullets(solved: dict[str, ByModel]) -> str:
+    """The claims under the benchmark figure. Drops are net: newly solved problems offset lost ones."""
+    large, small = post.LARGE_ARMS.learned, post.SMALL_ARMS.learned
+    choice = [solved[row.label] for row in post.MULTIPLE_CHOICE]
+    worst_large = max(1 - kept_fraction(by.large, large) for by in choice)
+    worst_small = max(1 - kept_fraction(by.small, small) for by in choice)
+    better = all(kept_fraction(by.large, large) >= kept_fraction(by.small, small) for by in solved.values())
     gsm8k = solved["GSM8K"]
-    better = all(
-        (by[0][post.LARGE_ARMS.learned].solved / by[0]["intact"].solved)
-        >= (by[1][post.SMALL_ARMS.learned].solved / by[1]["intact"].solved)
-        for by in solved.values()
-    )
     return (
         "### Claims under the benchmark figure\n\n"
-        f"- The learned band keeps a larger share of the intact model's solved problems on 8B on every benchmark: {better}.\n"
-        f"- Multiple choice, largest loss of the learned band: {worst(0)} on 8B, {worst(1)} on 0.6B.\n"
-        f"- GSM8K (strict), share of the intact model's solved problems lost: "
-        f"{lost(gsm8k[0]['intact'], gsm8k[0][post.LARGE_ARMS.learned])} on 8B, "
-        f"{lost(gsm8k[1]['intact'], gsm8k[1][post.SMALL_ARMS.learned])} on 0.6B.\n"
+        f"- 8B keeps a larger share of the intact model's solved count than 0.6B on every benchmark: {better}.\n"
+        f"- Multiple choice, largest net drop of the learned band: {100 * worst_large:.0f}% on 8B, "
+        f"{100 * worst_small:.0f}% on 0.6B.\n"
+        f"- GSM8K (strict), net drop in solved count: {net_drop(gsm8k.large['intact'], gsm8k.large[large])} on 8B, "
+        f"{net_drop(gsm8k.small['intact'], gsm8k.small[small])} on 0.6B.\n"
     )
 
 

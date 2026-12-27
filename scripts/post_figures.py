@@ -99,7 +99,11 @@ def benchmarks_solved() -> Path:
 
 
 def attention_swap_8b() -> Path:
-    """GSM8K is flexible for every marker. Its learned-band count is the swap run's own plain run, as the swap baseline."""
+    """Mixed baselines, as in the post:
+    - intact and p5/p95 come from the benchmark runs, and so does the learned band except on GSM8K;
+    - the learned band's GSM8K count comes from the swap run's own plain run (eager attention, its own batch size);
+    - GSM8K uses the flexible score for every marker, because the swap run scored only that.
+    """
     rows, folders, arms = post.SWAP_ROWS, post.LARGE_BENCHMARKS, post.LARGE_ARMS
     swap_folder = post.LARGE / "attention-swap"
     learned = counts(folders, rows, arms.learned)
