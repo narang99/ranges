@@ -176,6 +176,7 @@ def main() -> None:
     (out.parent / f"{args.mode}_config.json").write_text(cfg.model_dump_json(indent=1) + "\n")
     done = {json.loads(line)["name"] for line in out.read_text().splitlines()} if out.exists() else set()
     runner = Runner(cfg)
+    runner.patterns.installed().__enter__()  # for the whole process
     todo = problems(runner)
     print(f"[start] {args.mode} tag={cfg.tag} arms={len(arms)} chunk={cfg.chunk_size} problems={len(todo)} done={len(done)}", flush=True)
     solved = {a.name: 0 for a in arms}
