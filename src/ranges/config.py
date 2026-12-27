@@ -105,13 +105,6 @@ def load_run_config[Config: RunConfig](config_class: type[Config], argv: Sequenc
 
 class PolesRunConfig(RunConfig):
     text: TextSample
-    percentile_step: float | None = Field(
-        0.5,
-        gt=0,
-        le=50,
-        description="Also save each neuron's value every this many percentile points, p0 to p100, so learned "
-        "thresholds can be read as percentiles. None: skip.",
-    )
 
 
 class BandTraining(Section):

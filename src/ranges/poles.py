@@ -55,26 +55,3 @@ def quantiles_per_neuron(
         chunk = activations[:, start : start + NEURON_CHUNK].to(device).float()
         out[:, start : start + NEURON_CHUNK] = chunk.sort(0).values[ranks].cpu()
     return out
-
-
-def percentile_levels(step: float) -> Float[Tensor, " level"]:
-    """0, step, 2 * step, ..., 100."""
-    return torch.linspace(0, 100, round(100 / step) + 1)
-
-
-def percentile_from_grid(
-    levels: Float[Tensor, " level"], grid: Float[Tensor, "level neuron"], values: Float[Tensor, "row neuron"]
-) -> Float[Tensor, "row neuron"]:
-    """Read each value as a percentile of its neuron, interpolating linearly between grid points.
-
-    - `grid[i, n]` is neuron n's value at percentile `levels[i]`: one layer of `percentiles.safetensors`.
-    - Values below the p0 point read as 0, and values above the p100 point as 100.
-    - Where grid points tie (a neuron with repeated values), the lowest tied level is used.
-    """
-    points = grid.T.contiguous().float()
-    wanted = values.T.contiguous().float()
-    upper = torch.searchsorted(points, wanted, side="left").clamp(1, len(levels) - 1)
-    lower = upper - 1
-    value_below, value_above = points.gather(1, lower), points.gather(1, upper)
-    share = ((wanted - value_below) / (value_above - value_below).clamp(min=1e-12)).clamp(0, 1)
-    return (levels[lower] + share * (levels[upper] - levels[lower])).T

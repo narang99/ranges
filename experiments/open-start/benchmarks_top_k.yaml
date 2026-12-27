@@ -1,0 +1,12 @@
+# One number of the comparison table: HumanEval (first 92) of top-300 with median fill, the untrained top-k arm.
+# The same problems and batch size as benchmarks.yaml.
+run_id: benchmarks-top-k
+results_dir: experiments/open-start/results
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+top_k:
+  - {name: top-300 median, k: 300, medians: runs/qwen3-0.6b-poles/thresholds.safetensors}
+benchmarks:
+  - {kind: humaneval, problems: data/humaneval_first92.jsonl, batch_size: 12, max_new_tokens: 512}
