@@ -3,7 +3,8 @@
     python experiments/qwen3-sentiment-direction/attention-layer-noising/run.py \
         --config experiments/qwen3-sentiment-direction/attention-layer-noising/config.yaml --mode generate
 
-- Arms: `intact` (no patch), `gated` (the gated model answers), `all` (every layer patched), `L0` ... `L27`.
+- Arms: `intact` (no patch), `gated` (the gated model answers), `all` (every layer patched), `L0` ... `L27`,
+  and `L17H3` style arms that patch one head of one layer.
 - A patched layer takes all 16 heads' softmax weights from the gated model. Values still come from the intact model.
 - The gated model reads the same text as each arm's row at every step, so the donor patterns always belong to what the
   arm has written so far. Both models are the same weights; the gate is a set of forward hooks.
@@ -33,7 +34,7 @@ from transformers import DynamicCache
 from transformers.cache_utils import Cache
 
 from ranges.ablation import MeanAblation, load_poles
-from ranges.attention_patching import AttentionPatterns, copy_prompt, preallocated_cache, rows_by_layer
+from ranges.attention_patching import AttentionPatterns, copy_prompt, head_masks, preallocated_cache
 from ranges.benchmarks import gsm8k
 from ranges.config import Qwen3Model
 from ranges.models import adapter_for
@@ -42,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import attention_patterns as ap  # noqa: E402  (the shared prompt builder of the earlier attention runs)
 
 NUM_LAYERS = 28
+NUM_HEADS = 16
 
 
 class NoisingConfig(BaseModel):
@@ -62,7 +64,16 @@ class NoisingConfig(BaseModel):
 class Arm(BaseModel):
     name: str
     patched_layers: tuple[int, ...]
+    heads: tuple[int, ...] | None = None  # None: every head of the patched layers
     gated_speaks: bool = False
+
+    @property
+    def patch(self) -> dict[int, tuple[int, ...] | None]:
+        return {layer: self.heads for layer in self.patched_layers}
+
+
+def masks(arms: list[Arm]):
+    return head_masks([a.patch for a in arms], NUM_LAYERS, NUM_HEADS, "cuda")
 
 
 def parse_arm(name: str) -> Arm:
@@ -72,15 +83,21 @@ def parse_arm(name: str) -> Arm:
         return Arm(name=name, patched_layers=(), gated_speaks=True)
     if name == "all":
         return Arm(name=name, patched_layers=tuple(range(NUM_LAYERS)))
-    assert name.startswith("L") and 0 <= int(name[1:]) < NUM_LAYERS, f"unknown arm {name}"
-    return Arm(name=name, patched_layers=(int(name[1:]),))
+    layer, _, head = name.removeprefix("L").partition("H")
+    assert name.startswith("L") and 0 <= int(layer) < NUM_LAYERS and (not head or 0 <= int(head) < NUM_HEADS), f"unknown arm {name}"
+    return Arm(name=name, patched_layers=(int(layer),), heads=(int(head),) if head else None)
 
 
 def expand_arms(names: list[str]) -> list[Arm]:
-    """`layers` stands for L0 ... L27."""
+    """`layers` stands for L0 ... L27; `headsN` for LNH0 ... LNH15, each head of layer N alone."""
     out = []
     for name in names:
-        out += [parse_arm(f"L{k}") for k in range(NUM_LAYERS)] if name == "layers" else [parse_arm(name)]
+        if name == "layers":
+            out += [parse_arm(f"L{k}") for k in range(NUM_LAYERS)]
+        elif name.startswith("heads"):
+            out += [parse_arm(f"L{name.removeprefix('heads')}H{h}") for h in range(NUM_HEADS)]
+        else:
+            out.append(parse_arm(name))
     return out
 
 
@@ -106,7 +123,7 @@ class Runner:
     @torch.no_grad()
     def generate(self, prompt: list[int], arms: list[Arm]) -> list[str]:
         rows = len(arms)
-        patched = rows_by_layer([a.patched_layers for a in arms], NUM_LAYERS, "cuda")
+        patched = masks(arms)
         gated_speaks = torch.tensor([a.gated_speaks for a in arms], device="cuda")
         ids = torch.tensor([prompt], device="cuda")
         capacity = len(prompt) + self.cfg.max_new_tokens
@@ -139,13 +156,14 @@ class Runner:
     def prompt_pass(self, ids, arms: list[Arm], donor, capacity: int) -> tuple[torch.Tensor, Cache]:
         """The intact model reads the prompt once per distinct patch, at batch size 1, copied into each row that uses it."""
         logits, cache = [None] * len(arms), None
-        for layers in dict.fromkeys(a.patched_layers for a in arms):
+        for key in dict.fromkeys((a.patched_layers, a.heads) for a in arms):
             single = DynamicCache()
-            with self.patterns.patch(donor, rows_by_layer([layers], NUM_LAYERS, "cuda")):
+            same = [a for a in arms if (a.patched_layers, a.heads) == key]
+            with self.patterns.patch(donor, masks(same[:1])):
                 single_logits = self.step(False, ids, single)
             cache = cache or preallocated_cache(single, len(arms), capacity)
             for row, arm in enumerate(arms):
-                if arm.patched_layers == layers:
+                if (arm.patched_layers, arm.heads) == key:
                     copy_prompt(cache, row, single)
                     logits[row] = single_logits
         return torch.cat(logits), cache
@@ -164,7 +182,7 @@ class Runner:
         # Kept on the GPU (4 GB for a 1,500-token text): moving it through host memory made each problem take ~110 s.
         with self.patterns.record() as donor:
             gated_sum = float(summed(self.step(True, tokens, None, keep))[0])
-        patched = rows_by_layer([a.patched_layers for a in arms], NUM_LAYERS, "cuda")
+        patched = masks(arms)
         with self.patterns.patch(donor, patched):
             sums = summed(self.step(False, tokens.expand(len(arms), -1), None, keep)).tolist()
         return [(gated_sum if a.gated_speaks else s, len(targets)) for a, s in zip(arms, sums)]

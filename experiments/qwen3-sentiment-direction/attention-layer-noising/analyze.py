@@ -103,9 +103,9 @@ def overlap(right: dict[str, dict[str, bool]], names: list[str], ranked: list[st
 
 
 def plot(solved: dict[str, int], total: int) -> None:
-    fig, ax = plt.subplots(figsize=(9, 3.6))
+    fig, ax = plt.subplots(figsize=(9, 4.2))
     ax.bar(range(28), [solved[a] for a in LAYERS], color="#4C78A8", width=0.75, label="intact + gated patterns in one layer")
-    for arm, color, style in [("intact", "#333333", "-"), ("all", "#E45756", "--"), ("gated", "#F58518", ":")]:
+    for arm, color, style in [("intact", "#333333", "-"), ("all", "#E45756", "--"), ("gated", "#F58518", (0, (1, 3)))]:
         label = {"intact": "intact", "all": "intact + gated patterns in all layers", "gated": "gated model"}[arm]
         ax.axhline(solved[arm], color=color, linestyle=style, linewidth=1.5, label=f"{label} ({solved[arm]})")
     ax.set_xticks(range(28))
@@ -113,7 +113,7 @@ def plot(solved: dict[str, int], total: int) -> None:
     ax.set_ylabel(f"GSM8K solved (of {total})")
     ax.set_ylim(0, total + 2)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(loc="lower left", fontsize=8, frameon=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8, frameon=False)
     fig.tight_layout()
     fig.savefig(HERE / "solved_by_layer.png", dpi=150)
 

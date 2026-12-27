@@ -1,7 +1,7 @@
 import torch
 from transformers import DynamicCache, Qwen3Config, Qwen3ForCausalLM
 
-from ranges.attention_patching import AttentionPatterns, copy_prompt, preallocated_cache, rows_by_layer
+from ranges.attention_patching import AttentionPatterns, copy_prompt, head_masks, preallocated_cache, rows_by_layer
 
 
 def tiny_qwen3(seed: int) -> Qwen3ForCausalLM:
@@ -145,3 +145,36 @@ def test_patterns_recorded_on_another_device_patch_the_same():
         with patterns.patch(donor_again, rows_by_layer([(0, 1)], 3)):
             again = logits(model, ids)
     assert torch.equal(patched, again)
+
+
+@torch.no_grad()
+def test_head_patch_changes_only_that_head_output():
+    """Patching head 1 of layer 0 must equal a hand-built donor that differs from the model's own only in head 1."""
+    model, donor_model = tiny_qwen3(0), tiny_qwen3(1)
+    ids = torch.randint(0, 128, (1, 10))
+    patterns = AttentionPatterns()
+    with patterns.installed():
+        with patterns.record() as own:
+            plain = logits(model, ids)
+        with patterns.record() as donor:
+            logits(donor_model, ids)
+        mixed = own[0].clone()
+        mixed[:, 1] = donor[0][:, 1]
+        with patterns.patch({0: mixed}, rows_by_layer([(0,)], 3)):
+            by_hand = logits(model, ids)
+        masks = head_masks([{0: (1,)}, {0: None}, {}], 3, 4)
+        with patterns.patch(donor, masks):
+            batch = logits(model, ids.repeat(3, 1))
+        with patterns.patch(donor, rows_by_layer([(0,)], 3)):
+            whole_layer = logits(model, ids)
+    assert torch.allclose(batch[0], by_hand[0], atol=1e-6)
+    assert torch.allclose(batch[1], whole_layer[0], atol=1e-6)
+    assert torch.allclose(batch[2], plain[0], atol=1e-6)
+    assert not torch.allclose(batch[0], plain[0], atol=1e-4)
+
+
+def test_head_masks_mark_chosen_heads():
+    masks = head_masks([{2: (0, 3)}, {2: None, 0: (1,)}, {}], 3, 4)
+    assert sorted(masks) == [0, 2]
+    assert masks[2].tolist() == [[True, False, False, True], [True] * 4, [False] * 4]
+    assert masks[0].tolist() == [[False] * 4, [False, True, False, False], [False] * 4]

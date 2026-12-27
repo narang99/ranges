@@ -31,7 +31,7 @@ class AttentionPatterns:
         self.recorded: dict[int, AttentionWeights] | None = None
         self.record_device: str | None = None
         self.donor: dict[int, AttentionWeights] | None = None
-        self.patched_rows: dict[int, Bool[Tensor, " batch"]] | None = None
+        self.patched_rows: dict[int, Bool[Tensor, " batch"] | Bool[Tensor, "batch head"]] | None = None
 
     def attention(self, module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
         """Eager attention with the query heads grouped by key head, so keys and values are never copied per head.
@@ -50,8 +50,9 @@ class AttentionPatterns:
             self.recorded[layer] = weights if self.record_device is None else weights.to(self.record_device)
         if self.patched_rows is not None and layer in self.patched_rows:
             rows = self.patched_rows[layer].to(weights.device)
+            rows = rows[:, None] if rows.dim() == 1 else rows  # (batch,) patches every head; (batch, head) chosen heads
             # Donor weights may have batch size 1 (one recorded prompt shared by every row); `where` broadcasts it.
-            weights = torch.where(rows[:, None, None, None], self.donor[layer].to(weights.device, weights.dtype), weights)
+            weights = torch.where(rows[:, :, None, None], self.donor[layer].to(weights.device, weights.dtype), weights)
         output = (weights.reshape(batch, key_heads, -1, keys) @ value).view(batch, query_heads, queries, head_dim)
         return output.transpose(1, 2).contiguous(), weights
 
@@ -78,8 +79,11 @@ class AttentionPatterns:
             self.recorded, self.record_device = None, None
 
     @contextmanager
-    def patch(self, donor: dict[int, AttentionWeights], patched_rows: dict[int, Bool[Tensor, " batch"]]) -> Iterator[None]:
-        """In each layer named in `patched_rows`, the rows marked True take the donor's weights for that layer."""
+    def patch(self, donor: dict[int, AttentionWeights], patched_rows: dict[int, Tensor]) -> Iterator[None]:
+        """In each layer named in `patched_rows`, the rows marked True take the donor's weights for that layer.
+
+        A mask of shape (batch,) patches every head of a marked row; (batch, head) patches only the marked heads.
+        """
         missing = set(patched_rows) - set(donor)
         assert not missing, f"no donor weights for layers {sorted(missing)}"
         self.donor, self.patched_rows = donor, patched_rows
@@ -122,6 +126,17 @@ class PreallocatedLayer(DynamicLayer):
 
     def get_seq_length(self) -> int:
         return self.length
+
+
+def head_masks(
+    patched_heads: list[dict[int, tuple[int, ...] | None]], num_layers: int, num_heads: int, device: str | torch.device = "cpu"
+) -> dict[int, Bool[Tensor, "batch head"]]:
+    """`patched_heads[r]` maps each layer patched in row r to its patched heads, or to None for every head."""
+    masks = torch.zeros(num_layers, len(patched_heads), num_heads, dtype=torch.bool)
+    for row, layers in enumerate(patched_heads):
+        for layer, heads in layers.items():
+            masks[layer, row, slice(None) if heads is None else list(heads)] = True
+    return {layer: masks[layer].to(device) for layer in range(num_layers) if masks[layer].any()}
 
 
 def preallocated_cache(source: DynamicCache, rows: int, capacity: int) -> Cache:

@@ -1,0 +1,16 @@
+# Per-head noising in layer 17: the intact model with the gated model's pattern in one head of layer 17.
+#   python experiments/qwen3-sentiment-direction/attention-layer-noising/run.py \
+#       --config experiments/qwen3-sentiment-direction/attention-layer-noising/l17-heads/config.yaml --mode generate
+# Same model, gate, problems, decoding and scoring as ../config.yaml. `L17` (all 16 heads) is the check arm.
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+saved_answers: experiments/qwen3-sentiment-direction/qwen3-0.6b-open-benchmarks/gsm8k_items.json
+out_dir: runs/attention-layer-noising
+tag: l17-heads
+arms: [intact, L17, heads17]  # heads17 = L17H0 ... L17H15
+chunk_size: 9              # 18 arms in two decoding batches
+teacher_chunk_size: 4
+max_new_tokens: 256
