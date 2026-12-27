@@ -1,0 +1,22 @@
+# Held-out WikiText-2 KL and loss change of three top-300 gates (scripts/ablation.py), the same eval as
+# ../../heldout_wikitext.yaml and ../../heldout_wikitext_recon.yaml. Rerun in one pass for the write-up.
+run_id: topk-heldout
+results_dir: experiments/qwen3-sentiment-direction/seed-reproducibility
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+layers: {start: 0}
+top_k:
+  - {name: top-300 zero, k: 300}
+  - {name: top-300 median, k: 300, medians: runs/qwen3-0.6b-poles/thresholds.safetensors}
+  - {name: top-300 trained map, k: 300, correction: runs/qwen3-0.6b-topk300-recon/output_maps.safetensors}
+text:
+  batch_size: 4
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      split: validation
+      tokens: 24000
