@@ -138,6 +138,9 @@ def test_patterns_recorded_on_another_device_patch_the_same():
         with patterns.record("cpu") as donor:
             logits(donor_model, ids)
         assert donor[0].device.type == "cpu"
+        with patterns.record(layers={2}) as only_last:
+            logits(donor_model, ids)
+        assert list(only_last) == [2] and torch.equal(only_last[2].cpu(), donor[2])
         with patterns.patch(donor, rows_by_layer([(0, 1)], 3)):
             patched = logits(model, ids)
         with patterns.record() as donor_again:

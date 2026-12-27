@@ -30,6 +30,7 @@ class AttentionPatterns:
     def __init__(self):
         self.recorded: dict[int, AttentionWeights] | None = None
         self.record_device: str | None = None
+        self.record_layers: set[int] | None = None
         self.donor: dict[int, AttentionWeights] | None = None
         self.patched_rows: dict[int, Bool[Tensor, " batch"] | Bool[Tensor, "batch head"]] | None = None
 
@@ -46,7 +47,7 @@ class AttentionPatterns:
             scores = scores + attention_mask
         weights = torch.nn.functional.softmax(scores, dim=-1, dtype=torch.float32).to(query.dtype)
         layer = module.layer_idx
-        if self.recorded is not None:
+        if self.recorded is not None and (self.record_layers is None or layer in self.record_layers):
             self.recorded[layer] = weights if self.record_device is None else weights.to(self.record_device)
         if self.patched_rows is not None and layer in self.patched_rows:
             rows = self.patched_rows[layer].to(weights.device)
@@ -66,17 +67,17 @@ class AttentionPatterns:
             qwen3.eager_attention_forward = original
 
     @contextmanager
-    def record(self, device: str | None = None) -> Iterator[dict[int, AttentionWeights]]:
+    def record(self, device: str | None = None, layers: set[int] | None = None) -> Iterator[dict[int, AttentionWeights]]:
         """Yields a dict that fills with every layer's weights during the forward passes inside the block.
 
         `device="cpu"` keeps long prompts' weights (28 layers x 16 heads x 1,400^2 floats is 3.5 GB) off the GPU.
-        A patch moves each layer back when it is used.
+        A patch moves each layer back when it is used. `layers` keeps only those layers.
         """
-        self.recorded, self.record_device = {}, device
+        self.recorded, self.record_device, self.record_layers = {}, device, layers
         try:
             yield self.recorded
         finally:
-            self.recorded, self.record_device = None, None
+            self.recorded, self.record_device, self.record_layers = None, None, None
 
     @contextmanager
     def patch(self, donor: dict[int, AttentionWeights], patched_rows: dict[int, Tensor]) -> Iterator[None]:
