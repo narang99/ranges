@@ -10,6 +10,10 @@
   problems that arm got wrong. The reply string is re-tokenized, so its tokens can differ slightly from the ones generated.
   In the L17 arm, layer 17 used the gated pattern, so `gated` here is what that arm attended with.
 - Both models read the same text. Each model's own pattern; nothing patched.
+- `intact` reply: one forward over the whole text, like the teacher pass, `question_patterns.npz` and `pattern_stats.json`.
+- `l17` reply: the prompt alone, then one reply token at a time with the cache, like generation. The gated model's
+  pattern on the question then differs from the one-pass files on some problems: its hard thresholds turn
+  length-dependent float rounding (~1e-5) into different gate decisions (see the README).
 - Queries: every question and reply token. Key columns, in order:
   the first token, then one column per worked example (the sum of its weights), then every question and reply token.
 - Saved as float16 in `runs/attention-layer-noising/l17-heads/full_patterns_<reply>_reply.npz` with keys
@@ -25,6 +29,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
+from transformers import DynamicCache
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -46,6 +51,35 @@ def collapse(pattern: torch.Tensor, starts: list[int], question_start: int) -> t
     bounds = starts[1:] + [question_start]
     columns = [pattern[..., :1]] + [pattern[..., max(a, 1) : b].sum(-1, keepdim=True) for a, b in zip(starts, bounds)]
     return torch.cat(columns + [pattern[..., question_start:]], -1)
+
+
+def one_pass_pattern(runner, gate: bool, ids: list[int]) -> torch.Tensor:
+    """(head, query, key) from one forward over the whole text, as in the teacher pass."""
+    with runner.patterns.record(layers={LAYER}) as recorded:
+        runner.step(gate, torch.tensor([ids], device="cuda"), None)
+    return recorded[LAYER][0].float()
+
+
+def stepwise_pattern(runner, gate: bool, ids: list[int], prompt_length: int) -> torch.Tensor:
+    """(head, query, key) computed the way generation computed it: the prompt alone, then one reply token at a time.
+
+    The gate's hard thresholds make the gated model's state depend on float rounding, which depends on the
+    sequence length of a pass. Only this order reproduces what the donor gave the L17 arm while it wrote the reply.
+    """
+    cache = DynamicCache()
+    with runner.patterns.record(layers={LAYER}) as recorded:
+        runner.step(gate, torch.tensor([ids[:prompt_length]], device="cuda"), cache)
+    rows = [recorded[LAYER][0].float()]
+    for position in range(prompt_length, len(ids)):
+        with runner.patterns.record(layers={LAYER}) as recorded:
+            runner.step(gate, torch.tensor([[ids[position]]], device="cuda"), cache)
+        rows.append(recorded[LAYER][0].float())
+    full = torch.zeros(rows[0].shape[0], len(ids), len(ids), device="cuda")
+    full[:, :prompt_length, :prompt_length] = rows[0]
+    for offset, row in enumerate(rows[1:]):
+        query = prompt_length + offset
+        full[:, query, : query + 1] = row[:, 0]
+    return full
 
 
 @torch.no_grad()
@@ -79,11 +113,11 @@ def main() -> None:
                 ids = row["ids"]
             pieces = tokenizer.convert_ids_to_tokens(ids)
             starts = example_starts(pieces, first)
-            tokens = torch.tensor([ids], device="cuda")
             for model, gate in [("intact", False), ("gated", True)]:
-                with runner.patterns.record(layers={LAYER}) as recorded:
-                    runner.step(gate, tokens, None)
-                pattern = recorded[LAYER][0, :, first:].float()
+                if args.reply == "l17":
+                    pattern = stepwise_pattern(runner, gate, ids, answer)[:, first:]
+                else:
+                    pattern = one_pass_pattern(runner, gate, ids)[:, first:]
                 saved[f"{row['name']}/{model}"] = collapse(pattern, starts, first).half().cpu().numpy()
             saved[f"{row['name']}/tokens"] = np.array(pieces[first:])
             saved[f"{row['name']}/n_question"] = np.array(answer - first)
