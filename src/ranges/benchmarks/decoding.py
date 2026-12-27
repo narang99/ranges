@@ -7,7 +7,13 @@ batch can still change a reply: rounding differs, and near-ties flip. Compare ar
 import torch
 from jaxtyping import Int
 from torch import Tensor
-from transformers import PreTrainedModel, PreTrainedTokenizerBase, StoppingCriteria, StoppingCriteriaList
+from transformers import (
+    LogitsProcessorList,
+    PreTrainedModel,
+    PreTrainedTokenizerBase,
+    StoppingCriteria,
+    StoppingCriteriaList,
+)
 
 from ..batching import Batch, batches, longest_first, map_rows
 
@@ -44,9 +50,17 @@ def end_token_ids(tokenizer: PreTrainedTokenizerBase) -> list[int]:
 
 
 def batch_replies(
-    model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, batch: Batch, max_new_tokens: int, stops: list[str]
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    batch: Batch,
+    max_new_tokens: int,
+    stops: list[str],
+    logits_processor: LogitsProcessorList | None = None,
 ) -> list[str]:
-    """Greedy replies of one left-padded batch, without end tokens and cut at the first stop string."""
+    """Greedy replies of one left-padded batch, without end tokens and cut at the first stop string.
+
+    `logits_processor` may change the scores before each greedy pick (`ranges.attention_swap` uses this).
+    """
     prompt_width = batch.input_ids.shape[1]
     end_tokens = end_token_ids(tokenizer)
     out = model.generate(
@@ -57,6 +71,7 @@ def batch_replies(
         pad_token_id=tokenizer.pad_token_id,
         eos_token_id=end_tokens,
         stopping_criteria=StoppingCriteriaList([StopOnStrings(tokenizer, prompt_width, stops)]),
+        logits_processor=logits_processor,
     )
     written = [[token for token in row if token not in end_tokens] for row in out[:, prompt_width:].tolist()]
     return [cut_at_stop(tokenizer.decode(tokens), stops) for tokens in written]

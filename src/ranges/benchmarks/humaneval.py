@@ -10,12 +10,11 @@
 import json
 from pathlib import Path
 
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase
 
 from ..config import HumanEval
-from .base import ItemScores, encode, subsample
+from .base import GenerationBenchmark, ItemScores, encode, subsample
 from .code_execution import pass_each
-from .decoding import greedy_replies
 
 STOP_STRINGS = ["\ndef ", "\nclass ", "\nif __name__", "\nprint(", "\n#"]
 
@@ -28,22 +27,19 @@ def program(problem: dict, completion: str) -> str:
     return f"{problem['prompt']}{completion}\n\n{problem['test']}\ncheck({problem['entry_point']})\n"
 
 
-class HumanEvalBenchmark:
+class HumanEvalBenchmark(GenerationBenchmark):
     name = "humaneval"
+    stops = STOP_STRINGS
 
     def __init__(self, cfg: HumanEval):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.problems: list[dict] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         self.problems = subsample(load_problems(self.cfg.problems), self.cfg.n_items, self.cfg.seed)
         self.prompts = [encode(tokenizer, p["prompt"]) for p in self.problems]
         print(f"[humaneval] {len(self.problems)} problems from {self.cfg.problems}")
 
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        completions = greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, STOP_STRINGS)
-        return ItemScores(
-            metrics={"pass": pass_each([program(p, c) for p, c in zip(self.problems, completions)], self.cfg.test_timeout)},
-            samples=completions,
-        )
+    def score(self, completions: list[str]) -> ItemScores:
+        programs = [program(p, c) for p, c in zip(self.problems, completions, strict=True)]
+        return ItemScores(metrics={"pass": pass_each(programs, self.cfg.test_timeout)}, samples=completions)

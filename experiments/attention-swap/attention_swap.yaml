@@ -1,0 +1,18 @@
+# The learned band with the intact model's attention patterns, on the written-answer benchmarks of the post.
+# Batch sizes are half those of experiments/open-start/benchmarks.yaml: a swap runs two copies of each batch.
+run_id: attention-swap
+results_dir: experiments/attention-swap/results
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+bands:
+  - name: learned band
+    thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+running: learned band
+benchmarks:
+  - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
+  - {kind: math500, batch_size: 24, max_new_tokens: 1024}
+  - {kind: mbpp_plus, batch_size: 16, max_new_tokens: 512}
+  - {kind: cruxeval_output, batch_size: 32, max_new_tokens: 128}
+  - {kind: humaneval_plus, batch_size: 16, max_new_tokens: 512}

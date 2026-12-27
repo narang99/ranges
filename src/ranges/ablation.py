@@ -17,11 +17,12 @@ from transformers import PreTrainedModel
 
 from .batching import TokenMask
 from .config import BandArm, EvaluationConfig, TopKArm, Writer
-from .model import Activations, rewritten_activations, rewritten_outputs, writer_projection
+from .model import Activations, Residual, rewritten_activations, rewritten_outputs, writer_projection
 from .output_map import OutputMaps
 from .thresholds import Bands, PerLayerNeuron, load_bands, load_poles
 
 CellMask = Bool[Tensor, "batch seq neuron"]
+RowMask = Bool[Tensor, " batch"]
 PerNeuron = Float[Tensor, " neuron"]
 
 
@@ -65,9 +66,13 @@ class Ablation(ABC):
         """`row` is the position of the layer in `layers`."""
 
     @contextmanager
-    def applied(self, model: PreTrainedModel, count: KeptCount | None = None) -> Iterator[None]:
+    def applied(self, model: PreTrainedModel, count: KeptCount | None = None, rows: RowMask | None = None) -> Iterator[None]:
+        """With `rows`, only those rows of the batch are ablated (`ranges.attention_swap`)."""
+
         def rewrite(values: Activations, row: int) -> Activations:
             replaced = self.replaced_cells(values, row)
+            if rows is not None:
+                replaced = replaced & rows[:, None, None]
             if count is not None:
                 count.add(self.layers[row], ~replaced)
             return torch.where(replaced, self.replacement[row].to(values.dtype), values)
@@ -106,11 +111,15 @@ class TopKAblation(Ablation):
         return outside_top_k(values, self.k)
 
     @contextmanager
-    def applied(self, model: PreTrainedModel, count: KeptCount | None = None) -> Iterator[None]:
+    def applied(self, model: PreTrainedModel, count: KeptCount | None = None, rows: RowMask | None = None) -> Iterator[None]:
+        def mapped(output: Residual, row: int) -> Residual:
+            changed = self.output_map.apply_to(output, row)
+            return changed if rows is None else torch.where(rows[:, None, None], changed, output)
+
         with ExitStack() as stack:
-            stack.enter_context(super().applied(model, count))
+            stack.enter_context(super().applied(model, count, rows))
             if self.output_map is not None:
-                stack.enter_context(rewritten_outputs(model, self.writer, self.layers, self.output_map.apply_to))
+                stack.enter_context(rewritten_outputs(model, self.writer, self.layers, mapped))
             yield
 
 

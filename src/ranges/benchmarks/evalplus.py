@@ -9,12 +9,11 @@
 """
 
 from datasets import load_dataset
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase
 
 from ..config import HumanEvalPlus, MbppPlus
-from .base import ItemScores, encode, subsample
+from .base import GenerationBenchmark, ItemScores, encode, subsample
 from .code_execution import before_fence, pass_each
-from .decoding import greedy_replies
 from .humaneval import STOP_STRINGS as HUMANEVAL_STOPS
 from .humaneval import program as humaneval_program
 
@@ -42,13 +41,13 @@ def code_scores(base: list[str], plus: list[str], unfenced: list[str], completio
     )
 
 
-class HumanEvalPlusBenchmark:
+class HumanEvalPlusBenchmark(GenerationBenchmark):
     name = "humaneval_plus"
+    stops = HUMANEVAL_STOPS
 
     def __init__(self, cfg: HumanEvalPlus):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.problems: list[dict] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         path, revision = HUMANEVAL_PLUS
@@ -68,19 +67,14 @@ class HumanEvalPlusBenchmark:
             timeout=self.cfg.test_timeout,
         )
 
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        return self.score(
-            greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, HUMANEVAL_STOPS)
-        )
 
-
-class MbppPlusBenchmark:
+class MbppPlusBenchmark(GenerationBenchmark):
     name = "mbpp_plus"
+    stops = MBPP_STOPS
 
     def __init__(self, cfg: MbppPlus):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.problems: list[dict] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         path, revision = MBPP_PLUS
@@ -96,9 +90,4 @@ class MbppPlusBenchmark:
             unfenced=[mbpp_program(before_fence(c), p["test_imports"], p["test"]) for p, c in pairs],
             completions=completions,
             timeout=self.cfg.test_timeout,
-        )
-
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        return self.score(
-            greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, MBPP_STOPS)
         )

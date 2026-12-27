@@ -11,11 +11,10 @@
 import re
 
 from datasets import load_dataset
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase
 
 from ..config import Math500
-from .base import ItemScores, encode, subsample
-from .decoding import greedy_replies
+from .base import GenerationBenchmark, ItemScores, encode, subsample
 
 DATASET = ("HuggingFaceH4/MATH-500", "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be")
 STOP_STRINGS = ["Problem:"]
@@ -93,13 +92,13 @@ def same_mathematics(predicted: str, expected: str) -> bool:
     return bool(verify(parse(f"${expected}$"), parse(f"${predicted}$")))
 
 
-class Math500Benchmark:
+class Math500Benchmark(GenerationBenchmark):
     name = "math500"
+    stops = STOP_STRINGS
 
     def __init__(self, cfg: Math500):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.rows: list[dict] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         path, revision = DATASET
@@ -111,8 +110,3 @@ class Math500Benchmark:
         answers = [final_answer(reply) for reply in replies]
         correct = [a is not None and same_mathematics(a, row["answer"]) for a, row in zip(answers, self.rows, strict=True)]
         return ItemScores(metrics={"correct": correct, "finished": [a is not None for a in answers]}, samples=replies)
-
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        return self.score(
-            greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, STOP_STRINGS)
-        )

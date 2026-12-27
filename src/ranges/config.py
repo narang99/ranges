@@ -309,3 +309,22 @@ class BenchmarkRunConfig(EvaluationConfig):
         description="Run only the benchmarks of these names (e.g. `gsm8k`, `arc_easy`). The results join the other "
         "benchmarks of the run in one benchmarks.json, so one long run can be split.",
     )
+
+
+class AttentionSwapRunConfig(EvaluationConfig):
+    """Generation benchmarks where the `running` arm reads with the `donor` arm's attention patterns.
+
+    See `ranges.attention_swap`. Each benchmark also scores the intact model and the running arm with its own patterns,
+    with eager attention and the same batches, as the baselines.
+    """
+
+    benchmarks: list[BenchmarkConfig] = Field(min_length=1, description="Generation benchmarks only.")
+    running: str = Field(description="The arm that picks the tokens, by name.")
+    donor: str | None = Field(None, description="The arm whose patterns are borrowed, by name. None: the intact model.")
+
+    @model_validator(mode="after")
+    def check_swap_arms(self) -> "AttentionSwapRunConfig":
+        names = {arm.name for arm in [*self.bands, *self.top_k]}
+        if missing := {self.running, self.donor} - names - {None}:
+            raise ValueError(f"No arm named {sorted(missing)}")
+        return self

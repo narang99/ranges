@@ -9,11 +9,10 @@
 import ast
 
 from datasets import load_dataset
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase
 
 from ..config import CruxEvalOutput
-from .base import ItemScores, encode, subsample
-from .decoding import greedy_replies
+from .base import GenerationBenchmark, ItemScores, encode, subsample
 
 DATASET = ("cruxeval-org/cruxeval", "b96af0450242eb4da433032b90998f25588a5d0f")
 STOP_STRINGS = ["[/ANSWER]", "[PYTHON]"]
@@ -61,13 +60,13 @@ def same_literal(predicted: str, expected: str) -> bool:
         return predicted == expected
 
 
-class CruxEvalOutputBenchmark:
+class CruxEvalOutputBenchmark(GenerationBenchmark):
     name = "cruxeval_output"
+    stops = STOP_STRINGS
 
     def __init__(self, cfg: CruxEvalOutput):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.rows: list[dict] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         path, revision = DATASET
@@ -81,8 +80,3 @@ class CruxEvalOutputBenchmark:
             for reply, row in zip(replies, self.rows, strict=True)
         ]
         return ItemScores(metrics={"correct": correct}, samples=replies)
-
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        return self.score(
-            greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, STOP_STRINGS)
-        )

@@ -29,11 +29,10 @@ import random
 import re
 
 from datasets import load_dataset
-from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase
 
 from ..config import Gsm8k
-from .base import ItemScores, encode, subsample
-from .decoding import greedy_replies
+from .base import GenerationBenchmark, ItemScores, encode, subsample
 
 STOP_STRINGS = ["Question:", "</s>", "<|im_end|>"]
 STRICT = re.compile(r"#### (\-?[0-9\.\,]+)")
@@ -83,13 +82,13 @@ def few_shot_prefix(train: list[dict], shots: int, seed: int) -> str:
     return "".join(f"Question: {e['question']}\nAnswer: {e['answer']}\n\n" for e in examples)
 
 
-class Gsm8kBenchmark:
+class Gsm8kBenchmark(GenerationBenchmark):
     name = "gsm8k"
+    stops = STOP_STRINGS
 
     def __init__(self, cfg: Gsm8k):
-        self.cfg = cfg
+        super().__init__(cfg)
         self.targets: list[str] = []
-        self.prompts: list[list[int]] = []
 
     def prepare(self, tokenizer: PreTrainedTokenizerBase) -> None:
         train = list(load_dataset("openai/gsm8k", "main", split="train"))
@@ -99,12 +98,12 @@ class Gsm8kBenchmark:
         self.prompts = [encode(tokenizer, f"{prefix}Question: {row['question']}\nAnswer:") for row in test]
         print(f"[gsm8k] {len(test)} items, prompts up to {max(len(p) for p in self.prompts)} tokens")
 
-    def evaluate(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase) -> ItemScores:
-        replies = greedy_replies(model, tokenizer, self.prompts, self.cfg.max_new_tokens, self.cfg.batch_size, STOP_STRINGS)
+    def score(self, replies: list[str]) -> ItemScores:
+        pairs = list(zip(replies, self.targets, strict=True))
         return ItemScores(
             metrics={
-                "strict": [strict_answer(r) == t for r, t in zip(replies, self.targets)],
-                "flexible": [flexible_answer(r) == t for r, t in zip(replies, self.targets)],
+                "strict": [strict_answer(reply) == answer for reply, answer in pairs],
+                "flexible": [flexible_answer(reply) == answer for reply, answer in pairs],
             },
             samples=replies,
         )

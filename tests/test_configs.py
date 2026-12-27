@@ -6,6 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from ranges.config import (
+    AttentionSwapRunConfig,
     BandArm,
     BandTrainingRunConfig,
     BenchmarkRunConfig,
@@ -23,6 +24,7 @@ CONFIG_OF_PREFIX = {
     "train_map": OutputMapRunConfig,
     "heldout": HeldoutRunConfig,
     "benchmarks": BenchmarkRunConfig,
+    "attention_swap": AttentionSwapRunConfig,
 }
 CONFIGS = sorted(Path("experiments").glob("*/*.yaml"))
 
