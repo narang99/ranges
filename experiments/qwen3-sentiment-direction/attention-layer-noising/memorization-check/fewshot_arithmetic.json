@@ -1,0 +1,146 @@
+[
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n8+9=",
+  "expression": "8+9",
+  "answer": 17
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n23+48=",
+  "expression": "23+48",
+  "answer": 71
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n15*6=",
+  "expression": "15*6",
+  "answer": 90
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n72-38=",
+  "expression": "72-38",
+  "answer": 34
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n9*12=",
+  "expression": "9*12",
+  "answer": 108
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n144/12=",
+  "expression": "144/12",
+  "answer": 12.0
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n250+175=",
+  "expression": "250+175",
+  "answer": 425
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n16*8=",
+  "expression": "16*8",
+  "answer": 128
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n91-47=",
+  "expression": "91-47",
+  "answer": 44
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n63/7=",
+  "expression": "63/7",
+  "answer": 9.0
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n125*4=",
+  "expression": "125*4",
+  "answer": 500
+ },
+ {
+  "kind": "single",
+  "prompt": "3+4=7\n12-5=7\n6*7=42\n45/9=5\n1000-275=",
+  "expression": "1000-275",
+  "answer": 725
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n2+2*8=",
+  "expression": "2+2*8",
+  "answer": 18
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n4*125-2=",
+  "expression": "4*125-2",
+  "answer": 498
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n7-55=",
+  "expression": "7-55",
+  "answer": -48
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n2*(9+360)=",
+  "expression": "2*(9+360)",
+  "answer": 738
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n165/7=",
+  "expression": "165/7",
+  "answer": 23.571428571428573
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n7/13*(60-24-10)=",
+  "expression": "7/13*(60-24-10)",
+  "answer": 14.0
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n10*6.50+6*6=",
+  "expression": "10*6.50+6*6",
+  "answer": 101.0
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n6000-950-300=",
+  "expression": "6000-950-300",
+  "answer": 4750
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n80-32-24-24=",
+  "expression": "80-32-24-24",
+  "answer": 0
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n3*4+5=",
+  "expression": "3*4+5",
+  "answer": 17
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n20-3*4=",
+  "expression": "20-3*4",
+  "answer": 8
+ },
+ {
+  "kind": "multi",
+  "prompt": "3+4*2=11\n(5+1)*3=18\n20-6/2=17\n9*2-4=14\n(8+4)*3=",
+  "expression": "(8+4)*3",
+  "answer": 36
+ }
+]
