@@ -22,6 +22,7 @@ picks the nodes and edges that the viewer draws.
 Needs `circuit-tracer`, which is not a dependency of this package.
 """
 
+import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -254,5 +255,19 @@ def graph_nodes(graph: Graph, node_threshold: float, edge_threshold: float) -> l
 
 
 def write_viewer_files(graph: Graph, slug: str, folder: Path, scan: str, node_threshold: float, edge_threshold: float) -> None:
-    """`circuit-tracer`'s pruned JSON for its viewer, plus the entry in `graph-metadata.json`."""
+    """`circuit-tracer`'s pruned JSON for its viewer, plus the entry in `graph-metadata.json`.
+
+    The viewer's list names a graph by its feature source and prompt, the same for every arm, so the entry also gets the
+    slug as `title_prefix`, which the viewer puts in front.
+    """
     create_graph_files(graph, slug, str(folder), scan_name=scan, node_threshold=node_threshold, edge_threshold=edge_threshold)
+    label_graph_list(folder)
+
+
+def label_graph_list(folder: Path) -> None:
+    """Puts each graph's slug in front of its name in the viewer's list (`graph-metadata.json`)."""
+    path = folder / "graph-metadata.json"
+    metadata = json.loads(path.read_text())
+    for entry in metadata["graphs"]:
+        entry["title_prefix"] = f"[{entry['slug']}]"
+    path.write_text(json.dumps(metadata, indent=2) + "\n")

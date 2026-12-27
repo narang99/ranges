@@ -1,0 +1,872 @@
+{
+  "capital": {
+    "paths": {
+      "gate": {
+        "influence_by_kind": {
+          "neuron": 0.6829,
+          "error": 0.0952,
+          "token": 0.2219
+        },
+        "top_positions": [
+          [
+            7,
+            " is",
+            0.318
+          ],
+          [
+            1,
+            "Fact",
+            0.1148
+          ],
+          [
+            2,
+            ":",
+            0.1121
+          ],
+          [
+            6,
+            " Texas",
+            0.0891
+          ],
+          [
+            5,
+            " of",
+            0.0341
+          ],
+          [
+            4,
+            " capital",
+            0.0097
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.234,
+          "7-13": 0.076,
+          "14-20": 0.1397,
+          "21-27": 0.2332
+        },
+        "top_neurons": [
+          {
+            "layer": 27,
+            "neuron": 534,
+            "position": 7,
+            "token": " is",
+            "activation": 45.089,
+            "influence_share": 0.0087,
+            "label": "L27/N534 peaks on ' ,', ' at', ' Br'; writes '\u74e3', ' pog', ' tard'"
+          },
+          {
+            "layer": 22,
+            "neuron": 2246,
+            "position": 7,
+            "token": " is",
+            "activation": -71.717,
+            "influence_share": 0.0059,
+            "label": "L22/N2246 peaks on ' of', ' North', ' largest'; writes ' Afghanistan', ' Madagascar', '\u963f\u5bcc\u6c57'"
+          },
+          {
+            "layer": 24,
+            "neuron": 991,
+            "position": 7,
+            "token": " is",
+            "activation": 31.101,
+            "influence_share": 0.0053,
+            "label": "L24/N991 peaks on ' in', ' ;', ' to'; writes ' Houston', ' Los', ' Tampa'"
+          },
+          {
+            "layer": 23,
+            "neuron": 1996,
+            "position": 7,
+            "token": " is",
+            "activation": -68.974,
+            "influence_share": 0.0052,
+            "label": "L23/N1996 peaks on ' of', ' in', ' ;'; writes 'county', '\u90a8', '\u5404\u7701'"
+          },
+          {
+            "layer": 19,
+            "neuron": 3041,
+            "position": 7,
+            "token": " is",
+            "activation": 29.647,
+            "influence_share": 0.0043,
+            "label": "L19/N3041 peaks on ' in', ' downtown', ' of'; writes ' paris', '\u62c9\u8428', '\u6d77\u53e3'"
+          },
+          {
+            "layer": 22,
+            "neuron": 3023,
+            "position": 7,
+            "token": " is",
+            "activation": -38.138,
+            "influence_share": 0.0039,
+            "label": "L22/N3023 peaks on ' R', ' RAF', ' of'; writes '\u6751\u6751\u6c11', '\u6751\u515a\u652f\u90e8', '\u6751\u59d4\u4f1a'"
+          },
+          {
+            "layer": 21,
+            "neuron": 357,
+            "position": 6,
+            "token": " Texas",
+            "activation": 29.223,
+            "influence_share": 0.0036,
+            "label": "L21/N357 peaks on ' x', ' ex', ' Ex'; writes 'ilinx', 'avier', 'actly'"
+          },
+          {
+            "layer": 21,
+            "neuron": 472,
+            "position": 7,
+            "token": " is",
+            "activation": 44.08,
+            "influence_share": 0.003,
+            "label": "L21/N472 peaks on ' ,', ' ', '9'; writes '\u7f8e\u570b', '\u7f8e\u56fd', '\u534e\u76db\u987f'"
+          },
+          {
+            "layer": 19,
+            "neuron": 1353,
+            "position": 6,
+            "token": " Texas",
+            "activation": -19.854,
+            "influence_share": 0.0029,
+            "label": "L19/N1353 peaks on ' x', ' Tax', 'ax'; writes 'extr', ' extr', ' Extr'"
+          },
+          {
+            "layer": 24,
+            "neuron": 2997,
+            "position": 7,
+            "token": " is",
+            "activation": -41.927,
+            "influence_share": 0.0027,
+            "label": "L24/N2997 peaks on ' in', ' of', ' H'; writes 'stras', 'Wars', 'istr'"
+          }
+        ]
+      },
+      "gate-forward": {
+        "influence_by_kind": {
+          "neuron": 0.6637,
+          "error": 0.0825,
+          "token": 0.2538
+        },
+        "top_positions": [
+          [
+            7,
+            " is",
+            0.312
+          ],
+          [
+            5,
+            " of",
+            0.1283
+          ],
+          [
+            1,
+            "Fact",
+            0.1061
+          ],
+          [
+            6,
+            " Texas",
+            0.039
+          ],
+          [
+            4,
+            " capital",
+            0.0332
+          ],
+          [
+            2,
+            ":",
+            0.0307
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.2415,
+          "7-13": 0.1285,
+          "14-20": 0.1689,
+          "21-27": 0.1248
+        },
+        "top_neurons": [
+          {
+            "layer": 27,
+            "neuron": 399,
+            "position": 7,
+            "token": " is",
+            "activation": 20.133,
+            "influence_share": 0.0067,
+            "label": "L27/N399 peaks on ' of', ' and', ' after'; writes ' thereof', 'ologna', 'ellite'"
+          },
+          {
+            "layer": 22,
+            "neuron": 171,
+            "position": 7,
+            "token": " is",
+            "activation": 10.591,
+            "influence_share": 0.0034,
+            "label": "L22/N171 peaks on ' is', ' of', ' throughout'; writes ' the', ' a', ' our'"
+          },
+          {
+            "layer": 21,
+            "neuron": 1555,
+            "position": 7,
+            "token": " is",
+            "activation": 16.587,
+            "influence_share": 0.0028,
+            "label": "L21/N1555 peaks on ' also', ' is', 'cy'; writes ' a', ' synonymous', ' an'"
+          },
+          {
+            "layer": 17,
+            "neuron": 227,
+            "position": 7,
+            "token": " is",
+            "activation": -26.136,
+            "influence_share": 0.0026,
+            "label": "L17/N227 peaks on ' is', ' are'; writes '\u8005\u306f', '\u306e\u306f', '>tag'"
+          },
+          {
+            "layer": 22,
+            "neuron": 2991,
+            "position": 7,
+            "token": " is",
+            "activation": -5.689,
+            "influence_share": 0.0021,
+            "label": "L22/N2991 peaks on ' are', ' is', ' A'; writes '\u1ec1u', 'LOWER', '\u7684\u4eba\u6765\u8bf4'"
+          },
+          {
+            "layer": 27,
+            "neuron": 39,
+            "position": 7,
+            "token": " is",
+            "activation": 48.066,
+            "influence_share": 0.0021,
+            "label": "L27/N39 peaks on '@', ' @', 'eways'; writes ' Prostit', ' Pru', ' Swinger'"
+          },
+          {
+            "layer": 0,
+            "neuron": 29,
+            "position": 1,
+            "token": "Fact",
+            "activation": 1.271,
+            "influence_share": 0.0018,
+            "label": "L0/N29 peaks on 'So', 'Network', 'Question'; writes 'ch', 'willReturn', 'li\u011fin'"
+          },
+          {
+            "layer": 1,
+            "neuron": 763,
+            "position": 5,
+            "token": " of",
+            "activation": 6.675,
+            "influence_share": 0.0018,
+            "label": "L1/N763 peaks on ' located', ' in', ' Historic'; writes 'lat', 'itionally', 'paralle'"
+          },
+          {
+            "layer": 20,
+            "neuron": 184,
+            "position": 7,
+            "token": " is",
+            "activation": 22.069,
+            "influence_share": 0.0017,
+            "label": "L20/N184 peaks on ' is', ' are'; writes ' ta\u015f\u0131', ' considered', ' d\u0131\u015f\u0131'"
+          },
+          {
+            "layer": 21,
+            "neuron": 310,
+            "position": 7,
+            "token": " is",
+            "activation": 5.181,
+            "influence_share": 0.0017,
+            "label": "L21/N310 peaks on ' of', ' and'; writes ' the', '\\tthe', ' some'"
+          }
+        ]
+      },
+      "intact": {
+        "influence_by_kind": {
+          "neuron": 0.6493,
+          "error": 0.1155,
+          "token": 0.2352
+        },
+        "top_positions": [
+          [
+            7,
+            " is",
+            0.3732
+          ],
+          [
+            6,
+            " Texas",
+            0.0887
+          ],
+          [
+            2,
+            ":",
+            0.0776
+          ],
+          [
+            1,
+            "Fact",
+            0.0655
+          ],
+          [
+            5,
+            " of",
+            0.0297
+          ],
+          [
+            4,
+            " capital",
+            0.0101
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.153,
+          "7-13": 0.0684,
+          "14-20": 0.1326,
+          "21-27": 0.2953
+        },
+        "top_neurons": [
+          {
+            "layer": 27,
+            "neuron": 534,
+            "position": 7,
+            "token": " is",
+            "activation": 45.089,
+            "influence_share": 0.0107,
+            "label": "L27/N534 peaks on ' ,', ' at', ' Br'; writes '\u74e3', ' pog', ' tard'"
+          },
+          {
+            "layer": 22,
+            "neuron": 2246,
+            "position": 7,
+            "token": " is",
+            "activation": -71.717,
+            "influence_share": 0.0077,
+            "label": "L22/N2246 peaks on ' of', ' North', ' largest'; writes ' Afghanistan', ' Madagascar', '\u963f\u5bcc\u6c57'"
+          },
+          {
+            "layer": 23,
+            "neuron": 1996,
+            "position": 7,
+            "token": " is",
+            "activation": -68.974,
+            "influence_share": 0.0067,
+            "label": "L23/N1996 peaks on ' of', ' in', ' ;'; writes 'county', '\u90a8', '\u5404\u7701'"
+          },
+          {
+            "layer": 24,
+            "neuron": 991,
+            "position": 7,
+            "token": " is",
+            "activation": 31.101,
+            "influence_share": 0.0066,
+            "label": "L24/N991 peaks on ' in', ' ;', ' to'; writes ' Houston', ' Los', ' Tampa'"
+          },
+          {
+            "layer": 19,
+            "neuron": 3041,
+            "position": 7,
+            "token": " is",
+            "activation": 29.647,
+            "influence_share": 0.0058,
+            "label": "L19/N3041 peaks on ' in', ' downtown', ' of'; writes ' paris', '\u62c9\u8428', '\u6d77\u53e3'"
+          },
+          {
+            "layer": 22,
+            "neuron": 3023,
+            "position": 7,
+            "token": " is",
+            "activation": -38.138,
+            "influence_share": 0.005,
+            "label": "L22/N3023 peaks on ' R', ' RAF', ' of'; writes '\u6751\u6751\u6c11', '\u6751\u515a\u652f\u90e8', '\u6751\u59d4\u4f1a'"
+          },
+          {
+            "layer": 21,
+            "neuron": 357,
+            "position": 6,
+            "token": " Texas",
+            "activation": 29.223,
+            "influence_share": 0.0045,
+            "label": "L21/N357 peaks on ' x', ' ex', ' Ex'; writes 'ilinx', 'avier', 'actly'"
+          },
+          {
+            "layer": 21,
+            "neuron": 472,
+            "position": 7,
+            "token": " is",
+            "activation": 44.08,
+            "influence_share": 0.004,
+            "label": "L21/N472 peaks on ' ,', ' ', '9'; writes '\u7f8e\u570b', '\u7f8e\u56fd', '\u534e\u76db\u987f'"
+          },
+          {
+            "layer": 19,
+            "neuron": 1353,
+            "position": 6,
+            "token": " Texas",
+            "activation": -19.854,
+            "influence_share": 0.0037,
+            "label": "L19/N1353 peaks on ' x', ' Tax', 'ax'; writes 'extr', ' extr', ' Extr'"
+          },
+          {
+            "layer": 24,
+            "neuron": 2997,
+            "position": 7,
+            "token": " is",
+            "activation": -41.927,
+            "influence_share": 0.0034,
+            "label": "L24/N2997 peaks on ' in', ' of', ' H'; writes 'stras', 'Wars', 'istr'"
+          }
+        ]
+      }
+    },
+    "overlap": {
+      "all positions": {
+        "intact_pruned_neurons": 2409,
+        "replaced_by_gate": 70,
+        "replaced_influence_share": 0.0152
+      },
+      "target position": {
+        "intact_pruned_neurons": 1084,
+        "replaced_by_gate": 44,
+        "replaced_influence_share": 0.0173
+      },
+      "top 100 by full-graph influence": {
+        "replaced_by_gate": 0,
+        "replaced_influence_share": 0.0
+      },
+      "top 1000 by full-graph influence": {
+        "replaced_by_gate": 42,
+        "replaced_influence_share": 0.027
+      }
+    }
+  },
+  "jimmy": {
+    "paths": {
+      "gate": {
+        "influence_by_kind": {
+          "neuron": 0.5881,
+          "error": 0.2388,
+          "token": 0.1731
+        },
+        "top_positions": [
+          [
+            215,
+            ":",
+            0.2626
+          ],
+          [
+            193,
+            " twice",
+            0.1413
+          ],
+          [
+            187,
+            " Jimmy",
+            0.0821
+          ],
+          [
+            192,
+            " than",
+            0.026
+          ],
+          [
+            191,
+            " more",
+            0.0151
+          ],
+          [
+            188,
+            " has",
+            0.0115
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.1063,
+          "7-13": 0.081,
+          "14-20": 0.214,
+          "21-27": 0.1868
+        },
+        "top_neurons": [
+          {
+            "layer": 25,
+            "neuron": 2678,
+            "position": 215,
+            "token": ":",
+            "activation": -25.541,
+            "influence_share": 0.0058,
+            "label": "L25/N2678 peaks on ' than', ' had', ' earned'; writes '\u91cd\u590d', 'Repeat', ' repeat'"
+          },
+          {
+            "layer": 27,
+            "neuron": 100,
+            "position": 215,
+            "token": ":",
+            "activation": 159.741,
+            "influence_share": 0.0037,
+            "label": "L27/N100 peaks on '.', ' Claire', ' Anthony'; writes 'anela', 'DOCTYPE', 'ashi'"
+          },
+          {
+            "layer": 22,
+            "neuron": 67,
+            "position": 215,
+            "token": ":",
+            "activation": -36.708,
+            "influence_share": 0.0031,
+            "label": "L22/N67 peaks on '.', '.\\n', ' '; writes 'oman', '/off', '/send'"
+          },
+          {
+            "layer": 2,
+            "neuron": 1997,
+            "position": 193,
+            "token": " twice",
+            "activation": 9.275,
+            "influence_share": 0.003,
+            "label": "L2/N1997 peaks on ' times', ' twice', ' triple'; writes '-double', 'uario', 'ulatory'"
+          },
+          {
+            "layer": 24,
+            "neuron": 890,
+            "position": 215,
+            "token": ":",
+            "activation": 13.941,
+            "influence_share": 0.0028,
+            "label": "L24/N890 peaks on ' from', ' last', ' daughter'; writes 'ucer', 'ADA', 'ignon'"
+          },
+          {
+            "layer": 25,
+            "neuron": 572,
+            "position": 215,
+            "token": ":",
+            "activation": -18.049,
+            "influence_share": 0.0025,
+            "label": "L25/N572 peaks on ' and', ',', ' '; writes '\u4e8c', '-one', 'two'"
+          },
+          {
+            "layer": 5,
+            "neuron": 634,
+            "position": 193,
+            "token": " twice",
+            "activation": -12.0,
+            "influence_share": 0.0024,
+            "label": "L5/N634 peaks on ' as', ' that'; writes '\u0626\u0629', '\u0441\u0443\u0434', '\u4efb\u4f55\u5f62\u5f0f'"
+          },
+          {
+            "layer": 20,
+            "neuron": 2665,
+            "position": 193,
+            "token": " twice",
+            "activation": -20.018,
+            "influence_share": 0.0024,
+            "label": "L20/N2665 peaks on ' Tim', ' time', ' times'; writes '\u017cu', 'IBILITY', 'rit'"
+          },
+          {
+            "layer": 22,
+            "neuron": 2844,
+            "position": 215,
+            "token": ":",
+            "activation": 3.772,
+            "influence_share": 0.0019,
+            "label": "L22/N2844 peaks on ' than', ' and', ' sold'; writes ' double', ' twice', 'double'"
+          },
+          {
+            "layer": 24,
+            "neuron": 43,
+            "position": 215,
+            "token": ":",
+            "activation": -27.33,
+            "influence_share": 0.0019,
+            "label": "L24/N43 peaks on ' .', ' \"', 'ifting'; writes 'organizations', 'ombie', '.mi'"
+          }
+        ]
+      },
+      "gate-forward": {
+        "influence_by_kind": {
+          "neuron": 0.5842,
+          "error": 0.2281,
+          "token": 0.1877
+        },
+        "top_positions": [
+          [
+            187,
+            " Jimmy",
+            0.2562
+          ],
+          [
+            215,
+            ":",
+            0.203
+          ],
+          [
+            196,
+            " Eth",
+            0.0263
+          ],
+          [
+            186,
+            ":",
+            0.0201
+          ],
+          [
+            211,
+            " Jimmy",
+            0.02
+          ],
+          [
+            193,
+            " twice",
+            0.016
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.102,
+          "7-13": 0.0698,
+          "14-20": 0.2364,
+          "21-27": 0.1759
+        },
+        "top_neurons": [
+          {
+            "layer": 19,
+            "neuron": 1286,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": 33.956,
+            "influence_share": 0.0041,
+            "label": "L19/N1286 peaks on ' James', ' Frank', ' Robert'; writes '\uc2a8', 'prt', '\u900a'"
+          },
+          {
+            "layer": 22,
+            "neuron": 428,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": 20.425,
+            "influence_share": 0.004,
+            "label": "L22/N428 peaks on ' Pop', 'ap', ' Ap'; writes 'pling', 'lications', '\ub2c8\ub2e4'"
+          },
+          {
+            "layer": 21,
+            "neuron": 561,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": -22.822,
+            "influence_share": 0.0038,
+            "label": "L21/N561 peaks on ' jag', ' j', ' Jo'; writes 'requently', '\u0440\u043e\u0431', 'implified'"
+          },
+          {
+            "layer": 25,
+            "neuron": 892,
+            "position": 215,
+            "token": ":",
+            "activation": 11.861,
+            "influence_share": 0.0035,
+            "label": "L25/N892 peaks on '0', '2', ' of'; writes 'inality', '\u97eb', 'ashire'"
+          },
+          {
+            "layer": 19,
+            "neuron": 334,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": -14.465,
+            "influence_share": 0.0034,
+            "label": "L19/N334 peaks on ' Am', ' Dem', ' Kam'; writes '\\t\\t\\t\\n', '\\t\\t\\t\\r\\n', '\\t\\t\\t\\n\\t\\t\\t\\n'"
+          },
+          {
+            "layer": 27,
+            "neuron": 100,
+            "position": 215,
+            "token": ":",
+            "activation": 96.605,
+            "influence_share": 0.0033,
+            "label": "L27/N100 peaks on '.', ' Claire', ' Anthony'; writes 'anela', 'DOCTYPE', 'ashi'"
+          },
+          {
+            "layer": 27,
+            "neuron": 78,
+            "position": 215,
+            "token": ":",
+            "activation": 120.551,
+            "influence_share": 0.0029,
+            "label": "L27/N78 peaks on '-', ' Pam', '@'; writes 'peq', 'proof', ' Prostit'"
+          },
+          {
+            "layer": 19,
+            "neuron": 884,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": -14.157,
+            "influence_share": 0.0028,
+            "label": "L19/N884 peaks on ' up', ' Ap', ' lip'; writes 'tle', 'ever', '\u305f\u3081\u306b'"
+          },
+          {
+            "layer": 0,
+            "neuron": 1672,
+            "position": 187,
+            "token": " Jimmy",
+            "activation": 4.09,
+            "influence_share": 0.0026,
+            "label": "L0/N1672 peaks on ' Carolyn', ' Keith', ' Jennifer'; writes 'lesen', ' needed', 'pdf'"
+          },
+          {
+            "layer": 25,
+            "neuron": 383,
+            "position": 215,
+            "token": ":",
+            "activation": 5.532,
+            "influence_share": 0.0025,
+            "label": "L25/N383 peaks on 'J', ' J', ' chief'; writes '\">#', ' nguy\u1ec7n', '\ufffd\ufffd'"
+          }
+        ]
+      },
+      "intact": {
+        "influence_by_kind": {
+          "neuron": 0.579,
+          "error": 0.2469,
+          "token": 0.1741
+        },
+        "top_positions": [
+          [
+            215,
+            ":",
+            0.2683
+          ],
+          [
+            193,
+            " twice",
+            0.1364
+          ],
+          [
+            187,
+            " Jimmy",
+            0.0773
+          ],
+          [
+            192,
+            " than",
+            0.0252
+          ],
+          [
+            191,
+            " more",
+            0.015
+          ],
+          [
+            186,
+            ":",
+            0.0106
+          ]
+        ],
+        "influence_by_layer_band": {
+          "0-6": 0.1054,
+          "7-13": 0.0746,
+          "14-20": 0.206,
+          "21-27": 0.1931
+        },
+        "top_neurons": [
+          {
+            "layer": 25,
+            "neuron": 2678,
+            "position": 215,
+            "token": ":",
+            "activation": -25.541,
+            "influence_share": 0.006,
+            "label": "L25/N2678 peaks on ' than', ' had', ' earned'; writes '\u91cd\u590d', 'Repeat', ' repeat'"
+          },
+          {
+            "layer": 27,
+            "neuron": 100,
+            "position": 215,
+            "token": ":",
+            "activation": 159.741,
+            "influence_share": 0.0039,
+            "label": "L27/N100 peaks on '.', ' Claire', ' Anthony'; writes 'anela', 'DOCTYPE', 'ashi'"
+          },
+          {
+            "layer": 22,
+            "neuron": 67,
+            "position": 215,
+            "token": ":",
+            "activation": -36.708,
+            "influence_share": 0.0032,
+            "label": "L22/N67 peaks on '.', '.\\n', ' '; writes 'oman', '/off', '/send'"
+          },
+          {
+            "layer": 2,
+            "neuron": 1997,
+            "position": 193,
+            "token": " twice",
+            "activation": 9.275,
+            "influence_share": 0.0031,
+            "label": "L2/N1997 peaks on ' times', ' twice', ' triple'; writes '-double', 'uario', 'ulatory'"
+          },
+          {
+            "layer": 24,
+            "neuron": 890,
+            "position": 215,
+            "token": ":",
+            "activation": 13.941,
+            "influence_share": 0.0029,
+            "label": "L24/N890 peaks on ' from', ' last', ' daughter'; writes 'ucer', 'ADA', 'ignon'"
+          },
+          {
+            "layer": 25,
+            "neuron": 572,
+            "position": 215,
+            "token": ":",
+            "activation": -18.049,
+            "influence_share": 0.0026,
+            "label": "L25/N572 peaks on ' and', ',', ' '; writes '\u4e8c', '-one', 'two'"
+          },
+          {
+            "layer": 20,
+            "neuron": 2665,
+            "position": 193,
+            "token": " twice",
+            "activation": -20.018,
+            "influence_share": 0.0025,
+            "label": "L20/N2665 peaks on ' Tim', ' time', ' times'; writes '\u017cu', 'IBILITY', 'rit'"
+          },
+          {
+            "layer": 5,
+            "neuron": 634,
+            "position": 193,
+            "token": " twice",
+            "activation": -12.0,
+            "influence_share": 0.0024,
+            "label": "L5/N634 peaks on ' as', ' that'; writes '\u0626\u0629', '\u0441\u0443\u0434', '\u4efb\u4f55\u5f62\u5f0f'"
+          },
+          {
+            "layer": 24,
+            "neuron": 43,
+            "position": 215,
+            "token": ":",
+            "activation": -27.33,
+            "influence_share": 0.002,
+            "label": "L24/N43 peaks on ' .', ' \"', 'ifting'; writes 'organizations', 'ombie', '.mi'"
+          },
+          {
+            "layer": 22,
+            "neuron": 2844,
+            "position": 215,
+            "token": ":",
+            "activation": 3.772,
+            "influence_share": 0.002,
+            "label": "L22/N2844 peaks on ' than', ' and', ' sold'; writes ' double', ' twice', 'double'"
+          }
+        ]
+      }
+    },
+    "overlap": {
+      "all positions": {
+        "intact_pruned_neurons": 2305,
+        "replaced_by_gate": 50,
+        "replaced_influence_share": 0.0143
+      },
+      "target position": {
+        "intact_pruned_neurons": 858,
+        "replaced_by_gate": 42,
+        "replaced_influence_share": 0.026
+      },
+      "top 100 by full-graph influence": {
+        "replaced_by_gate": 0,
+        "replaced_influence_share": 0.0
+      },
+      "top 1000 by full-graph influence": {
+        "replaced_by_gate": 3,
+        "replaced_influence_share": 0.0016
+      }
+    }
+  }
+}
