@@ -129,7 +129,7 @@ def ranked_graph(
     batch_size: int,
 ) -> RankedGraph:
     """The graph of the `max_nodes` nodes with the most influence in the full graph. All other kept neurons are error."""
-    full, kept_nodes, full_credit = full_graph_credit(model, tokenizer, transcoders, tokens, batch_size, targets)
+    full, kept_nodes, full_credit = full_graph_credit(model, tokenizer, transcoders, tokens, batch_size, targets, verbose=True)
     offered = transcoders
     if len(kept_nodes) > max_nodes:
         best = full_credit.argsort(descending=True)[:max_nodes]

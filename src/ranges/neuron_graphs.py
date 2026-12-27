@@ -22,6 +22,7 @@ nodes. The second offers only the best n, so whatever the others wrote is part o
 Needs `circuit-tracer`, which is not a dependency of this package.
 """
 
+import time
 from collections.abc import Callable
 
 import torch
@@ -237,6 +238,7 @@ def full_graph_credit(
     tokens: Int[Tensor, " token"],
     batch_size: int,
     attribution_targets: Int[Tensor, " target"] | None = None,
+    verbose: bool = False,
 ) -> tuple[GraphScore, Int[Tensor, "node 3"], Float[Tensor, " node"]]:
     """The score, every kept neuron as (layer, token, neuron), and the library's influence of each on the output.
 
@@ -266,9 +268,13 @@ def full_graph_credit(
         at_output = torch.full((len(reads),), n_layers, device=credit.device)
         last_token = torch.full((len(reads),), n_tokens - 1, device=credit.device)
         pass_back(at_output, last_token, reads, probabilities[start : start + batch_size])
+    started = time.time()
     for layer in reversed(range(n_layers)):
         for batch in (layer_of == layer).nonzero()[:, 0].split(batch_size):
             pass_back(layer_of[batch], token_of[batch], context.encoder_vecs[batch], credit[batch])
+        if verbose:
+            print(f"[credit] layer {layer} done, {int((layer_of >= layer).sum()):,} of {n_neurons:,} nodes, "
+                  f"{time.time() - started:.0f} s", flush=True)
 
     on_words, on_errors = credit[words].sum(), credit[errors].sum()
     score = GraphScore(
