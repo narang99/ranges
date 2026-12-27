@@ -186,10 +186,11 @@ def main() -> None:
     parser.add_argument("--tag")
     parser.add_argument("--arms", nargs="+")
     parser.add_argument("--chunk-size", type=int)
+    parser.add_argument("--teacher-chunk-size", type=int)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
     settings = yaml.safe_load(args.config.read_text())
-    settings |= {k: v for k, v in dict(tag=args.tag, arms=args.arms, chunk_size=args.chunk_size, limit=args.limit).items() if v is not None}
+    settings |= {k: v for k, v in dict(tag=args.tag, arms=args.arms, chunk_size=args.chunk_size, teacher_chunk_size=args.teacher_chunk_size, limit=args.limit).items() if v is not None}
     cfg = NoisingConfig(**settings)
     arms = expand_arms(cfg.arms)
     out = cfg.out_dir / cfg.tag / f"{args.mode}.jsonl"
@@ -204,14 +205,14 @@ def run_problems(runner: Runner, arms: list[Arm], mode: str, out: Path) -> None:
     cfg = runner.cfg
     done = {json.loads(line)["name"] for line in out.read_text().splitlines()} if out.exists() else set()
     todo = problems(runner)
-    print(f"[start] {mode} tag={cfg.tag} arms={len(arms)} chunk={cfg.chunk_size} problems={len(todo)} done={len(done)}", flush=True)
+    size = cfg.chunk_size if mode == "generate" else cfg.teacher_chunk_size
+    print(f"[start] {mode} tag={cfg.tag} arms={len(arms)} chunk={size} problems={len(todo)} done={len(done)}", flush=True)
     solved = {a.name: 0 for a in arms}
     began = time.time()
     for index, row in enumerate(todo):
         if row["name"] in done:
             continue
         records = []
-        size = cfg.chunk_size if mode == "generate" else cfg.teacher_chunk_size
         for start in range(0, len(arms), size):
             chunk = arms[start : start + size]
             if mode == "generate":

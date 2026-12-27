@@ -140,7 +140,7 @@ def main() -> None:
                 row["drop_share_ci95"] = [round(low, 3), round(high, 3)]
         rows.append(row)
     ranked = sorted(LAYERS, key=lambda a: solved[a])
-    summary = dict(problems=len(names), arms=rows, overlap=overlap(right, names, ranked), noise_check=noise_check(["noise-batch1"]))
+    summary = dict(problems=len(names), arms=rows, overlap=overlap(right, names, ranked), noise_check=noise_check(["noise-chunk4"]))
     if logp:
         by_share = sorted(LAYERS, key=lambda a: -drop_share(logp, a, sorted(logp["intact"])))
         summary["sum_of_single_layer_shares"] = round(sum(drop_share(logp, a, sorted(logp["intact"])) for a in LAYERS), 3)
