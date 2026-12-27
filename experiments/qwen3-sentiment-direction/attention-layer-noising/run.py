@@ -174,11 +174,16 @@ def main() -> None:
     out = cfg.out_dir / cfg.tag / f"{args.mode}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     (out.parent / f"{args.mode}_config.json").write_text(cfg.model_dump_json(indent=1) + "\n")
-    done = {json.loads(line)["name"] for line in out.read_text().splitlines()} if out.exists() else set()
     runner = Runner(cfg)
-    runner.patterns.installed().__enter__()  # for the whole process
+    with runner.patterns.installed():
+        run_problems(runner, arms, args.mode, out)
+
+
+def run_problems(runner: Runner, arms: list[Arm], mode: str, out: Path) -> None:
+    cfg = runner.cfg
+    done = {json.loads(line)["name"] for line in out.read_text().splitlines()} if out.exists() else set()
     todo = problems(runner)
-    print(f"[start] {args.mode} tag={cfg.tag} arms={len(arms)} chunk={cfg.chunk_size} problems={len(todo)} done={len(done)}", flush=True)
+    print(f"[start] {mode} tag={cfg.tag} arms={len(arms)} chunk={cfg.chunk_size} problems={len(todo)} done={len(done)}", flush=True)
     solved = {a.name: 0 for a in arms}
     began = time.time()
     for index, row in enumerate(todo):
@@ -187,7 +192,7 @@ def main() -> None:
         records = []
         for start in range(0, len(arms), cfg.chunk_size):
             chunk = arms[start : start + cfg.chunk_size]
-            if args.mode == "generate":
+            if mode == "generate":
                 replies = runner.generate(row["ids"][: row["answer"]], chunk)
                 for arm, reply in zip(chunk, replies):
                     right = gsm8k.strict_answer(reply) == row["target"]
@@ -198,9 +203,9 @@ def main() -> None:
                     records.append(dict(name=row["name"], arm=arm.name, logp=logp, tokens=count))
         with out.open("a") as f:
             f.write("".join(json.dumps(r) + "\n" for r in records))
-        brief = {k: solved[k] for k in ("intact", "gated", "all") if k in solved} if args.mode == "generate" else {}
-        print(f"[{args.mode}] {index + 1}/{len(todo)} {row['name']} {time.time() - began:.0f}s {brief}", flush=True)
-    print(f"[final] {args.mode} tag={cfg.tag} {time.time() - began:.0f}s", flush=True)
+        brief = {k: solved[k] for k in ("intact", "gated", "all") if k in solved} if mode == "generate" else {}
+        print(f"[{mode}] {index + 1}/{len(todo)} {row['name']} {time.time() - began:.0f}s {brief}", flush=True)
+    print(f"[final] {mode} tag={cfg.tag} {time.time() - began:.0f}s", flush=True)
 
 
 if __name__ == "__main__":
