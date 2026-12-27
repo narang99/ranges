@@ -81,8 +81,10 @@ def test_graph_nodes_cover_every_node_once(model, poles):
     assert sum(n.node_influence for n in nodes if n.kind != "logit") > 0
 
 
-def test_grouped_feature_scores_match_the_library(model, poles):
-    transcoders = intact_transcoders(model, poles.replacement, None)
+@pytest.mark.parametrize("arm", ["intact", "band"])
+def test_grouped_feature_scores_match_the_library(model, poles, arm):
+    """The band arm keeps a different number of neurons at each position, so its groups need padding."""
+    transcoders = intact_transcoders(model, poles.replacement, None) if arm == "intact" else band_transcoders(model, poles)
     library = attribute(TOKENS, replacement_model(model, word_tokenizer(), transcoders), attribution_targets=TARGETS, batch_size=8)
     with grouped_scores():
         ours = attribute(TOKENS, replacement_model(model, word_tokenizer(), transcoders), attribution_targets=TARGETS, batch_size=8)
