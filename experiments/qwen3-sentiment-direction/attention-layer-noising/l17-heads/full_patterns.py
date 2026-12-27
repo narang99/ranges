@@ -150,7 +150,7 @@ def main() -> None:
             count += 1
             print(f"[full] {row['name']} question {answer - first} reply {len(ids) - answer}", flush=True)
     if args.full_keys:
-        print(f"[final] {count} problems -> {cfg.out_dir / cfg.tag / 'full_keys'}", flush=True)
+        print(f"[final] {count} problems -> {cfg.out_dir / cfg.tag / ('full_rows' if args.all_rows else 'full_keys')}", flush=True)
         return
     path = cfg.out_dir / cfg.tag / f"full_patterns_{args.reply}_reply.npz"
     np.savez_compressed(path, **saved)

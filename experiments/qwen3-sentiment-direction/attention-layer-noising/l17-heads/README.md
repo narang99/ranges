@@ -137,3 +137,31 @@ On the 41 short problems the L17 arm got wrong, the gated question-row pattern f
   Examples collapsed to one column each.
 - `full_patterns_l17_reply.npz`: 41 of those, the L17 arm's wrong reply, computed like generation.
 - `full_keys/<name>.<intact|l17>.npz`: 49 problems, every key column, float16, rows checked to sum to 1.
+
+## Do the L17 arm's arithmetic slips reproduce?
+
+`arithmetic_slips.py`, outputs in `arithmetic_slips.json`. Nine `<<...=...>>` calculations the L17 arm got wrong.
+Three models decoded together (intact, gated, L17 arm), greedy, 12 tokens. The first number written is scored.
+Formats: `bare` "2+2*8=", `calculator` "<<2+2*8=", `in_context` the 5-shot prompt, question and the L17 arm's own reply up to that "=".
+
+| Calculation (L17 wrote) | Format | Intact | Gated | L17 arm |
+|---|---|---|---|---|
+| 2+2*8 (20, true 18) | bare / calculator / in context | 16 ✗ / 20 ✗ / 18 ✓ | 16 ✗ / 18 ✓ / 18 ✓ | 16 ✗ / 20 ✗ / 20 ✗ |
+| 4*125-2 (500, 498) | bare / calculator / in context | 1000 ✗ / 500 ✗ / 498 ✓ | 250 ✗ / 250 ✗ / 50 ✗ | 1000 ✗ / 500 ✗ / 500 ✗ |
+| 7-55 (25, −48) | bare / calculator / in context | 100 ✗ / 1e11 ✗ / 48 ✗ | 1e10 ✗ / 1e11 ✗ / 6 ✗ | 10 ✗ / 1e11 ✗ / 25 ✗ |
+| 2*(9+360) (756, 738) | bare / calculator / in context | 1080 ✗ / 720 ✗ / 756 ✗ | 1080 ✗ / 2940 ✗ / 720 ✗ | 1080 ✗ / 696 ✗ / 756 ✗ |
+| 165/7 (23, 23.57) | bare / calculator / in context | 165 ✗ / 23.57 ✓ / 23 ✗ | 165 ✗ / 20.56 ✗ / 23 ✗ | 105 ✗ / 23.57 ✓ / 23 ✗ |
+| 7/13*(60-24-10) (10, 14) | bare / calculator / in context | 120 ✗ / 240 ✗ / 10 ✗ | 2400 ✗ / 1.2e11 ✗ / 7 ✗ | 120 ✗ / 360 ✗ / 10 ✗ |
+| 10*6.50+6*6 (91, 101) | bare / calculator / in context | 10 ✗ / 71 ✗ / 91 ✗ | 120 ✗ / 102 ✗ / 10 ✗ | 10 ✗ / 78.5 ✗ / 91 ✗ |
+| 6000-950-300 (5150, 4750) | bare / calculator / in context | 6000 ✗ / 6000 ✗ / 5150 ✗ | 6000 ✗ / 10000 ✗ / 4750 ✓ | 6000 ✗ / 6000 ✗ / 5150 ✗ |
+| 80-32-24-24 (12, 0) | bare / calculator / in context | 120 ✗ / 80 ✗ / 12 ✗ | 160 ✗ / 1e11 ✗ / 12 ✗ | 16 ✗ / 16 ✗ / 12 ✗ |
+
+Cells show the first number written; exact outputs are in the json.
+- [M] In context, the L17 arm writes its original wrong number in 9 of 9 cases. It is deterministic.
+- [M] Given the same context (the L17 arm's reply up to the "="), the intact model writes the same wrong number in 7 of 9.
+  It gets only 2+2*8 (18) and 4*125-2 (498) right.
+  The gated model repeats the slip in 2 of 9 (165/7, 80-32-24-24) and gets 2 right (2+2*8, 6000-950-300).
+- [M] Out of context the 0.6B base model is a poor calculator. Bare: 0 of 27 right. Calculator style: 3 of 27 right.
+  In calculator style the intact model itself writes 20 for 2+2*8 and 500 for 4*125-2, the L17 arm's slips.
+- [I] Most slips are not made at the "=" by layer 17. The earlier text the L17 arm wrote already leads the intact model
+  to the same number. For 2+2*8 and 4*125-2 the L17 patterns tip the intact model into an error it also makes out of context.
