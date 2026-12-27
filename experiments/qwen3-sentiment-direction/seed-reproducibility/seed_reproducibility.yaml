@@ -1,0 +1,15 @@
+# Seed reproducibility of learned band edges, Qwen3-0.6B-Base MLP, all 28 layers. CPU.
+# Spreads are in neuron widths, p95 - p5 of runs/qwen3-0.6b-poles (24k WikiText-2 train tokens).
+poles: runs/qwen3-0.6b-poles/thresholds.safetensors
+gradient_window: 0.02  # final eps of the open-start recipe
+spread_cutoffs: [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
+unstable_sd: 0.1  # old "unstable neuron" line: sample SD of either edge above this
+groups:
+  open start:
+    - runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors
+    - runs/qwen3-0.6b-mlp-open-w4-seed1/thresholds.safetensors
+    - runs/qwen3-0.6b-mlp-open-w4-seed2/thresholds.safetensors
+  fixed p10/p90 start:
+    - runs/qwen3-0.6b-mlp-p10p90-w0.25-seed0/thresholds.safetensors
+    - runs/qwen3-0.6b-mlp-p10p90-w0.25-seed1/thresholds.safetensors
+output_dir: experiments/qwen3-sentiment-direction/seed-reproducibility
