@@ -344,7 +344,40 @@ class HumanEval(BenchmarkSample):
     test_timeout: float = Field(10.0, gt=0, description="seconds per problem's tests")
 
 
-BenchmarkConfig = Annotated[Mmlu | Arc | HellaSwag | WinoGrande | Gsm8k | HumanEval, Field(discriminator="kind")]
+class HumanEvalPlus(BenchmarkSample):
+    """HumanEval+: all 164 HumanEval problems with the original and the extended tests."""
+
+    kind: Literal["humaneval_plus"] = "humaneval_plus"
+    max_new_tokens: int = Field(512, gt=0)
+    test_timeout: float = Field(60.0, gt=0, description="seconds per problem's tests")
+
+
+class MbppPlus(BenchmarkSample):
+    """MBPP+: 378 short Python tasks with the original and the extended tests, zero shot."""
+
+    kind: Literal["mbpp_plus"] = "mbpp_plus"
+    max_new_tokens: int = Field(512, gt=0)
+    test_timeout: float = Field(60.0, gt=0, description="seconds per problem's tests")
+
+
+class CruxEvalOutput(BenchmarkSample):
+    """CRUXEval output prediction: the value a short function returns, answered directly."""
+
+    kind: Literal["cruxeval_output"] = "cruxeval_output"
+    max_new_tokens: int = Field(128, gt=0)
+
+
+class Math500(BenchmarkSample):
+    """MATH-500 with Minerva's 4-shot prompt, answers compared by `math_verify`."""
+
+    kind: Literal["math500"] = "math500"
+    max_new_tokens: int = Field(1024, gt=0)
+
+
+BenchmarkConfig = Annotated[
+    Mmlu | Arc | HellaSwag | WinoGrande | Gsm8k | HumanEval | HumanEvalPlus | MbppPlus | CruxEvalOutput | Math500,
+    Field(discriminator="kind"),
+]
 
 
 class BenchmarkRunConfig(EvaluationConfig):

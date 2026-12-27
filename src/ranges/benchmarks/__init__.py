@@ -4,7 +4,8 @@
   - `prepare` loads, subsamples and tokenizes once. `evaluate` runs the model and scores every item.
 - Two kinds:
   - multiple choice (`multiple_choice`): MMLU, ARC, HellaSwag, WinoGrande, scored by log-likelihood;
-  - generation (`gsm8k`): GSM8K, greedy decoding and answer extraction.
+  - generation: GSM8K, HumanEval, HumanEval+, MBPP+, CRUXEval output prediction and MATH-500, greedy decoding, then
+    answer extraction or the problem's tests.
 - Prompts are raw few-shot text, no chat template, as in Goodfire's log-likelihood suite (lm-eval formats).
 - A new benchmark is a config class in the `BenchmarkConfig` union and one case in `benchmark_for`.
 """
@@ -14,7 +15,19 @@ from typing import Protocol
 from pydantic import BaseModel
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from ..config import Arc, BenchmarkConfig, Gsm8k, HellaSwag, HumanEval, Mmlu, WinoGrande
+from ..config import (
+    Arc,
+    BenchmarkConfig,
+    CruxEvalOutput,
+    Gsm8k,
+    HellaSwag,
+    HumanEval,
+    HumanEvalPlus,
+    Math500,
+    MbppPlus,
+    Mmlu,
+    WinoGrande,
+)
 
 
 class ItemScores(BaseModel):
@@ -35,8 +48,11 @@ class Benchmark(Protocol):
 
 def benchmark_for(cfg: BenchmarkConfig) -> Benchmark:
     from . import sources
+    from .cruxeval import CruxEvalOutputBenchmark
+    from .evalplus import HumanEvalPlusBenchmark, MbppPlusBenchmark
     from .gsm8k import Gsm8kBenchmark
     from .humaneval import HumanEvalBenchmark
+    from .math500 import Math500Benchmark
     from .multiple_choice import MultipleChoice
 
     match cfg:
@@ -52,3 +68,11 @@ def benchmark_for(cfg: BenchmarkConfig) -> Benchmark:
             return Gsm8kBenchmark(cfg)
         case HumanEval():
             return HumanEvalBenchmark(cfg)
+        case HumanEvalPlus():
+            return HumanEvalPlusBenchmark(cfg)
+        case MbppPlus():
+            return MbppPlusBenchmark(cfg)
+        case CruxEvalOutput():
+            return CruxEvalOutputBenchmark(cfg)
+        case Math500():
+            return Math500Benchmark(cfg)
