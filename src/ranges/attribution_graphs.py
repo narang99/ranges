@@ -28,6 +28,7 @@ from pathlib import Path
 
 import torch
 from circuit_tracer import attribute
+from circuit_tracer.attribution.context_nnsight import AttributionContext
 from circuit_tracer.graph import Graph, prune_graph
 from circuit_tracer.transcoder import TranscoderSet
 from circuit_tracer.utils.create_graph_files import create_graph_files
@@ -51,6 +52,37 @@ from .neuron_graphs import (
 )
 
 NodeIndex = Int[Tensor, "node 3"]
+
+
+def grouped_feature_scores(self: AttributionContext, layer: int, grads: Float[Tensor, "batch position d_model"]) -> None:
+    """`AttributionContext.compute_feature_attributions` with the same result, grouped by position.
+
+    The library gathers each node's gradient row before the product, a batch x nodes x d_model tensor per layer and
+    backward pass. With hundreds of thousands of neuron nodes that copy dominates the run time (hours on a T4). One
+    matrix product per position gives the same rows. tests/test_attribution_graphs.py checks the two agree.
+    """
+    node_layers, node_positions = self.decoder_locations
+    in_layer = node_layers == layer
+    if not in_layer.any():
+        return
+    writes = self.decoder_vecs[in_layer]
+    rows = self.encoder_to_decoder_map[in_layer]
+    positions = node_positions[in_layer]
+    grads = grads.to(writes.dtype)
+    for position in positions.unique().tolist():
+        here = positions == position
+        self._batch_buffer[rows[here]] += writes[here] @ grads[:, position].T
+
+
+@contextmanager
+def grouped_scores() -> Iterator[None]:
+    """Every attribution inside uses `grouped_feature_scores`."""
+    original = AttributionContext.compute_feature_attributions
+    AttributionContext.compute_feature_attributions = grouped_feature_scores
+    try:
+        yield
+    finally:
+        AttributionContext.compute_feature_attributions = original
 """One row per node: (layer, token position, neuron)."""
 
 
@@ -129,13 +161,14 @@ def ranked_graph(
     batch_size: int,
 ) -> RankedGraph:
     """The graph of the `max_nodes` nodes with the most influence in the full graph. All other kept neurons are error."""
-    full, kept_nodes, full_credit = full_graph_credit(model, tokenizer, transcoders, tokens, batch_size, targets, verbose=True)
-    offered = transcoders
-    if len(kept_nodes) > max_nodes:
-        best = full_credit.argsort(descending=True)[:max_nodes]
-        offered = LimitedTranscoders(transcoders, kept_nodes[best])
-    wrapped = replacement_model(model, tokenizer, offered)
-    graph = attribute(tokens, wrapped, attribution_targets=targets, batch_size=batch_size)
+    with grouped_scores():
+        full, kept_nodes, full_credit = full_graph_credit(model, tokenizer, transcoders, tokens, batch_size, targets, verbose=True)
+        offered = transcoders
+        if len(kept_nodes) > max_nodes:
+            best = full_credit.argsort(descending=True)[:max_nodes]
+            offered = LimitedTranscoders(transcoders, kept_nodes[best])
+        wrapped = replacement_model(model, tokenizer, offered)
+        graph = attribute(tokens, wrapped, attribution_targets=targets, batch_size=batch_size)
     return RankedGraph(
         graph=graph,
         full=full,

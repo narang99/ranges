@@ -10,6 +10,7 @@ from circuit_tracer import attribute  # noqa: E402
 from ranges.attribution_graphs import (  # noqa: E402
     band_transcoders_from,
     gated_forward,
+    grouped_scores,
     graph_nodes,
     intact_transcoders,
     keep_largest_offsets,
@@ -78,3 +79,12 @@ def test_graph_nodes_cover_every_node_once(model, poles):
     assert [n.kind for n in nodes].count("logit") == len(TARGETS)
     assert [n.kind for n in nodes].count("error") == LAYERS * len(TOKENS)
     assert sum(n.node_influence for n in nodes if n.kind != "logit") > 0
+
+
+def test_grouped_feature_scores_match_the_library(model, poles):
+    transcoders = intact_transcoders(model, poles.replacement, None)
+    library = attribute(TOKENS, replacement_model(model, word_tokenizer(), transcoders), attribution_targets=TARGETS, batch_size=8)
+    with grouped_scores():
+        ours = attribute(TOKENS, replacement_model(model, word_tokenizer(), transcoders), attribution_targets=TARGETS, batch_size=8)
+    assert torch.allclose(ours.adjacency_matrix, library.adjacency_matrix, atol=1e-5)
+    assert library.adjacency_matrix.abs().sum() > 0
