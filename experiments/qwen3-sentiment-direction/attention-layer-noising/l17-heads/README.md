@@ -146,17 +146,17 @@ Formats: `bare` "2+2*8=", `calculator` "<<2+2*8=", `in_context` the 5-shot promp
 
 | Calculation (L17 wrote) | Format | Intact | Gated | L17 arm |
 |---|---|---|---|---|
-| 2+2*8 (20, true 18) | bare / calculator / in context | 16 ✗ / 20 ✗ / 18 ✓ | 16 ✗ / 18 ✓ / 18 ✓ | 16 ✗ / 20 ✗ / 20 ✗ |
+| 2+2*8 (20, true 18) | bare / calculator / in context | 16 ✗ / 20 ✗ / 18 ✓ | 16 ✗ / "18+2*8=…" (scored ✓, rambles) / 18 ✓ | 16 ✗ / 20 ✗ / 20 ✗ |
 | 4*125-2 (500, 498) | bare / calculator / in context | 1000 ✗ / 500 ✗ / 498 ✓ | 250 ✗ / 250 ✗ / 50 ✗ | 1000 ✗ / 500 ✗ / 500 ✗ |
 | 7-55 (25, −48) | bare / calculator / in context | 100 ✗ / 1e11 ✗ / 48 ✗ | 1e10 ✗ / 1e11 ✗ / 6 ✗ | 10 ✗ / 1e11 ✗ / 25 ✗ |
 | 2*(9+360) (756, 738) | bare / calculator / in context | 1080 ✗ / 720 ✗ / 756 ✗ | 1080 ✗ / 2940 ✗ / 720 ✗ | 1080 ✗ / 696 ✗ / 756 ✗ |
 | 165/7 (23, 23.57) | bare / calculator / in context | 165 ✗ / 23.57 ✓ / 23 ✗ | 165 ✗ / 20.56 ✗ / 23 ✗ | 105 ✗ / 23.57 ✓ / 23 ✗ |
-| 7/13*(60-24-10) (10, 14) | bare / calculator / in context | 120 ✗ / 240 ✗ / 10 ✗ | 2400 ✗ / 1.2e11 ✗ / 7 ✗ | 120 ✗ / 360 ✗ / 10 ✗ |
+| 7/13*(60-24-10) (10, 14) | bare / calculator / in context | 120 ✗ / 240 ✗ / 10 ✗ | 2400 ✗ / 1.2e11 ✗ / "7/13*26=14" (scored ✗, ends right) | 120 ✗ / 360 ✗ / 10 ✗ |
 | 10*6.50+6*6 (91, 101) | bare / calculator / in context | 10 ✗ / 71 ✗ / 91 ✗ | 120 ✗ / 102 ✗ / 10 ✗ | 10 ✗ / 78.5 ✗ / 91 ✗ |
 | 6000-950-300 (5150, 4750) | bare / calculator / in context | 6000 ✗ / 6000 ✗ / 5150 ✗ | 6000 ✗ / 10000 ✗ / 4750 ✓ | 6000 ✗ / 6000 ✗ / 5150 ✗ |
 | 80-32-24-24 (12, 0) | bare / calculator / in context | 120 ✗ / 80 ✗ / 12 ✗ | 160 ✗ / 1e11 ✗ / 12 ✗ | 16 ✗ / 16 ✗ / 12 ✗ |
 
-Cells show the first number written; exact outputs are in the json.
+Cells show the first number written; exact outputs are in the json. Scoring by first number misreads two gated outputs, marked in the table.
 - [M] In context, the L17 arm writes its original wrong number in 9 of 9 cases. It is deterministic.
 - [M] Given the same context (the L17 arm's reply up to the "="), the intact model writes the same wrong number in 7 of 9.
   It gets only 2+2*8 (18) and 4*125-2 (498) right.
