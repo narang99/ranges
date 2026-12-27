@@ -122,3 +122,36 @@ The last column is (logp_L − logp_intact) / (logp_all − logp_intact), with a
 - [M] The gated model and the all-layer arm both solve 22, but only 8 problems are the same.
 
 Full numbers, broken problems per layer, and the noise check: `results.json`.
+
+## The gated model amplifies float rounding
+
+Found while exporting layer-17 patterns for a viewer (`l17-heads/full_patterns.py`).
+The gated model gave different question-token patterns for the same prompt when the text after it differed.
+
+- Check (`gsm-007`, Colab T4, fp32): the same 1,308-token prompt, read in three passes of different total length.
+  The passes were prompt + intact reply (1,350 tokens), prompt + L17-arm reply (1,343), and the prompt alone (1,308).
+- [M] Intact model: the layer-17 pattern on the question rows differs by at most 5.8e-6 between the passes.
+  cuBLAS picks different kernels for different lengths, so rounding differs. float16 storage hides it.
+- [M] Gated model: the same rounding moves layer-0 MLP activations by 2e-5. Gate decisions on the prompt that flip
+  between the 1,350-token pass and the shorter passes:
+
+| Layer | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12 | 14 | 16 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Flipped cells | 1 | 17 | 95 | 427 | 1,303 | 3,356 | 6,895 | 11,290 | 16,191 | 28,961 | 62,040 | 90,854 | 110,600 |
+
+- [M] Raw MLP activations on the prompt differ by up to 3.5e-2 at layer 1, 5.8e-2 at layer 2 and 0.17 at layer 3.
+  The gated layer-17 pattern on the question rows differs by up to 0.24.
+- [I] The cause is the band gate's hard thresholds. A value that sits on a threshold switches between kept and
+  median-filled under a 1e-5 change, and the switches compound with depth (about 3% of prompt cells by layer 16).
+  So the gated model's state on a prefix is fixed only up to float rounding, which depends on the pass length.
+- What this means for the results above:
+  - Each run uses one fixed procedure. Generation always reads the prompt alone at batch 1, then decodes with the cache.
+    Teacher forcing reads prompt + intact reply in one pass, shared by all arms of a problem.
+    So arms are compared on identical donor computations, and reruns repeat exactly.
+  - The noise checks measure how much the procedure's details matter.
+    Single-layer arms and intact: identical outcomes. All-layer arm: 4 of 132 flip. Teacher logp: within 1.4e-6.
+  - The gated pattern of a problem is "the gated pattern under this procedure". Problem-level outcomes of the gated
+    model and the all-layer arm are the most exposed.
+  - `question_patterns.npz`, `pattern_stats.json` and `full_patterns_intact_reply.npz` all use the one-pass text.
+    They agree with each other. `full_patterns_l17_reply.npz` follows generation, so its question rows can differ.
+- Not yet tested: how often this changes answers of the gated model itself, or whether float64 removes it.

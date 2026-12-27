@@ -16,7 +16,10 @@
   length-dependent float rounding (~1e-5) into different gate decisions (see the README).
 - Queries: every question and reply token. Key columns, in order:
   the first token, then one column per worked example (the sum of its weights), then every question and reply token.
-- Saved as float16 in `runs/attention-layer-noising/l17-heads/full_patterns_<reply>_reply.npz` with keys
+- `--full-keys`: instead, one file per problem, `full_keys/<name>.<reply>.npz`, with every key column kept
+  (keys `intact`, `gated` (head, query, key), `tokens` from the first prompt token, `query_start`, `n_question`,
+  `n_prompt_prefix` = tokens before the question). Rows are checked to sum to 1.
+- Otherwise saved as float16 in `runs/attention-layer-noising/l17-heads/full_patterns_<reply>_reply.npz` with keys
   `<name>/intact` and `<name>/gated` (head, query, column), `<name>/tokens` (question + reply tokens),
   `<name>/n_question`, and `layout` (names of the leading columns).
 """
@@ -82,12 +85,24 @@ def stepwise_pattern(runner, gate: bool, ids: list[int], prompt_length: int) -> 
     return full
 
 
+def save_full_keys(path: Path, patterns: dict[str, np.ndarray], pieces: list[str], first: int, answer: int) -> None:
+    """Lossless (head, query, key) float16 patterns; queries from the question on, keys from the first token."""
+    for model, pattern in patterns.items():
+        sums = pattern.astype(np.float32).sum(-1)
+        assert np.abs(sums - 1).max() < 2e-3, f"{path.name} {model}: rows sum to {sums.min()}..{sums.max()}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, intact=patterns["intact"], gated=patterns["gated"], tokens=np.array(pieces),
+                        query_start=np.array(first), n_question=np.array(answer - first), n_prompt_prefix=np.array(first))
+
+
 @torch.no_grad()
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--reply", choices=["intact", "l17"], required=True)
     parser.add_argument("--max-question", type=int, default=72)
+    parser.add_argument("--full-keys", action="store_true", help="one lossless file per problem, every key column kept")
+    parser.add_argument("--names", nargs="+", help="only these problems")
     args = parser.parse_args()
     cfg = run.NoisingConfig(**yaml.safe_load(args.config.read_text()))
     runner = run.Runner(cfg)
@@ -103,7 +118,7 @@ def main() -> None:
     with runner.patterns.installed():
         for row in run.problems(runner):
             first, answer = row["question"], row["answer"]
-            if answer - first > args.max_question:
+            if answer - first > args.max_question or (args.names and row["name"] not in args.names):
                 continue
             if args.reply == "l17":
                 if row["name"] not in l17_replies:
@@ -113,16 +128,24 @@ def main() -> None:
                 ids = row["ids"]
             pieces = tokenizer.convert_ids_to_tokens(ids)
             starts = example_starts(pieces, first)
+            full = {}
             for model, gate in [("intact", False), ("gated", True)]:
                 if args.reply == "l17":
                     pattern = stepwise_pattern(runner, gate, ids, answer)[:, first:]
                 else:
                     pattern = one_pass_pattern(runner, gate, ids)[:, first:]
+                full[model] = pattern.half().cpu().numpy()
                 saved[f"{row['name']}/{model}"] = collapse(pattern, starts, first).half().cpu().numpy()
+            if args.full_keys:
+                save_full_keys(cfg.out_dir / cfg.tag / "full_keys" / f"{row['name']}.{args.reply}.npz", full, pieces, first, answer)
+                saved = {"layout": saved["layout"]}  # nothing else is kept in memory in this mode
             saved[f"{row['name']}/tokens"] = np.array(pieces[first:])
             saved[f"{row['name']}/n_question"] = np.array(answer - first)
             count += 1
             print(f"[full] {row['name']} question {answer - first} reply {len(ids) - answer}", flush=True)
+    if args.full_keys:
+        print(f"[final] {count} problems -> {cfg.out_dir / cfg.tag / 'full_keys'}", flush=True)
+        return
     path = cfg.out_dir / cfg.tag / f"full_patterns_{args.reply}_reply.npz"
     np.savez_compressed(path, **saved)
     print(f"[final] {count} problems -> {path}", flush=True)
