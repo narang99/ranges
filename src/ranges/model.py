@@ -17,6 +17,7 @@ from transformers import AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
 from .config import ModelConfig, Writer
 
 Activations = Float[Tensor, "batch seq neuron"]
+Residual = Float[Tensor, "batch seq d_model"]
 
 
 def resolved_dtype(cfg: ModelConfig, device: str) -> torch.dtype:
@@ -71,3 +72,36 @@ def rewritten_activations(
         [writer_projection(model, layer, writer).register_forward_pre_hook(pre_hook(row)) for row, layer in enumerate(layers)]
     ):
         yield
+
+
+@contextmanager
+def rewritten_outputs(
+    model: PreTrainedModel,
+    writer: Writer,
+    layers: list[int],
+    rewrite: Callable[[Residual, int], Residual],
+) -> Iterator[None]:
+    """Like `rewritten_activations`, for what the writer's projection adds to the residual stream."""
+
+    def hook(row: int):
+        return lambda _module, _args, output: rewrite(output, row)
+
+    with hooks([writer_projection(model, layer, writer).register_forward_hook(hook(row)) for row, layer in enumerate(layers)]):
+        yield
+
+
+@contextmanager
+def captured_writers(
+    model: PreTrainedModel, writer: Writer, layers: list[int]
+) -> Iterator[dict[int, tuple[Activations, Residual]]]:
+    """Layer to (activations, projected output) of the last forward pass inside the context."""
+    seen: dict[int, tuple[Activations, Residual]] = {}
+
+    def keep(layer: int):
+        def hook(_module, args, output) -> None:
+            seen[layer] = (args[0], output)
+
+        return hook
+
+    with hooks([writer_projection(model, layer, writer).register_forward_hook(keep(layer)) for layer in layers]):
+        yield seen

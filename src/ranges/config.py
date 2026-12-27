@@ -165,6 +165,34 @@ class TopKArm(Section):
     name: str
     k: int = Field(gt=0)
     medians: Path | None = Field(None, description="A poles file: dropped units get its `p50`. None: 0, as in the paper.")
+    output_map: Path | None = Field(
+        None, description="Trained maps on the writer's output (`scripts/train_output_map.py`). None: no map."
+    )
+
+    @model_validator(mode="after")
+    def check_map_fill(self) -> "TopKArm":
+        if self.output_map is not None and self.medians is not None:
+            raise ValueError("A trained output map is trained with zero fill. Leave out `medians`")
+        return self
+
+
+class OutputMapTraining(Section):
+    """A map per layer after top-k MLP neurons, trained on FVU plus KL. See `ranges.output_map`."""
+
+    k: int = Field(gt=0)
+    lr: float = Field(0.003, gt=0)
+    warmup_steps: int = Field(50, ge=0)
+    batches_per_step: int = Field(4, gt=0, description="Text batches averaged into one optimizer step.")
+    max_steps: int | None = Field(None, gt=0, description="Stop early, for learning rate pilots. None: all the text once.")
+    validation_windows: int = Field(64, gt=0, description="Windows held out from the end of each corpus.")
+    validate_every: int = Field(50, gt=0)
+    autocast: bool = Field(True, description="bfloat16 autocast in training. Validation runs in the model's dtype.")
+
+
+class OutputMapRunConfig(RunConfig):
+    text: TextSample
+    training: OutputMapTraining
+    seed: int = Field(0, description="Shuffles the training windows once.")
 
 
 class EvaluationConfig(RunConfig):

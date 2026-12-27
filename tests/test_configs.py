@@ -12,6 +12,7 @@ from ranges.config import (
     EvaluationConfig,
     HeldoutRunConfig,
     LayerRange,
+    OutputMapRunConfig,
     PolesRunConfig,
     load_run_config,
 )
@@ -19,15 +20,22 @@ from ranges.config import (
 CONFIG_OF_PREFIX = {
     "poles": PolesRunConfig,
     "train": BandTrainingRunConfig,
+    "train_map": OutputMapRunConfig,
     "heldout": HeldoutRunConfig,
     "benchmarks": BenchmarkRunConfig,
 }
 CONFIGS = sorted(Path("experiments").glob("*/*.yaml"))
 
 
+def config_class_of(path: Path) -> type:
+    """The class of the longest prefix of the file name, so `train_map.yaml` is not read as `train`."""
+    prefixes = [prefix for prefix in CONFIG_OF_PREFIX if path.stem == prefix or path.stem.startswith(prefix + "_")]
+    return CONFIG_OF_PREFIX[max(prefixes, key=len)]
+
+
 @pytest.mark.parametrize("path", CONFIGS, ids=str)
 def test_experiment_config_is_valid(path):
-    config_class = CONFIG_OF_PREFIX[path.stem.split("_")[0]]
+    config_class = config_class_of(path)
     cfg = load_run_config(config_class, ["--config", str(path)])
     assert cfg.model.revision is not None, "pin the model revision"
     for benchmark in getattr(cfg, "benchmarks", []):

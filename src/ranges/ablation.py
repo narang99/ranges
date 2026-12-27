@@ -7,7 +7,7 @@ is one neuron at one token.
 import re
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import torch
@@ -17,7 +17,8 @@ from transformers import PreTrainedModel
 
 from .batching import TokenMask
 from .config import BandArm, EvaluationConfig, TopKArm, Writer
-from .model import Activations, rewritten_activations, writer_projection
+from .model import Activations, rewritten_activations, rewritten_outputs, writer_projection
+from .output_map import OutputMaps
 from .thresholds import Bands, PerLayerNeuron, load_bands, load_poles
 
 CellMask = Bool[Tensor, "batch seq neuron"]
@@ -85,12 +86,32 @@ class BandAblation(Ablation):
 
 
 class TopKAblation(Ablation):
-    def __init__(self, k: int, layers: list[int], replacement: PerLayerNeuron, writer: Writer):
+    """With an `output_map`, the writer's output also goes through that layer's trained map (`ranges.output_map`)."""
+
+    def __init__(
+        self,
+        k: int,
+        layers: list[int],
+        replacement: PerLayerNeuron,
+        writer: Writer,
+        output_map: OutputMaps | None = None,
+    ):
         super().__init__(layers, replacement, writer)
         self.k = k
+        self.output_map = output_map
+        if output_map is not None and output_map.layers != layers:
+            raise ValueError(f"The output map covers layers {output_map.layers}, but the arm gates {layers}")
 
     def replaced_cells(self, values: Activations, row: int) -> CellMask:
         return outside_top_k(values, self.k)
+
+    @contextmanager
+    def applied(self, model: PreTrainedModel, count: KeptCount | None = None) -> Iterator[None]:
+        with ExitStack() as stack:
+            stack.enter_context(super().applied(model, count))
+            if self.output_map is not None:
+                stack.enter_context(rewritten_outputs(model, self.writer, self.layers, self.output_map.apply_to))
+            yield
 
 
 def band_arm(arm: BandArm, model: PreTrainedModel, layers: list[int], writer: Writer) -> BandAblation:
@@ -98,13 +119,18 @@ def band_arm(arm: BandArm, model: PreTrainedModel, layers: list[int], writer: Wr
     return BandAblation(bands.select(layers))
 
 
+def zero_fill(model: PreTrainedModel, layers: list[int], writer: Writer) -> PerLayerNeuron:
+    units = writer_projection(model, layers[0], writer).in_features
+    return torch.zeros(len(layers), units, device=model.device)
+
+
 def top_k_arm(arm: TopKArm, model: PreTrainedModel, layers: list[int], writer: Writer) -> TopKAblation:
     if arm.medians is not None:
         fill = load_poles(arm.medians, writer, model.device).select(layers).replacement
     else:
-        units = writer_projection(model, layers[0], writer).in_features
-        fill = torch.zeros(len(layers), units, device=model.device)
-    return TopKAblation(arm.k, layers, fill, writer)
+        fill = zero_fill(model, layers, writer)
+    output_map = OutputMaps.load(arm.output_map, model.device) if arm.output_map is not None else None
+    return TopKAblation(arm.k, layers, fill, writer, output_map)
 
 
 def snapshot_arms(folder: Path) -> list[BandArm]:
