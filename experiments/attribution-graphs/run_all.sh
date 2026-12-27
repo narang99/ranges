@@ -8,5 +8,6 @@ $python experiments/attribution-graphs/prompt_checks.py --config $config
 $python experiments/attribution-graphs/jimmy_attention.py --config $config
 $python scripts/attribution_graphs.py --config $config
 $python experiments/attribution-graphs/neuron_examples.py --config $config
+$python experiments/attribution-graphs/compact_viewer.py --config $config
 $python experiments/attribution-graphs/analysis.py --config $config
 echo "all steps done"
