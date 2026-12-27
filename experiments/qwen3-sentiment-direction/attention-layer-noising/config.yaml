@@ -1,0 +1,16 @@
+# Layer-wise attention noising on GSM8K: the intact model with the gated model's patterns in one layer at a time.
+#   python experiments/qwen3-sentiment-direction/attention-layer-noising/run.py \
+#       --config experiments/qwen3-sentiment-direction/attention-layer-noising/config.yaml --mode generate
+# Same model, prompts (5-shot, 256 test items, seed 0), greedy decoding, 256 new tokens and strict scoring as
+# benchmarks_open.yaml. The problems are the 132 the intact model solved there.
+model:
+  name: Qwen/Qwen3-0.6B-Base
+  revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+  dtype: float32
+thresholds: runs/qwen3-0.6b-mlp-open-w4-seed0/thresholds.safetensors  # open-start band gate, 9.8% kept, median fill
+saved_answers: experiments/qwen3-sentiment-direction/qwen3-0.6b-open-benchmarks/gsm8k_items.json
+out_dir: runs/attention-layer-noising
+tag: main
+arms: [intact, gated, all, layers]  # layers = L0 ... L27
+chunk_size: 16
+max_new_tokens: 256
