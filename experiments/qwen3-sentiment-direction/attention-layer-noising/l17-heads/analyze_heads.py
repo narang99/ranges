@@ -9,8 +9,8 @@
 - Pattern statistics come from `patterns.py` (each model's own patterns on prompt + intact answer).
 - Sample prompts: one lost by `L17`, one lost by some single head but not by `L17` (if any), one never lost by any arm.
   Shortest question among the candidates, so the heatmaps stay readable.
-- Heads shown: the three with the most lost problems (ties broken by logp change), and the head with the smallest
-  logp change among those that lose nothing.
+- Heads shown: the three with the most lost problems (ties broken by logp change), and the head that loses the
+  fewest (ties broken by the smallest logp change).
 """
 
 import json
@@ -133,8 +133,9 @@ def main() -> None:
         summary["patterns"] = pattern_table(stats)
         npz = np.load(RUNS / "question_patterns.npz")
         ranked = sorted(HEADS, key=lambda a: (-next(r["lost"] for r in rows if r["arm"] == a), next(r.get("logp_change", 0) for r in rows if r["arm"] == a)))
-        quiet = [a for a in HEADS if next(r["lost"] for r in rows if r["arm"] == a) == 0] or ranked[::-1]
-        quiet = min(quiet, key=lambda a: abs(next(r.get("logp_change", 0) for r in rows if r["arm"] == a)))
+        lost_of = {r["arm"]: r["lost"] for r in rows if r["arm"] in HEADS}
+        change_of = {r["arm"]: r.get("logp_change", 0) for r in rows if r["arm"] in HEADS}
+        quiet = min(HEADS, key=lambda a: (lost_of[a], abs(change_of[a])))
         shown = [int(a[4:]) for a in ranked[:3]] + [int(quiet[4:])]
         effects = {int(r["arm"][4:]): f"loses {r['lost']}" for r in rows if r["arm"] in HEADS}
         prompts = pick_prompts(right, overlap, names, lambda n: npz[f"{n}/tokens"])

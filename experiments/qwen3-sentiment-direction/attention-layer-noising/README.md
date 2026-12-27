@@ -155,3 +155,7 @@ The gated model gave different question-token patterns for the same prompt when 
   - `question_patterns.npz`, `pattern_stats.json` and `full_patterns_intact_reply.npz` all use the one-pass text.
     They agree with each other. `full_patterns_l17_reply.npz` follows generation, so its question rows can differ.
 - Not yet tested: how often this changes answers of the gated model itself, or whether float64 removes it.
+
+## Follow-up
+
+- Layer 17, one head at a time: `l17-heads/README.md`.
