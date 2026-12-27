@@ -4,7 +4,7 @@ Usage, from the repository root:
   python experiments/attribution-graphs/analysis.py --config experiments/attribution-graphs/config.yaml
 
 Writes analysis.md and analysis.json to the experiment folder.
-- Node influence: `circuit-tracer`'s `compute_node_influence`, the node's share of the influence on the targets.
+- Node influence: `circuit-tracer`'s `compute_node_influence`. Tables show shares within one pruned graph.
 - Overlap: a neuron node of the intact graph is "replaced" when the gate does not keep that neuron at that token on the
   intact model's values (it is missing from the intact-forward gate arm's kept neurons).
 """
@@ -61,13 +61,19 @@ def overlap(intact_nodes: list[dict], gate_kept: set, last_position: int, intact
 
 
 def path_summary(nodes: list[dict], tokens: list[str], labels: dict, top: int = 10) -> dict:
-    pruned = [n for n in nodes if n["kept_after_pruning"] and n["kind"] in ("neuron", "error")]
+    """Shares of the summed node influence of the pruned graph's neuron, error and token nodes.
+
+    Node influences add up to more than the target probability, because a path counts at every node it passes, so only
+    shares within one graph are compared.
+    """
+    pruned = [n for n in nodes if n["kept_after_pruning"] and n["kind"] in ("neuron", "error", "token")]
+    total = sum(n["node_influence"] for n in pruned)
     by_position, by_layer, by_kind = defaultdict(float), defaultdict(float), defaultdict(float)
     for n in pruned:
-        by_kind[n["kind"]] += n["node_influence"]
+        by_kind[n["kind"]] += n["node_influence"] / total
         if n["kind"] == "neuron":
-            by_position[n["position"]] += n["node_influence"]
-            by_layer[n["layer"]] += n["node_influence"]
+            by_position[n["position"]] += n["node_influence"] / total
+            by_layer[n["layer"]] += n["node_influence"] / total
     neurons = sorted((n for n in pruned if n["kind"] == "neuron"), key=lambda n: -n["node_influence"])[:top]
     return {
         "influence_by_kind": {k: round(v, 4) for k, v in by_kind.items()},
@@ -75,7 +81,7 @@ def path_summary(nodes: list[dict], tokens: list[str], labels: dict, top: int = 
         "influence_by_layer_band": {f"{start}-{start + 6}": round(sum(v for l, v in by_layer.items() if start <= l <= start + 6), 4)
                                     for start in (0, 7, 14, 21)},
         "top_neurons": [{"layer": n["layer"], "neuron": n["neuron"], "position": n["position"], "token": tokens[n["position"]],
-                         "activation": round(n["activation"], 3), "node_influence": round(n["node_influence"], 4),
+                         "activation": round(n["activation"], 3), "influence_share": round(n["node_influence"] / total, 4),
                          "label": labels.get(f"{n['layer']}/{n['neuron']}", "")} for n in neurons],
     }
 
@@ -127,12 +133,12 @@ def main() -> None:
         for arm in arms:
             p = out[name]["paths"][arm]
             lines += [f"### {name} / {arm}", "",
-                      f"- Influence after pruning, by node kind: {p['influence_by_kind']}",
-                      f"- Influence of neuron nodes by layer band: {p['influence_by_layer_band']}",
-                      f"- Positions with the most neuron influence: {[(pos, tok, v) for pos, tok, v in p['top_positions']]}", "",
-                      "| Layer | Neuron | Position | Token | Activation (value - median) | Node influence | Label |", "|---:|---:|---:|---|---:|---:|---|"]
+                      f"- Share of influence after pruning, by node kind: {p['influence_by_kind']}",
+                      f"- Share held by neuron nodes, by layer band: {p['influence_by_layer_band']}",
+                      f"- Positions whose neuron nodes hold the most: {[(pos, tok, v) for pos, tok, v in p['top_positions']]}", "",
+                      "| Layer | Neuron | Position | Token | Activation (value - median) | Influence share | Label |", "|---:|---:|---:|---|---:|---:|---|"]
             for n in p["top_neurons"]:
-                lines.append(f"| {n['layer']} | {n['neuron']} | {n['position']} | {n['token']!r} | {n['activation']} | {n['node_influence']} | {n['label']} |")
+                lines.append(f"| {n['layer']} | {n['neuron']} | {n['position']} | {n['token']!r} | {n['activation']} | {n['influence_share']} | {n['label']} |")
             lines.append("")
     (HERE / "analysis.json").write_text(json.dumps(out, indent=2) + "\n")
     (HERE / "analysis.md").write_text("\n".join(lines) + "\n")
