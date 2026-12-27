@@ -27,16 +27,22 @@ CORPORA = {
                                         revision="b08601e04326c79dfdd32d625aee71d232d685c3", split="validation", tokens=24000),
     "imdb test": CorpusConfig(name="imdb", path="json", data_files="runs/qwen3-0.6b-sentiment-text/imdb_test.jsonl", tokens=10000),
 }
+MIX_CORPORA = {
+    "wikitext validation": CORPORA["wikitext validation"],
+    "python valid": CorpusConfig(name="python", path="json", data_files="runs/qwen3-0.6b-code-text/python_valid.jsonl", tokens=8000),
+    "math valid": CorpusConfig(name="open-web-math", path="json", data_files="runs/qwen3-8b-mix-text/math_valid.jsonl", tokens=8000),
+}
+"""The held-out sets of the Qwen3-8B mix run (see heldout_{wikitext,python,math}_qwen3_8b.yaml)."""
 
 
 @torch.no_grad()
-def evaluate(model, adapter, tokenizer, arms: list[JointAblation]) -> dict:
+def evaluate(model, adapter, tokenizer, arms: list[JointAblation], corpora: dict[str, CorpusConfig] = CORPORA) -> dict:
     """Per corpus and arm: KL per position, loss change and replaced share per writer. Intact predictions are shared.
 
     The replaced share is the mean over the layers the arm gates.
     """
     results = {}
-    for corpus_name, corpus in CORPORA.items():
+    for corpus_name, corpus in corpora.items():
         sample = TextSample(corpora=[corpus], batch_size=8)
         windows = collect_windows(sample, tokenizer)
         totals = {arm.name: {"positions": 0, "kl": 0.0, "loss_intact": 0.0, "loss_gated": 0.0} for arm in arms}

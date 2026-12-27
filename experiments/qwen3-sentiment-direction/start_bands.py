@@ -1,6 +1,7 @@
 """Start bands other than p5/p95, read off the calibration percentile grids. CPU.
 
     python experiments/qwen3-sentiment-direction/start_bands.py
+    python experiments/qwen3-sentiment-direction/start_bands.py --mlp-grid runs/qwen3-8b-poles --no-attention --out runs/qwen3-8b-start-bands
 
 - The learned gate's kept share stays near its start (about 10% from p5/p95), so a wider kept start is a lever on KL.
 - Writes `runs/qwen3-0.6b-start-bands/{mlp,attention}.safetensors` with `p1`, `p2.5`, `p10`, `p15`, `p20`, `p25`,
@@ -11,6 +12,7 @@
   It tests whether the learned gate depends on the start band. Use `--low random_lo --high random_hi`.
 """
 
+import argparse
 from pathlib import Path
 
 import torch
@@ -32,8 +34,15 @@ def random_start(tensors: dict[str, torch.Tensor], choices: list[str], generator
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for writer, folder in GRIDS.items():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mlp-grid", default=GRIDS["mlp"], help="A poles.py run with a percentile grid.")
+    parser.add_argument("--attention-grid", default=GRIDS["attention"])
+    parser.add_argument("--no-attention", action="store_true", help="MLP start bands only.")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    grids = {"mlp": args.mlp_grid} if args.no_attention else {"mlp": args.mlp_grid, "attention": args.attention_grid}
+    args.out.mkdir(parents=True, exist_ok=True)
+    for writer, folder in grids.items():
         grid = load_file(f"{folder}/percentiles.safetensors")
         poles = load_file(f"{folder}/thresholds.safetensors")
         levels = grid["levels"].float()
@@ -50,7 +59,7 @@ def main() -> None:
             generator = torch.Generator().manual_seed(RANDOM_SEED)
             tensors["random_lo"] = random_start(tensors, RANDOM_LOW, generator)
             tensors["random_hi"] = random_start(tensors, RANDOM_HIGH, generator)
-        save_file(tensors, OUT / f"{writer}.safetensors", metadata={"writer": writer})
+        save_file(tensors, args.out / f"{writer}.safetensors", metadata={"writer": writer})
         print(f"[saved] {writer}: {sorted(tensors)}")
 
 

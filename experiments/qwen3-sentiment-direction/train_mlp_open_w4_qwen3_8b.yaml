@@ -1,0 +1,59 @@
+# The open-start two-threshold recipe of train_mlp_open_w4.yaml (the 0.6B run in the LessWrong post) on every MLP
+# layer of Qwen3-8B-Base (36 layers x 12,288 neurons), with two deliberate changes (see qwen3-8b-mlp-open-w4-seed0/README.md):
+# - Text: a 200k-token mix instead of 80k WikiText-2 + 20k IMDB. 50% prose (WikiText-2 train 60k, FineWeb-Edu 40k),
+#   25% Python (prepare_code.py, 50k), 25% math (open-web-math, 50k). Each source skips its calibration slice.
+# - Schedule: 15 epochs instead of 30 (the same 3M token passes). Every schedule keeps its share of the run: sparsity
+#   ramp 0 -> 4 and window 0.4 -> 0.02 over 5 epochs (was 10 of 30), early_batches 4 for 1.5 epochs (was 3 of 30),
+#   warmup 0.5 epoch (was 1 of 30), then cosine. One snapshot per epoch (was every 2), so 15 snapshots as before.
+# Start bands, widths and the median fill: runs/qwen3-8b-start-bands (start_bands.py on runs/qwen3-8b-poles).
+#   python scripts/train_bands.py --config experiments/qwen3-sentiment-direction/train_mlp_open_w4_qwen3_8b.yaml
+run_id: qwen3-8b-mlp-open-w4-seed0
+model:
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+  dtype: float32
+thresholds: runs/qwen3-8b-start-bands/mlp.safetensors
+low: p5
+high: p95
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 60000
+      skip_tokens: 14400
+    - name: fineweb-edu
+      path: json
+      data_files: runs/qwen3-8b-mix-text/fineweb_train.jsonl
+      tokens: 40000
+      skip_tokens: 9600
+    - name: python
+      path: json
+      data_files: runs/qwen3-0.6b-code-text/python_train.jsonl
+      tokens: 50000
+      skip_tokens: 12000
+    - name: open-web-math
+      path: json
+      data_files: runs/qwen3-8b-mix-text/math_train.jsonl
+      tokens: 50000
+      skip_tokens: 12000
+training:
+  start: 0
+  stop: 36
+  sparsity_weight: 4
+  lr: 0.005
+  epochs: 15
+  schedule: cosine
+  micro_batch: 2
+  log_every: 10
+  warmup_epochs: 0.5
+  eps: 0.02
+  eps_start: 0.4
+  eps_anneal_epochs: 5
+  early_batches: 4
+  early_epochs: 1.5
+  start_open: true
+  sparsity_ramp_epochs: 5
+  snapshot_epochs: 1

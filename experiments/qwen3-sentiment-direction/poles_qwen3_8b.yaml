@@ -1,0 +1,32 @@
+# p5, p50, p95 and the 0.5-point percentile grid per MLP neuron of every layer of Qwen3-8B-Base, on a 48,000-token
+# calibration slice of the training mix, in the mix's proportions (30% WikiText-2, 20% FineWeb-Edu, 25% Python,
+# 25% open-web-math). The training config skips exactly these windows (skip_tokens), so calibration and training are
+# disjoint, and none of it is in the held-out sets. Feeds start_bands.py, the p5/p95 arm and threshold_histograms.py.
+# The 0.6B calibration used 24,000 WikiText-2 train tokens only (experiments/qwen3-small-generation/poles.yaml).
+#   python scripts/poles.py --config experiments/qwen3-sentiment-direction/poles_qwen3_8b.yaml
+run_id: qwen3-8b-poles
+model:
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+  dtype: float32
+layers: {start: 0}
+text:
+  batch_size: 12
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 14400
+    - name: fineweb-edu
+      path: json
+      data_files: runs/qwen3-8b-mix-text/fineweb_train.jsonl
+      tokens: 9600
+    - name: python
+      path: json
+      data_files: runs/qwen3-0.6b-code-text/python_train.jsonl
+      tokens: 12000
+    - name: open-web-math
+      path: json
+      data_files: runs/qwen3-8b-mix-text/math_train.jsonl
+      tokens: 12000

@@ -1,0 +1,24 @@
+# Held-out math: open-web-math excerpts from a parquet file the training text never reads (prepare_mix.py).
+# The fixed p5/p95 band and the Qwen3-8B open-start gate, every layer (scripts/ablation.py). Intact is the reference.
+run_id: qwen3-8b-heldout-math
+results_dir: experiments/qwen3-sentiment-direction
+model:
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+  dtype: float32
+layers: {start: 0}
+bands:
+  - name: p5/p95
+    thresholds: runs/qwen3-8b-poles/thresholds.safetensors
+    low: p5
+    high: p95
+    replacement: p50
+  - name: open two-threshold
+    thresholds: runs/qwen3-8b-mlp-open-w4-seed0/thresholds.safetensors
+text:
+  batch_size: 4
+  corpora:
+    - name: open-web-math
+      path: json
+      data_files: runs/qwen3-8b-mix-text/math_valid.jsonl
+      tokens: 8000

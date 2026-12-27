@@ -1,0 +1,33 @@
+# Smoke run of train_mlp_open_w4_qwen3_8b.yaml: every layer, about 6,000 WikiText tokens (3 batches), 1 epoch.
+# Measures peak memory and seconds per batch to size the full run. Not a result.
+run_id: qwen3-8b-mlp-open-w4-smoke
+model:
+  name: Qwen/Qwen3-8B-Base
+  revision: 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+  dtype: float32
+thresholds: runs/qwen3-8b-start-bands/mlp.safetensors
+low: p5
+high: p95
+text:
+  batch_size: 8
+  corpora:
+    - name: wikitext
+      path: Salesforce/wikitext
+      config: wikitext-2-raw-v1
+      revision: b08601e04326c79dfdd32d625aee71d232d685c3
+      tokens: 6000
+      skip_tokens: 14400
+training:
+  start: 0
+  stop: 36
+  sparsity_weight: 4
+  lr: 0.005
+  epochs: 1
+  schedule: cosine
+  micro_batch: 2
+  log_every: 1
+  eps: 0.02
+  eps_start: 0.4
+  eps_anneal_epochs: 5
+  start_open: true
+  sparsity_ramp_epochs: 5

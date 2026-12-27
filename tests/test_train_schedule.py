@@ -83,6 +83,15 @@ def test_early_averaging_ends_after_early_epochs(fixed_gradients):
     assert torch.allclose(bands.d_lo, torch.full_like(bands.d_lo, -0.3), atol=1e-6)
 
 
+def test_fractional_early_epochs_end_mid_epoch(fixed_gradients):
+    """early_epochs 1.5 of 4 batches is the first 6 batches: 3 averaged steps, then 2 single steps. 5 steps in all."""
+    cfg = BandTraining(start=0, stop=1, sparsity_weight=1.0, lr=0.1, epochs=2, early_batches=2, early_epochs=1.5)
+    bands = toy_bands()
+    batches = [fake_batch([1.0, 1.0, 1.0])] * 4
+    learned_bands.train(FROZEN, None, bands, batches, cfg)
+    assert torch.allclose(bands.d_lo, torch.full_like(bands.d_lo, -0.5), atol=1e-6)
+
+
 def test_window_is_set_before_each_optimizer_step(fixed_gradients):
     cfg = BandTraining(start=0, stop=1, sparsity_weight=1.0, epochs=2, eps=0.05, eps_start=0.8, eps_anneal_epochs=1)
     learned_bands.train(FROZEN, None, toy_bands(), [fake_batch([1.0, 1.0, 1.0])] * 2, cfg)

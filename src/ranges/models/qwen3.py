@@ -17,6 +17,7 @@ class Qwen3Adapter:
             dtype = torch.float32 if torch.device(device).type == "cpu" else torch.bfloat16
         else:
             dtype = getattr(torch, cfg.dtype)
+        torch.set_float32_matmul_precision(cfg.matmul_precision)
         tokenizer = AutoTokenizer.from_pretrained(cfg.name, revision=cfg.revision)
         tokenizer.padding_side = "right"
         if tokenizer.pad_token is None:

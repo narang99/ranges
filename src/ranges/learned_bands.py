@@ -503,8 +503,8 @@ def train(
 
     - The lr, the gradient window and the sparsity weight are set from the batch index at each optimizer step.
     - `after_epoch` is called with the number of finished epochs.
-    - In the first `early_epochs` epochs, `early_batches` batches are averaged into one optimizer step: a less noisy
-      gradient while the thresholds make their first, largest moves.
+    - In the first `early_epochs` epochs (counted in batches, so 1.5 is allowed), `early_batches` batches are averaged
+      into one optimizer step: a less noisy gradient while the thresholds make their first, largest moves.
     - With the defaults (no warmup, no window annealing, one batch per step) this is plain per-batch Adam on
       `lr_factor(schedule, step, total)`.
     """
@@ -515,11 +515,12 @@ def train(
     total = cfg.epochs * len(batches)
     warmup = round(cfg.warmup_epochs * len(batches))
     checkpoints = residual_checkpoints(model, batches, cfg.residual_layers) if cfg.residual_weight else None
+    early_steps = round(cfg.early_epochs * len(batches))
     steps = []
     pending = 0
     for epoch in range(cfg.epochs):
-        group = cfg.early_batches if epoch < cfg.early_epochs else 1
         for index, batch in enumerate(batches):
+            group = cfg.early_batches if len(steps) < early_steps else 1
             if pending == 0:
                 optimizer.zero_grad()
                 for param_group in optimizer.param_groups:
@@ -541,7 +542,7 @@ def train(
             else:
                 loss, kl, share = (float(x) for x in backward_batch(model, adapter, bands, batch, sparsity_weight, cfg.micro_batch))
             pending += 1
-            if pending == group or index == len(batches) - 1:
+            if pending >= group or index == len(batches) - 1:  # >=: a group cut short when the early phase ends mid-group
                 if pending > 1:
                     for p in parameters:
                         if p.grad is not None:

@@ -20,6 +20,11 @@ class Qwen3Model(Section):
     dtype: Literal["auto", "bfloat16", "float16", "float32"] = Field(
         "auto", description="auto: float32 on CPU, bfloat16 elsewhere. A T4 has no bfloat16: use float32 or float16."
     )
+    matmul_precision: Literal["highest", "high"] = Field(
+        "highest",
+        description="torch.set_float32_matmul_precision at load. high: float32 matmuls run as TF32 on Ampere and "
+        "newer GPUs (about 8x faster, 10-bit mantissa inputs). Storage, the gate and the loss stay float32.",
+    )
 
 
 class CorpusConfig(Section):
@@ -135,7 +140,9 @@ class BandTraining(LayerRange):
     early_batches: int = Field(
         1, ge=1, description="Batches averaged into one optimizer step during the first `early_epochs` epochs."
     )
-    early_epochs: int = Field(0, ge=0)
+    early_epochs: float = Field(
+        0, ge=0, description="May be fractional: the early phase is the first round(early_epochs x batches per epoch) batches."
+    )
     start_open: bool = Field(
         False,
         description="Start with every value kept. `low` and `high` then only set the unit of width. See `LearnedBands`.",
