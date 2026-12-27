@@ -161,7 +161,8 @@ class Runner:
             log_probs = logits[:, :-1].log_softmax(-1)
             return log_probs.gather(-1, targets[None, :, None].expand(len(logits), -1, -1))[..., 0].sum(-1)
 
-        with self.patterns.record("cpu") as donor:
+        # Kept on the GPU (4 GB for a 1,500-token text): moving it through host memory made each problem take ~110 s.
+        with self.patterns.record() as donor:
             gated_sum = float(summed(self.step(True, tokens, None, keep))[0])
         patched = rows_by_layer([a.patched_layers for a in arms], NUM_LAYERS, "cuda")
         with self.patterns.patch(donor, patched):
