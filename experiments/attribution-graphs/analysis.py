@@ -91,13 +91,18 @@ def main() -> None:
 
     lines += ["## Graph sizes and scores", "",
               "| Prompt | Arm | Kept neurons (full graph) | Full replacement | Full completeness | Nodes offered | Limited replacement "
-              "| Limited completeness | Neurons after pruning | Error nodes after pruning | Viewer nodes | Target probabilities | Minutes |",
-              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
+              "| Limited completeness | Neurons after pruning (0.8/0.98) | Error nodes after pruning | Compact viewer nodes / edges "
+              "| Medium viewer nodes / edges | Target probabilities | Minutes |",
+              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
     for r in rows:
         probabilities = ", ".join(f"{t!r} {p:.3f}" for t, p in zip(r["targets"], r["target_probabilities"]))
+        sizes = {}
+        for variant in ("compact", "medium"):
+            drawn = json.loads((result_dir / "viewer" / f"{r['prompt']}--{r['arm']}--{variant}.json").read_text())
+            sizes[variant] = f"{len(drawn['nodes'])} / {len(drawn['links']):,}"
         lines.append(f"| {r['prompt']} | {r['arm']} | {r['full']['nodes']:,} | {r['full']['replacement']:.3f} | {r['full']['completeness']:.3f} | "
                      f"{r['limited']['nodes']:,} | {r['limited']['replacement']:.3f} | {r['limited']['completeness']:.3f} | "
-                     f"{r['pruned_neurons']} | {r['pruned_errors']} | {r['viewer_nodes']} | {probabilities} | {r['seconds'] / 60:.1f} |")
+                     f"{r['pruned_neurons']} | {r['pruned_errors']} | {sizes['compact']} | {sizes['medium']} | {probabilities} | {r['seconds'] / 60:.1f} |")
     lines.append("")
 
     from transformers import AutoTokenizer

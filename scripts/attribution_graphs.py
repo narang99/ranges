@@ -6,7 +6,7 @@ Reads the prompts that `experiments/attribution-graphs/prompt_checks.py` wrote. 
 - `graph.safetensors` + `graph.json`: the same graph as plain tensors and strings, readable with `safetensors` alone.
 - `nodes.json`: every node of the graph with its layer, position, neuron, activation, influence and the pruning decision.
 - `full_credit.safetensors`: every kept neuron of the arm and its influence in the full graph, before the node limit.
-and the viewer JSON `<result_dir>/viewer/<prompt>--<arm>.json`. One line per graph goes to `scores.jsonl`.
+and the viewer JSON `<result_dir>/viewer/<prompt>--<arm>--<variant>.json` for each pruning variant in the config. One line per graph goes to `scores.jsonl`.
 
 Runs in an environment that has `circuit-tracer`. A rerun skips finished graphs.
 """
@@ -66,8 +66,11 @@ class AttributionGraphsConfig(RunConfig):
         default_factory=dict, description="Per prompt: True, neuron nodes only from the last 'Question:' on; the shots are error."
     )
     max_nodes: int = Field(7500, gt=0)
-    node_threshold: float = 0.8
+    node_threshold: float = Field(0.8, description="Pruning for the node counts and `nodes.json`: circuit-tracer's default.")
     edge_threshold: float = 0.98
+    viewer_variants: dict[str, tuple[float, float]] = Field(
+        description="Name to (node, edge) thresholds of the viewer files. The default thresholds keep millions of edges here."
+    )
     attribution_batch: dict[str, int] = Field(
         description="Per prompt: nodes whose incoming edges one backward pass finds. Long prompts need small batches."
     )
@@ -149,13 +152,17 @@ def main() -> None:
             nodes = graph_nodes(graph, cfg.node_threshold, cfg.edge_threshold)
             (folder / "nodes.json").write_text(json.dumps([node.model_dump() for node in nodes]) + "\n")
             slug = f"{name}--{arm}"
-            write_viewer_files(graph, slug, viewer, "./neuron-features", cfg.node_threshold, cfg.edge_threshold)
+            viewer_sizes = {}
+            for variant, (node_threshold, edge_threshold) in cfg.viewer_variants.items():
+                write_viewer_files(graph, f"{slug}--{variant}", viewer, "./neuron-features", node_threshold, edge_threshold)
+                drawn = json.loads((viewer / f"{slug}--{variant}.json").read_text())
+                viewer_sizes[variant] = {"nodes": len(drawn["nodes"]), "edges": len(drawn["links"])}
             pruned = [node for node in nodes if node.kept_after_pruning]
             row = {
                 "prompt": name, "arm": arm, "full": ranked.full.model_dump(), "limited": ranked.limited.model_dump(),
                 "pruned_neurons": sum(node.kind == "neuron" for node in pruned),
                 "pruned_errors": sum(node.kind == "error" for node in pruned),
-                "viewer_nodes": len(json.loads((viewer / f"{slug}.json").read_text())["nodes"]),
+                "viewer": viewer_sizes,
                 "targets": [target.token_str for target in graph.logit_targets],
                 "target_probabilities": graph.logit_probabilities.tolist(),
                 "intact_top_k": cfg.intact_top_k.get(name) if arm == "intact" else None,
@@ -167,7 +174,7 @@ def main() -> None:
             print(f"[{name} {arm}] full: replacement {ranked.full.replacement:.3f}, completeness {ranked.full.completeness:.3f}, "
                   f"{ranked.full.nodes} nodes | limited: replacement {ranked.limited.replacement:.3f}, completeness "
                   f"{ranked.limited.completeness:.3f}, {ranked.limited.nodes} nodes | pruned {row['pruned_neurons']} neurons, "
-                  f"{row['viewer_nodes']} viewer nodes | {row['seconds']} s", flush=True)
+                  f"viewer {viewer_sizes} | {row['seconds']} s", flush=True)
             del ranked, graph
             torch.cuda.empty_cache()
     print("graphs done", flush=True)

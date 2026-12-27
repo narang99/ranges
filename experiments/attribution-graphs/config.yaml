@@ -54,5 +54,7 @@ intact_top_k: {capital: null, jimmy: 500}
 max_nodes: 7500
 node_threshold: 0.8
 edge_threshold: 0.98
+# At 0.8 / 0.98 the capital graphs keep 1.5 to 3 million edges, too many to draw. The viewer files prune harder.
+viewer_variants: {compact: [0.4, 0.8], medium: [0.5, 0.9]}
 attribution_batch: {capital: 64, jimmy: 16}
 nodes_from_question: {jimmy: true}
