@@ -150,7 +150,13 @@ def benchmark_bullets(solved: dict[str, ByModel]) -> str:
 
 
 def attention_swap() -> str:
-    """0.6B only: the 8B counts are in the figure. Baselines come from the swap run itself (eager attention)."""
+    """0.6B only: the 8B counts are in the figure. Baselines come from the swap run itself (eager attention).
+
+    The post does not show this run, so the tables are still written while it is missing.
+    """
+    header = "## Attention swap, Qwen3-0.6B\n\n"
+    if not post.SMALL_SWAP.exists():
+        return header + f"Not run yet: `{post.SMALL_SWAP}` is missing.\n"
     lines = []
     for row in post.WRITTEN:
         by_arm = post.solved([post.SMALL_SWAP], row)
@@ -159,7 +165,8 @@ def attention_swap() -> str:
             + [str(by_arm[arm].solved) for arm in ("intact", post.SMALL_ARMS.learned, post.SMALL_SWAP_ARM)]
         )
     return (
-        "## Attention swap, Qwen3-0.6B\n\nProblems solved, every arm from the swap run (eager attention, half batches).\n\n"
+        header
+        + "Problems solved, every arm from the swap run (eager attention, half batches).\n\n"
         + table(["", "Items", "Intact", "Learned band", "Learned band + intact attention"], lines)
     )
 
