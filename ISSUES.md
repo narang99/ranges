@@ -26,15 +26,20 @@ Problems found during the refactor of 2026-12-28. Each says what was wrong, what
    now says so. The new 0.6B swap run scores its own baselines.
 5. **"Lost X% of the problems" is a net drop.** It is (intact solved - gated solved) / intact solved, so problems the
    gate newly solves offset lost ones. `post/numbers.md` now calls it a net drop.
+6. **The appendix "How we arrived at the recipe" still shows the old gate.** Its tables give the open start 0.305 KL,
+   HumanEval 26.1 and GSM8K 14.5 (two edges, final). The rerun gate gives 0.303, 21.7 and 10.9. Those tables compare
+   older runs with each other, so they were left as they are. A note under them would make the gap clear.
 
 ## In the code
 
-6. **HumanEval+ loads the original HumanEval tests without a pinned revision** (`src/ranges/benchmarks/evalplus.py`).
+7. **HumanEval+ loads the original HumanEval tests without a pinned revision** (`src/ranges/benchmarks/evalplus.py`).
    Every other dataset of the benchmarks is pinned. Low risk, since that dataset has not changed in years.
-7. **`scripts/prepare_text.py` imported a name the refactor had removed** (found by review, before any run). Fixed, and
+8. **`scripts/prepare_text.py` imported a name the refactor had removed** (found by review, before any run). Fixed, and
    `tests/test_scripts.py` now imports every script.
-8. **Parallel test runs could time out correct programs.** The code runner started 24 programs at once whatever the
+9. **Parallel test runs could time out correct programs.** The code runner started 24 programs at once whatever the
    number of CPU cores, so on a small machine an infinite loop could starve a correct program into its timeout. This
    affected HumanEval+ and MBPP+ on the 8B branch (60 s timeouts make it unlikely there). It now starts at most one
    program per core.
-9. **Old trained-map files have no `layers` key.** `OutputMaps.load` now assumes every layer from 0 for them.
+10. **Old trained-map files have no `layers` key.** `OutputMaps.load` now assumes every layer from 0 for them.
+11. **MATH-500 at batch 48 does not fit a 24 GB GPU in float32** (the 8B branch ran it on an H200). The config now
+    uses 16, and 8 in the swap config, whose batches are doubled. Batch size changes single answers (see REPRODUCE.md).
