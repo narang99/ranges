@@ -27,7 +27,7 @@ Times are for one L4 (24 GB), measured with two jobs sharing it; alone they run 
 | Along training | `scripts/heldout.py --config experiments/open-start/heldout_snapshots.yaml` | `experiments/open-start/results/heldout-snapshots/` | 10 min |
 | Benchmarks | `scripts/benchmarks.py --config experiments/open-start/benchmarks.yaml` | `experiments/open-start/results/benchmarks/` | 6 h, MATH-500 3.5 h of it |
 | Top-k on HumanEval | `scripts/benchmarks.py --config experiments/open-start/benchmarks_top_k.yaml` | `experiments/open-start/results/benchmarks-top-k/` | 10 min |
-| Attention swap | `scripts/attention_swap.py --config experiments/attention-swap/attention_swap.yaml` | `experiments/attention-swap/results/` | TIME_SWAP |
+| Attention swap | `scripts/attention_swap.py --config experiments/attention-swap/attention_swap.yaml` | `experiments/attention-swap/results/` | 6.3 h |
 | Tables | `scripts/post_tables.py` | `post/numbers.md` | seconds |
 | Figures | `scripts/post_figures.py` | `post/figures/` | seconds |
 

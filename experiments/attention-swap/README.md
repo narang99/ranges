@@ -20,4 +20,20 @@ The post shows the Qwen3-8B run. Its results were made on branch `qwen3-8b-gates
 
 ## Qwen3-0.6B
 
-RESULT_SWAP
+Problems solved, every arm from the swap run (eager attention, half batches).
+
+|  | Items | Intact | Learned band | Learned band + intact attention |
+| --- | ---: | ---: | ---: | ---: |
+| GSM8K | 256 | 132 | 25 | 96 |
+| MATH-500 | 500 | 166 | 28 | 88 |
+| MBPP+ | 378 | 161 | 75 | 108 |
+| CRUXEval | 800 | 213 | 153 | 195 |
+| HumanEval+ | 164 | 38 | 18 | 25 |
+
+- Borrowed patterns recover part of every benchmark, most on the maths: GSM8K 25 to 96 of the intact 132, MATH-500
+  28 to 88 of 166. HumanEval+ recovers least (18 to 25 of 38).
+- The plain learned band here differs from the benchmark run (GSM8K 25 against 28, MBPP+ 75 against 82). This run uses
+  eager attention and half the batch size. Compare arms within one run.
+- One L4, 6.3 hours, most of it MATH-500.
+
+Results are in `results/attention-swap`.

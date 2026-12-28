@@ -53,7 +53,15 @@ Problems solved.
 
 ## Attention swap, Qwen3-0.6B
 
-Not run yet: `experiments/attention-swap/results/attention-swap` is missing.
+Problems solved, every arm from the swap run (eager attention, half batches).
+
+|  | Items | Intact | Learned band | Learned band + intact attention |
+| --- | ---: | ---: | ---: | ---: |
+| GSM8K | 256 | 132 | 25 | 96 |
+| MATH-500 | 500 | 166 | 28 | 88 |
+| MBPP+ | 378 | 161 | 75 | 108 |
+| CRUXEval | 800 | 213 | 153 | 195 |
+| HumanEval+ | 164 | 38 | 18 | 25 |
 
 ## Comparison with the trained map (Qwen3-0.6B)
 
