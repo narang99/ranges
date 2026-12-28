@@ -1,0 +1,53 @@
+{
+ "config": {
+  "config": "experiments/open-start/benchmarks_top_k.yaml",
+  "run_id": "benchmarks-top-k",
+  "model": {
+   "name": "Qwen/Qwen3-0.6B-Base",
+   "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+   "dtype": "float32"
+  },
+  "device": "cuda",
+  "writer": "mlp",
+  "layers": {
+   "start": 0,
+   "stop": null
+  },
+  "results_dir": "experiments/open-start/results",
+  "bands": [],
+  "top_k": [
+   {
+    "name": "top-300 median",
+    "k": 300,
+    "medians": "runs/qwen3-0.6b-poles/thresholds.safetensors",
+    "output_map": null
+   }
+  ],
+  "snapshots_of": null,
+  "benchmarks": [
+   {
+    "n_items": null,
+    "seed": 0,
+    "batch_size": 12,
+    "kind": "humaneval",
+    "problems": "data/humaneval_first92.jsonl",
+    "max_new_tokens": 512,
+    "test_timeout": 10.0
+   }
+  ],
+  "only": null
+ },
+ "benchmarks": {
+  "humaneval": {
+   "top-300 median": {
+    "pass": {
+     "n": 92,
+     "intact": 45.65217391304348,
+     "ablated": 13.043478260869565,
+     "change": -32.608695652173914,
+     "sem": 5.3783501103625335
+    }
+   }
+  }
+ }
+}

@@ -25,7 +25,7 @@ Times are for one L4 (24 GB), measured with two jobs sharing it; alone they run 
 | Trained map | `scripts/train_output_map.py --config experiments/trained-map/train_map.yaml` | `runs/qwen3-0.6b-trained-map/` | 73 min |
 | Held-out text | `scripts/heldout.py --config experiments/open-start/heldout.yaml` | `experiments/open-start/results/heldout/` | 5 min |
 | Along training | `scripts/heldout.py --config experiments/open-start/heldout_snapshots.yaml` | `experiments/open-start/results/heldout-snapshots/` | 10 min |
-| Benchmarks | `scripts/benchmarks.py --config experiments/open-start/benchmarks.yaml` | `experiments/open-start/results/benchmarks/` | TIME_BENCHMARKS |
+| Benchmarks | `scripts/benchmarks.py --config experiments/open-start/benchmarks.yaml` | `experiments/open-start/results/benchmarks/` | 6 h, MATH-500 3.5 h of it |
 | Top-k on HumanEval | `scripts/benchmarks.py --config experiments/open-start/benchmarks_top_k.yaml` | `experiments/open-start/results/benchmarks-top-k/` | 10 min |
 | Attention swap | `scripts/attention_swap.py --config experiments/attention-swap/attention_swap.yaml` | `experiments/attention-swap/results/` | TIME_SWAP |
 | Tables | `scripts/post_tables.py` | `post/numbers.md` | seconds |

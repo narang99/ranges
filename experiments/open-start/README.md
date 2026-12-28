@@ -75,7 +75,28 @@ The training text has no code.
 
 ## Benchmarks
 
-RESULT_BENCHMARKS
+Problems solved on the same items, one seed. From `results/benchmarks` and `results/benchmarks-top-k`
+(`scripts/post_tables.py` writes the same table to `post/numbers.md`).
+
+| Benchmark | Items | Intact | Fixed p5/p95 | Learned band | Top-300 + trained map |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ARC easy | 1,000 | 647 | 575 | 610 | 634 |
+| ARC challenge | 1,000 | 328 | 279 | 307 | 291 |
+| WinoGrande | 1,000 | 601 | 489 | 569 | 562 |
+| HellaSwag | 1,000 | 398 | 344 | 354 | 342 |
+| MMLU | 1,000 | 493 | 339 | 404 | 368 |
+| GSM8K | 256 | 132 | 3 | 28 | 18 |
+| MATH-500 | 500 | 166 | 5 | 31 | 23 |
+| MBPP+ | 378 | 161 | 19 | 82 | 52 |
+| CRUXEval | 800 | 213 | 24 | 149 | 158 |
+| HumanEval+ | 164 | 38 | 10 | 20 | 11 |
+| HumanEval, first 92 | 92 | 42 | 11 | 20 | 14 |
+
+- Multiple choice: the learned band keeps 82% (MMLU) to 95% (WinoGrande) of the intact count, at 9.8% of values kept.
+- Written answers lose most: GSM8K 132 to 28, MATH-500 166 to 31.
+- The trained map keeps less than the learned band on 9 of 11 benchmarks. It keeps more on ARC easy (634 against 610)
+  and CRUXEval (158 against 149).
+- The top-300 arm with median fill solves 12 of the first 92 HumanEval problems (`results/benchmarks-top-k`).
 
 ## Limits
 
