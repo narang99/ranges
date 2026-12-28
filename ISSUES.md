@@ -13,10 +13,13 @@ Problems found during the refactor of 2026-12-28. Each says what was wrong, what
    - MATH-500, MBPP+, CRUXEval and HumanEval+ came from a rerun of the gate on an H200. The other six benchmarks came
      from the original gate. The two solve 22 and 24 of the first 92 HumanEval problems.
    - Done: one gate now produces every 0.6B benchmark, so the caption's note about the rerun can go.
-3. **Two WikiText samples.**
-   - The post's 0.6B numbers use 24,023 WikiText positions, from the code before the 2026-12-25 refactor. The current
-     code takes 23,916 positions from the same split, the sample the 8B numbers use.
-   - Done: the regenerated numbers use the current sample for both models.
+3. **The WikiText sample depends on the environment.**
+   - The same config gave 23,916 positions in one environment (the 8B runs, the 2026-12-25 code) and 24,023 in another
+     (the post's 0.6B runs, and this rerun). Streaming the dataset orders documents differently across `datasets`
+     versions.
+   - Effect: small. The post states both counts. A fixed local copy of the held-out text would remove it.
+   - The held-out Python text changed too: `scripts/prepare_text.py` now gives 23,990 positions, against 23,888 in the
+     post. The fixed p5/p95 band moves most on it (KL 0.833 to 0.793). The learned band moves by 0.008.
 
 4. **The 8B swap figure mixes baselines.** Only its GSM8K learned-band count comes from the swap run's own plain run;
    the other plain counts come from the benchmark runs, with other batch sizes and attention kernels. The figure note

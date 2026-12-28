@@ -8,7 +8,14 @@ predictions must stay close to the original. It is the code of the LessWrong pos
 
 On Qwen3-0.6B-Base, with all 28 MLP layers gated (held-out WikiText-2):
 
-RESULT_TABLE
+| | Values kept | KL (nats/token) | Loss change |
+| --- | ---: | ---: | ---: |
+| Fixed band, 5th to 95th percentile | 11.3% | 1.205 | +1.153 |
+| **Learned band** | 9.8% | 0.303 | +0.242 |
+| Top 300 neurons per token, others at their median | 9.8% | 0.635 | +0.590 |
+| Top 300 neurons per token + trained map | 9.8% | 0.255 | +0.164 |
+
+Intact loss is 3.066 nats per token over 24,023 positions. The numbers come from `experiments/open-start/results/heldout`.
 
 ## Reproduce the post
 

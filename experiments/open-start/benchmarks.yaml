@@ -25,7 +25,8 @@ benchmarks:
   - {kind: mmlu, n_items: 1000, batch_size: 4}
   # Written answers, greedy.
   - {kind: gsm8k, n_items: 256, batch_size: 8, shots: 5, max_new_tokens: 256}
-  - {kind: math500, batch_size: 48, max_new_tokens: 1024}
+  # 16 fits a 24 GB GPU in float32. The 8B branch used 48 on an H200.
+  - {kind: math500, batch_size: 16, max_new_tokens: 1024}
   - {kind: mbpp_plus, batch_size: 32, max_new_tokens: 512}
   - {kind: cruxeval_output, batch_size: 64, max_new_tokens: 128}
   - {kind: humaneval_plus, batch_size: 32, max_new_tokens: 512}

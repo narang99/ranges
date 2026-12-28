@@ -15,18 +15,18 @@ bash scripts/reproduce.sh     # GPU, about 12 hours on one L4
 
 ## The steps
 
-Times are for one L4 (24 GB). Large outputs go to `runs/`, which is gitignored. Small results are committed.
+Times are for one L4 (24 GB), measured with two jobs sharing it; alone they run faster. Two jobs fit in its memory; three do not. Large outputs go to `runs/`, which is gitignored. Small results are committed.
 
 | Step | Command | Writes | Time |
 | --- | --- | --- | ---: |
 | Calibration | `scripts/poles.py --config experiments/open-start/poles.yaml` | `runs/qwen3-0.6b-poles/` | 2 min |
 | Text files | `scripts/prepare_text.py` | `runs/text/` | 3 min |
-| Learned band | `scripts/train_bands.py --config experiments/open-start/train.yaml` | `runs/qwen3-0.6b-mlp-open-w4-seed0/` | TIME_GATE |
-| Trained map | `scripts/train_output_map.py --config experiments/trained-map/train_map.yaml` | `runs/qwen3-0.6b-trained-map/` | TIME_MAP |
-| Held-out text | `scripts/heldout.py --config experiments/open-start/heldout.yaml` | `experiments/open-start/results/heldout/` | TIME_HELDOUT |
-| Along training | `scripts/heldout.py --config experiments/open-start/heldout_snapshots.yaml` | `experiments/open-start/results/heldout-snapshots/` | TIME_SNAPSHOTS |
+| Learned band | `scripts/train_bands.py --config experiments/open-start/train.yaml` | `runs/qwen3-0.6b-mlp-open-w4-seed0/` | 85 min |
+| Trained map | `scripts/train_output_map.py --config experiments/trained-map/train_map.yaml` | `runs/qwen3-0.6b-trained-map/` | 73 min |
+| Held-out text | `scripts/heldout.py --config experiments/open-start/heldout.yaml` | `experiments/open-start/results/heldout/` | 5 min |
+| Along training | `scripts/heldout.py --config experiments/open-start/heldout_snapshots.yaml` | `experiments/open-start/results/heldout-snapshots/` | 10 min |
 | Benchmarks | `scripts/benchmarks.py --config experiments/open-start/benchmarks.yaml` | `experiments/open-start/results/benchmarks/` | TIME_BENCHMARKS |
-| Top-k on HumanEval | `scripts/benchmarks.py --config experiments/open-start/benchmarks_top_k.yaml` | `experiments/open-start/results/benchmarks-top-k/` | TIME_TOPK |
+| Top-k on HumanEval | `scripts/benchmarks.py --config experiments/open-start/benchmarks_top_k.yaml` | `experiments/open-start/results/benchmarks-top-k/` | 10 min |
 | Attention swap | `scripts/attention_swap.py --config experiments/attention-swap/attention_swap.yaml` | `experiments/attention-swap/results/` | TIME_SWAP |
 | Tables | `scripts/post_tables.py` | `post/numbers.md` | seconds |
 | Figures | `scripts/post_figures.py` | `post/figures/` | seconds |
@@ -39,7 +39,15 @@ Times are for one L4 (24 GB). Large outputs go to `runs/`, which is gitignored. 
 
 ## How close a rerun gets
 
-- A rerun on the same GPU type and library versions gives the same calibration and the same held-out numbers.
-- Training is not bit-exact across runs: the gate's KL moves in the third decimal.
+Measured by the 2026-12-28 rerun of every step, against the results before the refactor.
+
+- **Intact model:** the same solved count on all five multiple-choice benchmarks.
+- **Top 300 with zero fill:** the same IMDB KL to four decimals (1.1759).
+- **Calibration:** a few thresholds differ in the last float bits (mean difference 1e-6). The gate is sensitive to values
+  right at its edges, so this moves the fixed p5/p95 band by about 1% in KL and by up to 11 of 1,000 items.
+- **The learned band:** training is not bit-exact. Held-out KL moves by about 0.003 (WikiText 0.299 to 0.303). Solved
+  counts move by up to 25 of 1,000 items (ARC-Easy 635 to 610).
+- **The WikiText sample:** the same config gave 23,916 positions in one environment and 24,023 in another. Streaming
+  the dataset orders documents differently across `datasets` versions.
 - Generation is sensitive to batch size and GPU type. Single answers flip between runs, so compare totals.
   The same gate at another batch size solved only 12 of 28 GSM8K problems it had solved before.

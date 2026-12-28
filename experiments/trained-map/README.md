@@ -21,4 +21,12 @@ the same text and items as every other arm.
 
 ## Training run
 
-RESULT_MAP
+One L4, 73 minutes while sharing the GPU with the band training; peak memory 8.3 GB. KL on the 128 held-out windows:
+
+| Step | 0 | 200 | 400 | 600 | 800 | 1000 | 1200 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| KL | 1.140 | 0.317 | 0.298 | 0.272 | 0.244 | 0.229 | 0.224 |
+
+- The last step is the best, as in the run before the refactor (best KL 0.2240 against 0.2240, both at step 1200).
+- Step 0 is the untrained top-300 arm with zero fill.
+- The training log is in `runs/qwen3-0.6b-trained-map/training.json`, which is not committed (the map is 118 MB).
